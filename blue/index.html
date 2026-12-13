@@ -4,8 +4,9 @@
 <main><h1>Detection inbox</h1><table><tr>{% for h in ['Evidence','Asset','Tier','Severity','Anomaly score','Decision'] %}<th>{{h}}</th>{% endfor %}</tr>
 {% for a in alerts %}<tr><td><a href="/alert/{{a.id}}">{{a.rule}}</a></td><td>{{a.hostname}}</td><td>{{a.tier}}</td><td>{{a.severity}}</td><td>{{a.score}}</td><td>{{a.state}}</td></tr>{% endfor %}</table>
 {% if detail %}<h2>{{detail.rule}} &nbsp; / &nbsp; {{detail.technique}}</h2><article>
-<b>{{detail.brief.text}}</b><p>{{detail.brief.reason}}</p>
+<b>{{detail.brief.text}}</b><p>{{detail.brief.reason}}<br>Profile {{detail.context.version}} · {{detail.context.source}} · {{detail.context.ms}} ms<br>{{detail.brief.suggestion}}</p>
 {% for e in detail.events %}<p>{{e.timestamp_utc}} &nbsp; {{e.vendor}} &nbsp; {{e.raw_log}}<br><small>{{e.event_id}}</small></p>{% endfor %}
-<p>{{detail.action}} · {{detail.state}} · {{detail.reason}}</p>
-{% if actor=='approver' and detail.state=='approval' %}{% for vote in ['approve','deny'] %}<form method=post action="/decision/{{detail.id}}/{{vote}}/{{csrf}}"><button>{{vote}}</button></form> {% endfor %}{% endif %}</article>{% endif %}
+<p>{{detail.action}} · {{detail.state}} · {{detail.reason}} · {{receipt.state}} {{receipt.health}}</p>
+{% if actor=='approver' and detail.state=='approval' %}{% for vote in ['approve','deny'] %}<form method=post action="/decision/{{detail.id}}/{{vote}}"><input type=hidden name=csrf value="{{csrf}}"><button>{{vote}}</button></form> {% endfor %}{% endif %}</article>{% endif %}
 <h2>Incident delivery</h2>{% for o in outbox %}<p>{{o.payload.incident_id}} · revision {{o.payload.revision}} · {{o.state}}</p>{% else %}<small>No pending records</small>{% endfor %}</main></html>
+

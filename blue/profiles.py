@@ -1,20 +1,46 @@
-from .lab import assets
-from .store import now
-import json,time,httpx
+import json
+import time
 from datetime import datetime
 from pathlib import Path
-from jsonschema import validate,ValidationError
-def contract(name):return json.loads(Path('contracts/'+name+'.json').read_text())
-def lookup(key,client=None):
- start=time.perf_counter()
- result=dict(source='HTTP' if client else 'fixture',profile=None)
- try:
-  p=client.get('/api/v1/assets/profile',params={'asset_id':key},timeout=.5).raise_for_status().json() if client else assets[key]
-  validate(p,contract('profile'))
-  if p['asset_id']!=key:raise ValueError
-  result.update(profile=p,fetched=now(),version=p.get('version','unknown'))
- except (KeyError,httpx.HTTPError,ValueError,ValidationError) as exc:result.update(error=type(exc).__name__)
- result['ms']=round((time.perf_counter()-start)*1000,3)
- return result
-def fresh(result,ttl=300):
- return bool(result.get('profile')) and 0<=(datetime.fromisoformat(now())-datetime.fromisoformat(result['fetched'])).total_seconds()<ttl
+
+import httpx
+from jsonschema import ValidationError, validate
+
+from .lab import assets
+from .store import now
+
+
+def contract(name):
+    return json.loads(Path("contracts/" + name + ".json").read_text())
+
+
+def lookup(key, client=None):
+    start = time.perf_counter()
+    result = dict(source="HTTP" if client else "fixture", profile=None)
+    try:
+        p = (
+            client.get("/api/v1/assets/profile", params={"asset_id": key}, timeout=0.5)
+            .raise_for_status()
+            .json()
+            if client
+            else assets[key]
+        )
+        validate(p, contract("profile"))
+        if p["asset_id"] != key:
+            raise ValueError
+        result.update(profile=p, fetched=now(), version=p.get("version", "unknown"))
+    except (KeyError, httpx.HTTPError, ValueError, ValidationError) as exc:
+        result.update(error=type(exc).__name__)
+    result["ms"] = round((time.perf_counter() - start) * 1000, 3)
+    return result
+
+
+def fresh(result, ttl=300):
+    return (
+        bool(result.get("profile"))
+        and 0
+        <= (
+            datetime.fromisoformat(now()) - datetime.fromisoformat(result["fetched"])
+        ).total_seconds()
+        < ttl
+    )

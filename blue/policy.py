@@ -1,22 +1,70 @@
-import hmac,time
-from .lab import protected,assets
+import hmac
+import time
+
+from .lab import assets, protected
 from .profiles import fresh
-from .store import encode,uid
-actions={'linux':'isolate','ad':'disable','windows':'isolate','fortigate':'restrict','cisco':'restrict'}
-def decide(a,threshold=None):
- p=assets.get(a['target'])
- if not p or p['role'] in protected:return 'deny','Protected or outside lab'
- if a.get('driver') not in actions or actions[a['driver']]!=a['action']:return 'hold','Unknown intent'
- if not fresh(a['context']) or a['context']['profile']['asset_id']!=a['target'] or a['context']['profile']['criticality_tier']!=p['criticality_tier']:return 'hold','Refresh profile'
- if not a['visible'] or not a['brief']['supported'] or a['uncertain'] or not a['rule'] or threshold is None or not 1>=a['confidence']>=threshold>=0:return 'hold','Insufficient corroboration or no validated response threshold'
- if p['criticality_tier']<=2 or a['action']!='restrict':return 'approval','Human confirmation required'
- return 'auto','Reversible fixture restriction'
-def sign(a,actor,secret,lifetime=120):
- if actor!='approver':raise PermissionError
- token=dict(actor=actor,id=uid(),expires=time.time()+lifetime,version='policy-1',**{k:a[k] for k in ('id_alert','target','action','driver','version')})
- return dict(token=token,signature=hmac.digest(secret.encode(),encode(token).encode(),'sha256').hex())
-def consume(db,a,signed,secret):
- if not signed:return False
- t=signed['token']
- expected=hmac.digest(secret.encode(),encode(t).encode(),'sha256').hex()
- return hmac.compare_digest(expected,signed['signature']) and t['actor']=='approver' and t['version']==a['version']=='policy-1' and t['expires']>time.time() and all(t[k]==a[k] for k in ('id_alert','target','action','driver')) and db.put('used',t['id'],t)==201
+from .store import encode, uid
+
+actions = {
+    "linux": "isolate",
+    "ad": "disable",
+    "windows": "isolate",
+    "fortigate": "restrict",
+    "cisco": "restrict",
+}
+
+
+def decide(a, threshold=None):
+    p = assets.get(a["target"])
+    if not p or p["role"] in protected:
+        return "deny", "Protected or outside lab"
+    if a.get("driver") not in actions or actions[a["driver"]] != a["action"]:
+        return "hold", "Unknown intent"
+    if (
+        not fresh(a["context"])
+        or a["context"]["profile"]["asset_id"] != a["target"]
+        or a["context"]["profile"]["criticality_tier"] != p["criticality_tier"]
+    ):
+        return "hold", "Refresh profile"
+    if (
+        not a["visible"]
+        or not a["brief"]["supported"]
+        or a["uncertain"]
+        or not a["rule"]
+        or threshold is None
+        or not 1 >= a["confidence"] >= threshold >= 0
+    ):
+        return "hold", "Insufficient corroboration or no validated response threshold"
+    if p["criticality_tier"] <= 2 or a["action"] != "restrict":
+        return "approval", "Human confirmation required"
+    return "auto", "Reversible fixture restriction"
+
+
+def sign(a, actor, secret, lifetime=120):
+    if actor != "approver":
+        raise PermissionError
+    token = dict(
+        actor=actor,
+        id=uid(),
+        expires=time.time() + lifetime,
+        **{k: a[k] for k in ("id_alert", "target", "action", "driver", "version")},
+    )
+    return dict(
+        token=token,
+        signature=hmac.digest(secret.encode(), encode(token).encode(), "sha256").hex(),
+    )
+
+
+def consume(db, a, signed, secret):
+    if not signed:
+        return False
+    t = signed["token"]
+    expected = hmac.digest(secret.encode(), encode(t).encode(), "sha256").hex()
+    return (
+        hmac.compare_digest(expected, signed["signature"])
+        and t["actor"] == "approver"
+        and t["version"] == a["version"] == "policy-1"
+        and t["expires"] > time.time()
+        and all(t[k] == a[k] for k in ("id_alert", "target", "action", "driver"))
+        and db.put("used", t["id"], t) == 201
+    )

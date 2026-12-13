@@ -1,22 +1,61 @@
-from .baseline import dataset,scores
 from functools import lru_cache
-def metrics(truth,pred):
- tp,tn,fp,fn=[sum(a==y and b==p for a,b in zip(truth,pred,strict=True)) for y,p in [(1,1),(0,0),(0,1),(1,0)]]
- def div(a,b):return round(a/b,6) if b else None
- return dict(tp=tp,tn=tn,fp=fp,fn=fn,precision=div(tp,tp+fp),recall=div(tp,tp+fn),f1=div(2*tp,2*tp+fp+fn),accuracy=div(tp+tn,len(truth)),fpr=div(fp,fp+tn))
+
+from .baseline import dataset, scores
+
+
+def metrics(truth, pred):
+    tp, tn, fp, fn = [
+        sum(a == y and b == p for a, b in zip(truth, pred, strict=True))
+        for y, p in [(1, 1), (0, 0), (0, 1), (1, 0)]
+    ]
+
+    def div(a, b):
+        return round(a / b, 6) if b else None
+
+    return dict(
+        tp=tp,
+        tn=tn,
+        fp=fp,
+        fn=fn,
+        precision=div(tp, tp + fp),
+        recall=div(tp, tp + fn),
+        f1=div(2 * tp, 2 * tp + fp + fn),
+        accuracy=div(tp + tn, len(truth)),
+        fpr=div(fp, fp + tn),
+    )
+
+
 def predictions(split):
- rows,t=dataset(split)
- for r,s in zip(rows,scores([r['x'] for r in rows])):r.update(score=s)
- return rows,t
-def evaluate(data,threshold):
- rows,t=data
- actual=[t[r['run']] for r in rows]
- rule=[r['rule'] for r in rows]
- ml=[r['score']>=threshold for r in rows]
- return dict(rule=metrics(actual,rule),model=metrics(actual,ml),combined=metrics(actual,[a or b for a,b in zip(rule,ml)]))
+    rows, t = dataset(split)
+    for r, s in zip(rows, scores([r["x"] for r in rows])):
+        r.update(score=s)
+    return rows, t
+
+
+def evaluate(data, threshold):
+    rows, t = data
+    actual = [t[r["run"]] for r in rows]
+    rule = [r["rule"] for r in rows]
+    ml = [r["score"] >= threshold for r in rows]
+    return dict(
+        rule=metrics(actual, rule),
+        model=metrics(actual, ml),
+        combined=metrics(actual, [a or b for a, b in zip(rule, ml)]),
+    )
+
+
 @lru_cache
 def tune():
- data=predictions('validation')
- sweep={t:evaluate(data,t) for t in [.45,.52,.56,.58,.60,.62,.65]}
- valid=[t for t,m in sweep.items() if m['combined']['fpr']<=.05]
- return max(valid,key=lambda t:(sweep[t]['combined']['recall'],sweep[t]['model']['recall'],-sweep[t]['combined']['fpr'],t),default=None),sweep
+    data = predictions("validation")
+    sweep = {t: evaluate(data, t) for t in [0.45, 0.52, 0.56, 0.58, 0.60, 0.62, 0.65]}
+    valid = [t for t, m in sweep.items() if m["combined"]["fpr"] <= 0.05]
+    return max(
+        valid,
+        key=lambda t: (
+            sweep[t]["combined"]["recall"],
+            sweep[t]["model"]["recall"],
+            -sweep[t]["combined"]["fpr"],
+            t,
+        ),
+        default=None,
+    ), sweep
