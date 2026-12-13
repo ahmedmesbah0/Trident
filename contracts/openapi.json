@@ -286,17 +286,17 @@
             "nullable": true
           },
           "mttd_sec": {
-            "type": "integer",
+            "type": "number",
             "minimum": 0,
             "nullable": true
           },
           "mttc_sec": {
-            "type": "integer",
+            "type": "number",
             "minimum": 0,
             "nullable": true
           },
           "mttr_sec": {
-            "type": "integer",
+            "type": "number",
             "minimum": 0,
             "nullable": true
           },

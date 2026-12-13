@@ -1,0 +1,4 @@
+-r requirements.txt
+python-multipart==0.0.34
+openapi-spec-validator
+ruff

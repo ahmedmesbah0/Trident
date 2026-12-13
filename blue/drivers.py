@@ -55,6 +55,8 @@ def execute(db, a, secret, signed=None, threshold=None, fault=None, ttl=60):
 
 
 def reconcile(db):
+    from .export import publish
+
     for r in db.all("actions"):
         if r["state"] == "restored":
             continue
@@ -70,3 +72,8 @@ def reconcile(db):
         if r != db.get("actions", r["alert"]):
             db.put("actions", r["alert"], r, True)
             db.log(**r)
+            alert = db.get("alerts", r["alert"])
+            if alert and db.get("latest", r["alert"]):
+                alert.update(state=r["state"], reason="Fixture readback: " + d.read())
+                db.put("alerts", alert["id"], alert, True)
+                publish(db, alert, r["state"])

@@ -10,6 +10,7 @@ from fastapi.security import HTTPBasic
 from jinja2 import Environment, FileSystemLoader
 
 from .drivers import execute, reconcile
+from .export import publish
 from .findings import receive
 from .incidents import accept, flush
 from .lab import assets, identities
@@ -134,4 +135,5 @@ def decision(key: str, vote: str, csrf: str = Form(), actor=Depends(allow("appro
         a["reason"] = "Fixture decision by " + actor
         db.log(actor=actor, alert=key, vote=vote, state=a["state"])
         db.put("alerts", key, a, True)
+        publish(db, a, a["state"])
     return RedirectResponse("/alert/" + key, 303)

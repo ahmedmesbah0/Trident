@@ -62,21 +62,21 @@
     },
     "mttd_sec": {
       "type": [
-        "integer",
+        "number",
         "null"
       ],
       "minimum": 0
     },
     "mttc_sec": {
       "type": [
-        "integer",
+        "number",
         "null"
       ],
       "minimum": 0
     },
     "mttr_sec": {
       "type": [
-        "integer",
+        "number",
         "null"
       ],
       "minimum": 0

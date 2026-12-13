@@ -8,5 +8,5 @@
 {% for e in detail.events %}<p>{{e.timestamp_utc}} &nbsp; {{e.vendor}} &nbsp; {{e.raw_log}}<br><small>{{e.event_id}}</small></p>{% endfor %}
 <p>{{detail.action}} · {{detail.state}} · {{detail.reason}} · {{receipt.state}} {{receipt.health}}</p>
 {% if actor=='approver' and detail.state=='approval' %}{% for vote in ['approve','deny'] %}<form method=post action="/decision/{{detail.id}}/{{vote}}"><input type=hidden name=csrf value="{{csrf}}"><button>{{vote}}</button></form> {% endfor %}{% endif %}</article>{% endif %}
-<h2>Incident delivery</h2>{% for o in outbox %}<p>{{o.payload.incident_id}} · revision {{o.payload.revision}} · {{o.state}}</p>{% else %}<small>No pending records</small>{% endfor %}</main></html>
+<h2>Incident delivery</h2>{% for o in outbox %}<p>{{o.payload.incident_id}} · revision {{o.payload.revision}} · {{o.state}} · {{o.payload.residual_status}} · detection {{o.payload.mttd_sec if o.payload.mttd_sec is not none else "pending"}} s · containment {{o.payload.mttc_sec if o.payload.mttc_sec is not none else "pending"}} s · recovery {{o.payload.mttr_sec if o.payload.mttr_sec is not none else "pending"}} s</p>{% else %}<small>No pending records</small>{% endfor %}</main></html>
 

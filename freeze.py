@@ -29,6 +29,8 @@ for k in ["finding", "incident"]:
     s[k]["properties"]["schema_version"]["enum"] = ["1.0"]
 i = s["incident"]["properties"]
 i["revision"]["minimum"] = 1
+for k in ("mttd_sec", "mttc_sec", "mttr_sec"):
+    i[k]["type"] = "number"
 for k in "finding_id approval_id contained_at recovered_at mttc_sec mttr_sec started_at mttd_sec".split():
     i[k]["type"] = [i[k]["type"], "null"]
 

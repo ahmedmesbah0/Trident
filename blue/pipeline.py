@@ -8,7 +8,7 @@ from .lab import sample
 from .policy import actions, decide
 from .profiles import lookup
 from .rules import match, windows
-from .store import uid
+from .store import now, uid
 
 
 def detect(db, events, visible=True, threshold=None, llm=None):
@@ -34,6 +34,7 @@ def detect(db, events, visible=True, threshold=None, llm=None):
         ident = uid()
         a = dict(
             id=ident,
+            detected_at=now(),
             id_alert=ident,
             rule=rule,
             technique=tech,
@@ -65,6 +66,14 @@ def detect(db, events, visible=True, threshold=None, llm=None):
 
 
 def demo(db):
+    for existing in db.all("alerts"):
+        if "detected_at" not in existing:
+            existing["detected_at"] = min(
+                log["at"]
+                for log in db.all("audit")
+                if log.get("alert") == existing["id"]
+            )
+            db.put("alerts", existing["id"], existing, True)
     # Explicit synthetic approval rehearsal. No automatic execution.
     for seq in [sample["events"], scenario("windows"), scenario("network")]:
         for e in seq:

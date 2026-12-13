@@ -103,7 +103,8 @@ class Lab(TestCase):
             )
         with Store(web.db.url).transaction() as d:
             self.assertEqual(len(d.all("actions")), 1)
-            self.record(audit=d.all("audit"))
+            self.assertEqual(len(d.all("outbox")), 2)
+            self.record(audit=d.all("audit"), outbox=d.all("outbox"))
 
     def test_0004_profiles(self):
         """Expect valid profiles under 500 ms locally and stale or unavailable inputs blocked."""

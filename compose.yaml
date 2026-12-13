@@ -18,9 +18,15 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    ports: ["127.0.0.1:18041:8000"]
     networks: [isolated]
+  console:
+    build: .
+    command: [python, -m, uvicorn, blue.console:app, --host, 0.0.0.0]
+    depends_on: [blue]
+    ports: ["127.0.0.1:18041:8000"]
+    networks: [isolated, loopback]
 networks:
+  loopback: {}
   isolated:
     internal: true
 volumes:
