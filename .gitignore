@@ -1,0 +1,12 @@
+.venv/
+Requirments_Docs/
+.env*
+!.env.example
+__pycache__/
+*.db*
+*.key
+*.wav
+*.pem
+.ruff_cache/
+local/
+

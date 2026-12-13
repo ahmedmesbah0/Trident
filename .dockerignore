@@ -1,0 +1,9 @@
+*
+!blue
+!blue/**
+!tests
+!tests/blue.json
+!requirements.txt
+!contracts
+!contracts/**
+**/__pycache__
