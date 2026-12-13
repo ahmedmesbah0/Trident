@@ -14,7 +14,7 @@ def scenario(platform,bad=True,noise=0,shift=False):
  if platform=='windows':
   n=(2 if shift else 4+noise) if bad else noise
   return [event(i,'Windows',kind='failure',user='test-user') for i in range(n)]+[event(9,'Windows',kind='session',user='test-user')]
- return [event(1,'Linux',process='scheduler',user='test-user')]+[event(i+2,'Linux',process=('unusual' if shift else 'test-job') if bad else 'backup',user='test-user') for i in range(1+noise)]
+ return [event(1,'Linux',process='scheduler',user='test-user')]+[event(i+2,'Linux',process=('unusual' if shift else 'test-job') if bad else ('unusual' if noise==2 and i==0 else 'backup'),user='test-user') for i in range(1+noise)]
 def dataset(split):
  rng=random.Random(str(seed)+split)
  rows=[];truth={}
@@ -31,3 +31,4 @@ def model():
  rows,truth=dataset('train')
  return IsolationForest(n_estimators=80,random_state=seed).fit([r['x'] for r in rows if not truth[r['run']]])
 def scores(xs):return (-model().score_samples(xs)).round(6).tolist()
+
