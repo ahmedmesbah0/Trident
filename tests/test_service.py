@@ -91,7 +91,9 @@ class Lab(TestCase):
             a = auth("analyst")
             self.assertEqual(c.get("/admin", auth=a).status_code, 403)
             with web.db.transaction():
-                key = web.db.all("alerts")[0]["id"]
+                key = next(
+                    a["id"] for a in web.db.all("alerts") if a["rule"] == "LIN-01"
+                )
             url = "/decision/" + key + "/approve"
             data = dict(csrf=web.password("csrfapprover"))
             self.assertEqual(c.post(url, auth=a, data=data).status_code, 403)
