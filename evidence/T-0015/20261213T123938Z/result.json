@@ -1,0 +1,302 @@
+{
+  "mode": "fixture",
+  "utc": "2026-12-13T12:39:40.329928Z",
+  "commit": "653a436a9ed13b214c1d85b4d7f9b177c21d0fe7",
+  "reviewer": null,
+  "test": "test_0015_rollback",
+  "case": "Record two vendor changes, reconcile lost acknowledgement, reject replay, restore.",
+  "actual": {
+    "receipts": [
+      {
+        "action": "isolate",
+        "actor": "approver",
+        "after": "isolate",
+        "alert": "linux",
+        "approval": {
+          "signature": "ac7d3c713cc604a8ee6ca6afdd7dcd8baf10efa940ce125126d3aa25425f0a69",
+          "token": {
+            "action": "isolate",
+            "actor": "approver",
+            "driver": "linux",
+            "expires": 1797165700.3288667,
+            "id": "a7cb3c75-2aa1-4092-b604-11b4ec20dbec",
+            "id_alert": "linux",
+            "target": "e856a781-183e-4b28-b473-3a83201a19eb",
+            "version": "policy-1"
+          }
+        },
+        "at": "2026-12-13T12:39:40.329351Z",
+        "before": "healthy",
+        "expires": 1797165580.328923,
+        "health": "healthy",
+        "machine": "linux:e856a781-183e-4b28-b473-3a83201a19eb",
+        "reason": "Human confirmation required",
+        "state": "restored",
+        "version": "policy-1"
+      },
+      {
+        "action": "isolate",
+        "actor": "approver",
+        "after": "isolate",
+        "alert": "linux",
+        "approval": {
+          "signature": "ac7d3c713cc604a8ee6ca6afdd7dcd8baf10efa940ce125126d3aa25425f0a69",
+          "token": {
+            "action": "isolate",
+            "actor": "approver",
+            "driver": "linux",
+            "expires": 1797165700.3288667,
+            "id": "a7cb3c75-2aa1-4092-b604-11b4ec20dbec",
+            "id_alert": "linux",
+            "target": "e856a781-183e-4b28-b473-3a83201a19eb",
+            "version": "policy-1"
+          }
+        },
+        "at": "2026-12-13T12:39:40.328942Z",
+        "before": "healthy",
+        "expires": 1797165580.328923,
+        "machine": "linux:e856a781-183e-4b28-b473-3a83201a19eb",
+        "reason": "Human confirmation required",
+        "state": "verified",
+        "version": "policy-1"
+      },
+      {
+        "action": "restrict",
+        "actor": "approver",
+        "after": "restrict",
+        "alert": "cisco",
+        "approval": {
+          "signature": "416bbd3910598a646d764d7ed4255e7f75a4f1b4ead7813b9195382622794042",
+          "token": {
+            "action": "restrict",
+            "actor": "approver",
+            "driver": "cisco",
+            "expires": 1797165700.328242,
+            "id": "d072bd17-6888-4a50-b4ae-f0a866e6ae80",
+            "id_alert": "cisco",
+            "target": "e856a781-183e-4b28-b473-3a83201a19eb",
+            "version": "policy-1"
+          }
+        },
+        "at": "2026-12-13T12:39:40.329178Z",
+        "before": "healthy",
+        "expires": 1797165580.3283925,
+        "health": "healthy",
+        "machine": "cisco:e856a781-183e-4b28-b473-3a83201a19eb",
+        "reason": "Human confirmation required",
+        "state": "restored",
+        "version": "policy-1"
+      },
+      {
+        "action": "isolate",
+        "actor": "approver",
+        "after": "isolate",
+        "alert": "windows",
+        "approval": {
+          "signature": "4a8d3cb6a55f086de3d2038f58e5c0b73787f0b9ae6c42865e73f746dde6ff48",
+          "token": {
+            "action": "isolate",
+            "actor": "approver",
+            "driver": "windows",
+            "expires": 1797165700.3286245,
+            "id": "d4c7aeb0-c0f4-46ca-9638-252ac1c3d733",
+            "id_alert": "windows",
+            "target": "e856a781-183e-4b28-b473-3a83201a19eb",
+            "version": "policy-1"
+          }
+        },
+        "at": "2026-12-13T12:39:40.329472Z",
+        "before": "healthy",
+        "expires": 1797165580.3286846,
+        "health": "healthy",
+        "machine": "windows:e856a781-183e-4b28-b473-3a83201a19eb",
+        "reason": "Human confirmation required",
+        "state": "restored",
+        "version": "policy-1"
+      },
+      {
+        "alert": "388b3add-1522-4ebe-9acf-8bc263764c8c",
+        "at": "2026-12-13T12:39:40.286751Z",
+        "reason": "Human confirmation required",
+        "state": "approval"
+      },
+      {
+        "action": "disable",
+        "actor": "approver",
+        "after": "disable",
+        "alert": "ad",
+        "approval": {
+          "signature": "5b3e1f8c90f1e1c2c7a42d1a4e7f180a057c32940021dd15ec7189e11d997693",
+          "token": {
+            "action": "disable",
+            "actor": "approver",
+            "driver": "ad",
+            "expires": 1797165700.3287497,
+            "id": "ee1f2d32-c38f-4da0-8476-d205f5f4a46c",
+            "id_alert": "ad",
+            "target": "e856a781-183e-4b28-b473-3a83201a19eb",
+            "version": "policy-1"
+          }
+        },
+        "at": "2026-12-13T12:39:40.328826Z",
+        "before": "healthy",
+        "expires": 1797165580.3288064,
+        "machine": "ad:e856a781-183e-4b28-b473-3a83201a19eb",
+        "reason": "Human confirmation required",
+        "state": "verified",
+        "version": "policy-1"
+      },
+      {
+        "actor": "red",
+        "at": "2026-12-13T12:39:40.313830Z",
+        "finding": "791ea00e-aa18-4ec0-a4cb-fca6294c7f47",
+        "linked": true
+      },
+      {
+        "action": "restrict",
+        "actor": "approver",
+        "after": "restrict",
+        "alert": "cisco",
+        "approval": {
+          "signature": "416bbd3910598a646d764d7ed4255e7f75a4f1b4ead7813b9195382622794042",
+          "token": {
+            "action": "restrict",
+            "actor": "approver",
+            "driver": "cisco",
+            "expires": 1797165700.328242,
+            "id": "d072bd17-6888-4a50-b4ae-f0a866e6ae80",
+            "id_alert": "cisco",
+            "target": "e856a781-183e-4b28-b473-3a83201a19eb",
+            "version": "policy-1"
+          }
+        },
+        "at": "2026-12-13T12:39:40.328419Z",
+        "before": "healthy",
+        "expires": 1797165580.3283925,
+        "machine": "cisco:e856a781-183e-4b28-b473-3a83201a19eb",
+        "reason": "Human confirmation required",
+        "state": "reconcile",
+        "version": "policy-1"
+      },
+      {
+        "action": "restrict",
+        "actor": "approver",
+        "after": null,
+        "alert": "fortigate",
+        "approval": {
+          "signature": "8a1bc9cce132e7be5c1b036f6afe1620c1f92ddb5a11e3f5203ebd89aecf5287",
+          "token": {
+            "action": "restrict",
+            "actor": "approver",
+            "driver": "fortigate",
+            "expires": 1797165700.3284972,
+            "id": "0733cce9-bdec-47ac-9936-04e19ede495a",
+            "id_alert": "fortigate",
+            "target": "e856a781-183e-4b28-b473-3a83201a19eb",
+            "version": "policy-1"
+          }
+        },
+        "at": "2026-12-13T12:39:40.328579Z",
+        "before": "healthy",
+        "expires": 1797165580.3285558,
+        "machine": "fortigate:e856a781-183e-4b28-b473-3a83201a19eb",
+        "reason": "Human confirmation required",
+        "state": "reconcile",
+        "version": "policy-1"
+      },
+      {
+        "action": "disable",
+        "actor": "approver",
+        "after": "disable",
+        "alert": "ad",
+        "approval": {
+          "signature": "5b3e1f8c90f1e1c2c7a42d1a4e7f180a057c32940021dd15ec7189e11d997693",
+          "token": {
+            "action": "disable",
+            "actor": "approver",
+            "driver": "ad",
+            "expires": 1797165700.3287497,
+            "id": "ee1f2d32-c38f-4da0-8476-d205f5f4a46c",
+            "id_alert": "ad",
+            "target": "e856a781-183e-4b28-b473-3a83201a19eb",
+            "version": "policy-1"
+          }
+        },
+        "at": "2026-12-13T12:39:40.329090Z",
+        "before": "healthy",
+        "expires": 1797165580.3288064,
+        "health": "healthy",
+        "machine": "ad:e856a781-183e-4b28-b473-3a83201a19eb",
+        "reason": "Human confirmation required",
+        "state": "restored",
+        "version": "policy-1"
+      },
+      {
+        "alert": "cf774618-b288-4dee-a5cf-ad92720b6f63",
+        "at": "2026-12-13T12:39:40.300682Z",
+        "reason": "Human confirmation required",
+        "state": "approval"
+      },
+      {
+        "action": "restrict",
+        "actor": "approver",
+        "after": null,
+        "alert": "fortigate",
+        "approval": {
+          "signature": "8a1bc9cce132e7be5c1b036f6afe1620c1f92ddb5a11e3f5203ebd89aecf5287",
+          "token": {
+            "action": "restrict",
+            "actor": "approver",
+            "driver": "fortigate",
+            "expires": 1797165700.3284972,
+            "id": "0733cce9-bdec-47ac-9936-04e19ede495a",
+            "id_alert": "fortigate",
+            "target": "e856a781-183e-4b28-b473-3a83201a19eb",
+            "version": "policy-1"
+          }
+        },
+        "at": "2026-12-13T12:39:40.329255Z",
+        "before": "healthy",
+        "expires": 1797165580.3285558,
+        "health": "healthy",
+        "machine": "fortigate:e856a781-183e-4b28-b473-3a83201a19eb",
+        "reason": "Human confirmation required",
+        "state": "restored",
+        "version": "policy-1"
+      },
+      {
+        "alert": "1d3467f5-4678-4f80-9570-7ca6b1f1537d",
+        "at": "2026-12-13T12:39:40.309113Z",
+        "reason": "Console automation disabled",
+        "state": "hold"
+      },
+      {
+        "action": "isolate",
+        "actor": "approver",
+        "after": "isolate",
+        "alert": "windows",
+        "approval": {
+          "signature": "4a8d3cb6a55f086de3d2038f58e5c0b73787f0b9ae6c42865e73f746dde6ff48",
+          "token": {
+            "action": "isolate",
+            "actor": "approver",
+            "driver": "windows",
+            "expires": 1797165700.3286245,
+            "id": "d4c7aeb0-c0f4-46ca-9638-252ac1c3d733",
+            "id_alert": "windows",
+            "target": "e856a781-183e-4b28-b473-3a83201a19eb",
+            "version": "policy-1"
+          }
+        },
+        "at": "2026-12-13T12:39:40.328704Z",
+        "before": "healthy",
+        "expires": 1797165580.3286846,
+        "machine": "windows:e856a781-183e-4b28-b473-3a83201a19eb",
+        "reason": "Human confirmation required",
+        "state": "verified",
+        "version": "policy-1"
+      }
+    ]
+  },
+  "status": "pass"
+}

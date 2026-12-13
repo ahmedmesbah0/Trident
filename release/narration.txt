@@ -1,0 +1,17 @@
+Welcome to Trident Blue, a synthetic exercise for CNC four eleven. The question we test is whether a reviewer can follow an observation from a log record to an incident receipt. Three cases reached the analyst inbox. All activity on screen comes from fixtures. No network appliance, domain account or endpoint was changed.
+
+The service runs in Docker. A console bound to the local machine forwards requests to the application. Blue and Postgres share a private internal network. The database has no published port. The sample Linux asset belongs to tier two. Its tier raises the priority for the analyst, while the detector only sees four behavioral measurements. Changing the exercise tag leaves those measurements unchanged.
+
+Here is the network case. A synthetic FortiGate record carries an unusual DNS name. A Cisco connection follows from the same source to the same asset. The rule links both observations within sixty seconds. The score alone cannot establish a threat. A missing feed reduces confidence, and ordinary DNS is included as a control. This console holds the proposed restriction for review.
+
+The Windows sequence starts with repeated failed logons and ends with a session. The timeline keeps the account and source together. This is a simplified exercise proxy. It cannot establish that a real password spray occurred. An analyst can read the evidence but cannot approve a change. Even an approver cannot authorize an action against the protected domain controller.
+
+On Linux, the scheduler change precedes an unusual job. The card shows how the anomaly score changes when each feature is set to zero. That comparison helps the analyst understand what the model used. The two evidence identifiers also appear in the verified fixture. The historical delivery below is separate from the decision awaiting review.
+
+The experiment used three balanced sets, each with two hundred and forty windows. On validation, a lower threshold detected more positive windows, but also triggered many false alarms. At the selected threshold, the model missed every held out positive. The rules detected one hundred and eight out of one hundred and twenty. These results argue against enabling automatic response.
+
+The response tests exercise each criticality tier below, at, and above a simulated threshold. Protected assets are denied first. Missing context leads to a hold. For an approved action, the recorder saves the previous state and checks the simulated result. A lost acknowledgement triggers reconciliation. Replaying a signed approval cannot apply the change again. The fixture restores the prior state on expiry.
+
+The historical incident took ten seconds from start to detection, thirty more to containment and ninety from detection to recovery. When an acknowledgement disappears, the sender retries the same revision. The receiver recognizes the duplicate. If a clock is missing, the interval stays unknown. A mitigation claim also needs a matching assessment and a healthy control.
+
+The final check repeated the exchange after recreating the containers. Alert identifiers and audit counts survived. These findings describe a local prototype. The next review should examine the missed cases, repeat the tests with approved equipment and compare simulated readback with an independent observation. A peer must still reproduce the work before the team can defend a release.

@@ -1,0 +1,30 @@
+blue-1  | INFO:     Waiting for application startup.
+blue-1  | INFO:     Application startup complete.
+blue-1  | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+blue-1  | INFO:     172.18.0.4:34016 - "GET / HTTP/1.1" 401 Unauthorized
+blue-1  | INFO:     172.18.0.4:34022 - "GET /api/v1/assets/profile?asset_id=e856a781-183e-4b28-b473-3a83201a19eb HTTP/1.1" 200 OK
+blue-1  | INFO:     172.18.0.4:34034 - "POST /api/v1/findings HTTP/1.1" 200 OK
+blue-1  | INFO:     172.18.0.4:34036 - "POST /api/v1/findings HTTP/1.1" 422 Unprocessable Content
+blue-1  | INFO:     172.18.0.4:34044 - "POST /api/v1/incidents HTTP/1.1" 200 OK
+blue-1  | INFO:     172.18.0.4:34060 - "POST /api/v1/incidents HTTP/1.1" 422 Unprocessable Content
+blue-1  | INFO:     172.18.0.4:34072 - "GET /admin HTTP/1.1" 403 Forbidden
+blue-1  | INFO:     172.18.0.4:34078 - "GET /admin HTTP/1.1" 200 OK
+blue-1  | INFO:     172.18.0.4:34082 - "GET / HTTP/1.1" 200 OK
+blue-1  | INFO:     172.18.0.4:34098 - "GET /alert/3d4e7300-df27-45ca-8ba9-490216f73591 HTTP/1.1" 200 OK
+blue-1  | INFO:     172.18.0.4:34112 - "GET /alert/a861724f-25ac-484c-9b5e-c57567443502 HTTP/1.1" 200 OK
+blue-1  | INFO:     172.18.0.4:34122 - "GET /alert/ed613b6e-2d25-4b15-8a61-5f7fefb91450 HTTP/1.1" 200 OK
+blue-1  | INFO:     172.18.0.4:32914 - "GET / HTTP/1.1" 401 Unauthorized
+blue-1  | INFO:     172.18.0.4:32922 - "GET /api/v1/assets/profile?asset_id=e856a781-183e-4b28-b473-3a83201a19eb HTTP/1.1" 200 OK
+blue-1  | INFO:     172.18.0.4:32926 - "POST /api/v1/findings HTTP/1.1" 200 OK
+blue-1  | INFO:     172.18.0.4:32936 - "POST /api/v1/findings HTTP/1.1" 422 Unprocessable Content
+blue-1  | INFO:     172.18.0.4:32952 - "POST /api/v1/incidents HTTP/1.1" 200 OK
+blue-1  | INFO:     172.18.0.4:32966 - "POST /api/v1/incidents HTTP/1.1" 422 Unprocessable Content
+blue-1  | INFO:     172.18.0.4:32970 - "GET /admin HTTP/1.1" 403 Forbidden
+blue-1  | INFO:     172.18.0.4:32986 - "GET /admin HTTP/1.1" 200 OK
+blue-1  | INFO:     172.18.0.4:32990 - "GET / HTTP/1.1" 200 OK
+blue-1  | INFO:     172.18.0.4:33000 - "GET /alert/3d4e7300-df27-45ca-8ba9-490216f73591 HTTP/1.1" 200 OK
+blue-1  | INFO:     172.18.0.4:33014 - "GET /alert/a861724f-25ac-484c-9b5e-c57567443502 HTTP/1.1" 200 OK
+blue-1  | INFO:     172.18.0.4:33030 - "GET /alert/ed613b6e-2d25-4b15-8a61-5f7fefb91450 HTTP/1.1" 200 OK
+blue-1  | INFO:     172.18.0.4:33044 - "GET /alert/ed613b6e-2d25-4b15-8a61-5f7fefb91450 HTTP/1.1" 200 OK
+blue-1  | INFO:     172.18.0.4:33050 - "POST /decision/ed613b6e-2d25-4b15-8a61-5f7fefb91450/approve HTTP/1.1" 303 See Other
+blue-1  | INFO:     172.18.0.4:33062 - "POST /decision/ed613b6e-2d25-4b15-8a61-5f7fefb91450/approve HTTP/1.1" 409 Conflict

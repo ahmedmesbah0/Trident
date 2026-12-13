@@ -1,0 +1,31 @@
+{
+  "mode": "fixture",
+  "utc": "2026-12-13T12:39:39.898509Z",
+  "commit": "653a436a9ed13b214c1d85b4d7f9b177c21d0fe7",
+  "reviewer": null,
+  "test": "test_0007_linux",
+  "case": "Join audit fragments then replay a rotated batch. Expect one stored event.",
+  "actual": {
+    "events": [
+      {
+        "dst_ip": null,
+        "event_id": "b8436dd9-eaab-4f71-beca-486ad929d979",
+        "host_id": "e856a781-183e-4b28-b473-3a83201a19eb",
+        "mitre_hint": null,
+        "original_time": "2026-12-01T10:00:01Z",
+        "outcome": null,
+        "parent": "systemd",
+        "process": "scheduler",
+        "raw_log": "Synthetic scheduler change",
+        "received_utc": "2026-12-13T12:39:39.897963Z",
+        "record_id": "1",
+        "source": "audit",
+        "src_ip": null,
+        "timestamp_utc": "2026-12-01T10:00:01Z",
+        "user": "test-user",
+        "vendor": "Linux"
+      }
+    ]
+  },
+  "status": "pass"
+}

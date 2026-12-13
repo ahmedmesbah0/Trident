@@ -1,0 +1,398 @@
+{
+  "mode": "fixture",
+  "utc": "2026-12-13T12:39:40.039145Z",
+  "commit": "653a436a9ed13b214c1d85b4d7f9b177c21d0fe7",
+  "reviewer": null,
+  "test": "test_0010_rules",
+  "case": "Three complete sequences match. Expired, wrong host, benign and reversed fail.",
+  "actual": {
+    "results": {
+      "windows": [
+        "WIN-01",
+        "T1110.003"
+      ],
+      "network": [
+        "NET-01",
+        "T1071.004"
+      ],
+      "linux": [
+        "LIN-01",
+        "T1053"
+      ]
+    },
+    "alerts": [
+      {
+        "action": "restrict",
+        "brief": {
+          "context": {
+            "asset": "lab-web",
+            "note": "High entropy DNS followed by second-feed activity",
+            "observed": {
+              "dns_entropy": 4.321928094887363,
+              "failures": 0,
+              "unusual_jobs": 0,
+              "users": 0
+            },
+            "references": [
+              "d048ebfd-7436-5a7a-976c-74c07fa111c0",
+              "80615b65-1d4e-5cb1-aca3-5a751516f36a"
+            ],
+            "technique": "T1071.004"
+          },
+          "model": "template",
+          "ms": 5.05,
+          "notes_version": "lab-1",
+          "prompt": "blue-1",
+          "reason": "failures 0 vs 0 (score change +0.000); users 0 vs 0 (score change +0.000); dns_entropy 4.32193 vs 0 (score change +0.078); unusual_jobs 0 vs 0 (score change +0.000)",
+          "supported": true,
+          "text": "High entropy DNS followed by second-feed activity. Review the cited records and confirm service health. Synthetic baseline, confidence limited.",
+          "tokens": [
+            0,
+            0
+          ]
+        },
+        "confidence": 1,
+        "context": {
+          "fetched": "2026-12-13T12:39:39.996161Z",
+          "ms": 3.142,
+          "profile": {
+            "applicable_standards": [
+              "ISO 27001"
+            ],
+            "asset_id": "a9cacfe9-b46b-58d7-8c56-1ff199cb80f8",
+            "criticality_tier": 4,
+            "depends_on": [
+              "api"
+            ],
+            "hostname": "lab-web",
+            "ip_or_url": "192.0.2.15",
+            "mtd_minutes": 120,
+            "owner": "team-2",
+            "role": "web",
+            "rpo_minutes": 30,
+            "version": "lab-1"
+          },
+          "source": "fixture",
+          "version": "lab-1"
+        },
+        "detected_at": "2026-12-13T12:39:39.996194Z",
+        "driver": "fortigate",
+        "events": [
+          {
+            "dns": "abcdefghijklmnop1234",
+            "dst_ip": null,
+            "event_id": "d048ebfd-7436-5a7a-976c-74c07fa111c0",
+            "host_id": "a9cacfe9-b46b-58d7-8c56-1ff199cb80f8",
+            "mitre_hint": null,
+            "original_time": "2026-12-01T10:00:01Z",
+            "outcome": null,
+            "parent": null,
+            "process": null,
+            "raw_log": "FortiGate fixture 1",
+            "received_utc": "2026-12-13T12:39:39.970331Z",
+            "src_ip": "192.0.2.55",
+            "timestamp_utc": "2026-12-01T10:00:01Z",
+            "user": null,
+            "vendor": "FortiGate"
+          },
+          {
+            "dst_ip": null,
+            "event_id": "80615b65-1d4e-5cb1-aca3-5a751516f36a",
+            "host_id": "a9cacfe9-b46b-58d7-8c56-1ff199cb80f8",
+            "kind": "connection",
+            "mitre_hint": null,
+            "original_time": "2026-12-01T10:00:02Z",
+            "outcome": null,
+            "parent": null,
+            "process": null,
+            "raw_log": "Cisco fixture 2",
+            "received_utc": "2026-12-13T12:39:39.970404Z",
+            "src_ip": "192.0.2.55",
+            "timestamp_utc": "2026-12-01T10:00:02Z",
+            "user": null,
+            "vendor": "Cisco"
+          }
+        ],
+        "hostname": "lab-web",
+        "id": "31b40c73-fa56-4669-80d3-31756b41cd30",
+        "id_alert": "31b40c73-fa56-4669-80d3-31756b41cd30",
+        "reason": "Console automation disabled",
+        "rule": "NET-01",
+        "score": 0.569485,
+        "severity": "low",
+        "state": "hold",
+        "target": "a9cacfe9-b46b-58d7-8c56-1ff199cb80f8",
+        "technique": "T1071.004",
+        "tier": 4,
+        "uncertain": false,
+        "version": "policy-1",
+        "visible": true
+      },
+      {
+        "action": "isolate",
+        "brief": {
+          "context": {
+            "asset": "lab-linux",
+            "note": "Scheduler change followed by an unusual job",
+            "observed": {
+              "dns_entropy": 0,
+              "failures": 0,
+              "unusual_jobs": 1,
+              "users": 1
+            },
+            "references": [
+              "b8436dd9-eaab-4f71-beca-486ad929d979",
+              "11a56928-6ff6-49c9-be0e-7705c2130a2e"
+            ],
+            "technique": "T1053"
+          },
+          "model": "template",
+          "ms": 4.74,
+          "notes_version": "lab-1",
+          "prompt": "blue-1",
+          "reason": "failures 0 vs 0 (score change +0.000); users 1 vs 0 (score change +0.009); dns_entropy 0 vs 0 (score change +0.000); unusual_jobs 1 vs 0 (score change +0.182)",
+          "supported": true,
+          "text": "Scheduler change followed by an unusual job. Review the cited records and confirm service health. Synthetic baseline, confidence limited.",
+          "tokens": [
+            0,
+            0
+          ]
+        },
+        "confidence": 1,
+        "context": {
+          "fetched": "2026-12-13T12:39:39.978587Z",
+          "ms": 3.209,
+          "profile": {
+            "applicable_standards": [
+              "ISO 27001"
+            ],
+            "asset_id": "e856a781-183e-4b28-b473-3a83201a19eb",
+            "criticality_tier": 2,
+            "depends_on": [],
+            "hostname": "lab-linux",
+            "ip_or_url": "192.0.2.10",
+            "mtd_minutes": 120,
+            "owner": "team-0",
+            "role": "linux",
+            "rpo_minutes": 30,
+            "version": "lab-1"
+          },
+          "source": "fixture",
+          "version": "lab-1"
+        },
+        "detected_at": "2026-12-13T12:39:39.978625Z",
+        "driver": "linux",
+        "events": [
+          {
+            "dst_ip": null,
+            "event_id": "b8436dd9-eaab-4f71-beca-486ad929d979",
+            "host_id": "e856a781-183e-4b28-b473-3a83201a19eb",
+            "mitre_hint": null,
+            "original_time": "2026-12-01T10:00:01Z",
+            "outcome": null,
+            "parent": null,
+            "process": "scheduler",
+            "raw_log": "Synthetic scheduler change",
+            "received_utc": "2026-12-13T12:39:39.969676Z",
+            "src_ip": null,
+            "timestamp_utc": "2026-12-01T10:00:01Z",
+            "user": "test-user",
+            "vendor": "Linux"
+          },
+          {
+            "dst_ip": null,
+            "event_id": "11a56928-6ff6-49c9-be0e-7705c2130a2e",
+            "host_id": "e856a781-183e-4b28-b473-3a83201a19eb",
+            "mitre_hint": null,
+            "original_time": "2026-12-01T10:00:02Z",
+            "outcome": null,
+            "parent": null,
+            "process": "test-job",
+            "raw_log": "Synthetic unusual process",
+            "received_utc": "2026-12-13T12:39:39.969827Z",
+            "src_ip": null,
+            "timestamp_utc": "2026-12-01T10:00:02Z",
+            "user": "test-user",
+            "vendor": "Linux"
+          }
+        ],
+        "hostname": "lab-linux",
+        "id": "97a992db-2f6a-4aaa-933e-12d4fd810041",
+        "id_alert": "97a992db-2f6a-4aaa-933e-12d4fd810041",
+        "reason": "Human confirmation required",
+        "rule": "LIN-01",
+        "score": 0.617367,
+        "severity": "high",
+        "state": "approval",
+        "target": "e856a781-183e-4b28-b473-3a83201a19eb",
+        "technique": "T1053",
+        "tier": 2,
+        "uncertain": false,
+        "version": "policy-1",
+        "visible": true
+      },
+      {
+        "action": "disable",
+        "brief": {
+          "context": {
+            "asset": "lab-client",
+            "note": "Repeated authentication failures before a session",
+            "observed": {
+              "dns_entropy": 0,
+              "failures": 4,
+              "unusual_jobs": 0,
+              "users": 1
+            },
+            "references": [
+              "3afb8a55-6a47-5985-8144-8fcd6ab963de",
+              "546827a0-c42e-525d-947b-098658f85963",
+              "8772a8d9-27d7-5bb8-846c-702bee53aa19",
+              "c71e5f96-331c-5f6c-99c7-2847e6eff6a1",
+              "794b09f8-0938-5075-aa43-b3563807e8cd"
+            ],
+            "technique": "T1110.003"
+          },
+          "model": "template",
+          "ms": 5.32,
+          "notes_version": "lab-1",
+          "prompt": "blue-1",
+          "reason": "failures 4 vs 0 (score change +0.161); users 1 vs 0 (score change +0.004); dns_entropy 0 vs 0 (score change +0.000); unusual_jobs 0 vs 0 (score change +0.000)",
+          "supported": true,
+          "text": "Repeated authentication failures before a session. Review the cited records and confirm service health. Synthetic baseline, confidence limited.",
+          "tokens": [
+            0,
+            0
+          ]
+        },
+        "confidence": 1,
+        "context": {
+          "fetched": "2026-12-13T12:39:39.987436Z",
+          "ms": 3.755,
+          "profile": {
+            "applicable_standards": [
+              "ISO 27001"
+            ],
+            "asset_id": "22b9c658-b105-58ef-a27a-ca0a7883c7a0",
+            "criticality_tier": 3,
+            "depends_on": [
+              "dc"
+            ],
+            "hostname": "lab-client",
+            "ip_or_url": "192.0.2.12",
+            "mtd_minutes": 120,
+            "owner": "team-2",
+            "role": "client",
+            "rpo_minutes": 30,
+            "version": "lab-1"
+          },
+          "source": "fixture",
+          "version": "lab-1"
+        },
+        "detected_at": "2026-12-13T12:39:39.987476Z",
+        "driver": "ad",
+        "events": [
+          {
+            "dst_ip": null,
+            "event_id": "3afb8a55-6a47-5985-8144-8fcd6ab963de",
+            "host_id": "22b9c658-b105-58ef-a27a-ca0a7883c7a0",
+            "kind": "failure",
+            "mitre_hint": null,
+            "original_time": "2026-12-01T10:00:00Z",
+            "outcome": null,
+            "parent": null,
+            "process": null,
+            "raw_log": "Windows fixture 0",
+            "received_utc": "2026-12-13T12:39:39.969944Z",
+            "src_ip": null,
+            "timestamp_utc": "2026-12-01T10:00:00Z",
+            "user": "test-user",
+            "vendor": "Windows"
+          },
+          {
+            "dst_ip": null,
+            "event_id": "546827a0-c42e-525d-947b-098658f85963",
+            "host_id": "22b9c658-b105-58ef-a27a-ca0a7883c7a0",
+            "kind": "failure",
+            "mitre_hint": null,
+            "original_time": "2026-12-01T10:00:01Z",
+            "outcome": null,
+            "parent": null,
+            "process": null,
+            "raw_log": "Windows fixture 1",
+            "received_utc": "2026-12-13T12:39:39.970042Z",
+            "src_ip": null,
+            "timestamp_utc": "2026-12-01T10:00:01Z",
+            "user": "test-user",
+            "vendor": "Windows"
+          },
+          {
+            "dst_ip": null,
+            "event_id": "8772a8d9-27d7-5bb8-846c-702bee53aa19",
+            "host_id": "22b9c658-b105-58ef-a27a-ca0a7883c7a0",
+            "kind": "failure",
+            "mitre_hint": null,
+            "original_time": "2026-12-01T10:00:02Z",
+            "outcome": null,
+            "parent": null,
+            "process": null,
+            "raw_log": "Windows fixture 2",
+            "received_utc": "2026-12-13T12:39:39.970114Z",
+            "src_ip": null,
+            "timestamp_utc": "2026-12-01T10:00:02Z",
+            "user": "test-user",
+            "vendor": "Windows"
+          },
+          {
+            "dst_ip": null,
+            "event_id": "c71e5f96-331c-5f6c-99c7-2847e6eff6a1",
+            "host_id": "22b9c658-b105-58ef-a27a-ca0a7883c7a0",
+            "kind": "failure",
+            "mitre_hint": null,
+            "original_time": "2026-12-01T10:00:03Z",
+            "outcome": null,
+            "parent": null,
+            "process": null,
+            "raw_log": "Windows fixture 3",
+            "received_utc": "2026-12-13T12:39:39.970168Z",
+            "src_ip": null,
+            "timestamp_utc": "2026-12-01T10:00:03Z",
+            "user": "test-user",
+            "vendor": "Windows"
+          },
+          {
+            "dst_ip": null,
+            "event_id": "794b09f8-0938-5075-aa43-b3563807e8cd",
+            "host_id": "22b9c658-b105-58ef-a27a-ca0a7883c7a0",
+            "kind": "session",
+            "mitre_hint": null,
+            "original_time": "2026-12-01T10:00:09Z",
+            "outcome": null,
+            "parent": null,
+            "process": null,
+            "raw_log": "Windows fixture 9",
+            "received_utc": "2026-12-13T12:39:39.970249Z",
+            "src_ip": null,
+            "timestamp_utc": "2026-12-01T10:00:09Z",
+            "user": "test-user",
+            "vendor": "Windows"
+          }
+        ],
+        "hostname": "lab-client",
+        "id": "bab67b3b-46ef-45f6-b5f9-477e798989ec",
+        "id_alert": "bab67b3b-46ef-45f6-b5f9-477e798989ec",
+        "reason": "Human confirmation required",
+        "rule": "WIN-01",
+        "score": 0.59605,
+        "severity": "medium",
+        "state": "approval",
+        "target": "22b9c658-b105-58ef-a27a-ca0a7883c7a0",
+        "technique": "T1110.003",
+        "tier": 3,
+        "uncertain": false,
+        "version": "policy-1",
+        "visible": true
+      }
+    ]
+  },
+  "status": "pass"
+}

@@ -1,0 +1,3420 @@
+{
+  "mode": "fixture",
+  "utc": "2026-12-13T12:39:40.117732Z",
+  "commit": "653a436a9ed13b214c1d85b4d7f9b177c21d0fe7",
+  "reviewer": null,
+  "test": "test_0013_metrics",
+  "case": "Reproduce the 3/4/1/2 reference matrix. Freeze before test scoring.",
+  "actual": {
+    "threshold": 0.65,
+    "validation": {
+      "0.45": {
+        "rule": {
+          "tp": 120,
+          "tn": 120,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0,
+          "fpr": 0.0
+        },
+        "model": {
+          "tp": 120,
+          "tn": 43,
+          "fp": 77,
+          "fn": 0,
+          "precision": 0.609137,
+          "recall": 1.0,
+          "f1": 0.757098,
+          "accuracy": 0.679167,
+          "fpr": 0.641667
+        },
+        "combined": {
+          "tp": 120,
+          "tn": 43,
+          "fp": 77,
+          "fn": 0,
+          "precision": 0.609137,
+          "recall": 1.0,
+          "f1": 0.757098,
+          "accuracy": 0.679167,
+          "fpr": 0.641667
+        }
+      },
+      "0.52": {
+        "rule": {
+          "tp": 120,
+          "tn": 120,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0,
+          "fpr": 0.0
+        },
+        "model": {
+          "tp": 120,
+          "tn": 56,
+          "fp": 64,
+          "fn": 0,
+          "precision": 0.652174,
+          "recall": 1.0,
+          "f1": 0.789474,
+          "accuracy": 0.733333,
+          "fpr": 0.533333
+        },
+        "combined": {
+          "tp": 120,
+          "tn": 56,
+          "fp": 64,
+          "fn": 0,
+          "precision": 0.652174,
+          "recall": 1.0,
+          "f1": 0.789474,
+          "accuracy": 0.733333,
+          "fpr": 0.533333
+        }
+      },
+      "0.56": {
+        "rule": {
+          "tp": 120,
+          "tn": 120,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0,
+          "fpr": 0.0
+        },
+        "model": {
+          "tp": 120,
+          "tn": 80,
+          "fp": 40,
+          "fn": 0,
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1": 0.857143,
+          "accuracy": 0.833333,
+          "fpr": 0.333333
+        },
+        "combined": {
+          "tp": 120,
+          "tn": 80,
+          "fp": 40,
+          "fn": 0,
+          "precision": 0.75,
+          "recall": 1.0,
+          "f1": 0.857143,
+          "accuracy": 0.833333,
+          "fpr": 0.333333
+        }
+      },
+      "0.58": {
+        "rule": {
+          "tp": 120,
+          "tn": 120,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0,
+          "fpr": 0.0
+        },
+        "model": {
+          "tp": 80,
+          "tn": 92,
+          "fp": 28,
+          "fn": 40,
+          "precision": 0.740741,
+          "recall": 0.666667,
+          "f1": 0.701754,
+          "accuracy": 0.716667,
+          "fpr": 0.233333
+        },
+        "combined": {
+          "tp": 120,
+          "tn": 92,
+          "fp": 28,
+          "fn": 0,
+          "precision": 0.810811,
+          "recall": 1.0,
+          "f1": 0.895522,
+          "accuracy": 0.883333,
+          "fpr": 0.233333
+        }
+      },
+      "0.6": {
+        "rule": {
+          "tp": 120,
+          "tn": 120,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0,
+          "fpr": 0.0
+        },
+        "model": {
+          "tp": 40,
+          "tn": 105,
+          "fp": 15,
+          "fn": 80,
+          "precision": 0.727273,
+          "recall": 0.333333,
+          "f1": 0.457143,
+          "accuracy": 0.604167,
+          "fpr": 0.125
+        },
+        "combined": {
+          "tp": 120,
+          "tn": 105,
+          "fp": 15,
+          "fn": 0,
+          "precision": 0.888889,
+          "recall": 1.0,
+          "f1": 0.941176,
+          "accuracy": 0.9375,
+          "fpr": 0.125
+        }
+      },
+      "0.62": {
+        "rule": {
+          "tp": 120,
+          "tn": 120,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0,
+          "fpr": 0.0
+        },
+        "model": {
+          "tp": 0,
+          "tn": 120,
+          "fp": 0,
+          "fn": 120,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "accuracy": 0.5,
+          "fpr": 0.0
+        },
+        "combined": {
+          "tp": 120,
+          "tn": 120,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0,
+          "fpr": 0.0
+        }
+      },
+      "0.65": {
+        "rule": {
+          "tp": 120,
+          "tn": 120,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0,
+          "fpr": 0.0
+        },
+        "model": {
+          "tp": 0,
+          "tn": 120,
+          "fp": 0,
+          "fn": 120,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "accuracy": 0.5,
+          "fpr": 0.0
+        },
+        "combined": {
+          "tp": 120,
+          "tn": 120,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "accuracy": 1.0,
+          "fpr": 0.0
+        }
+      }
+    },
+    "held_out": {
+      "rule": {
+        "tp": 108,
+        "tn": 120,
+        "fp": 0,
+        "fn": 12,
+        "precision": 1.0,
+        "recall": 0.9,
+        "f1": 0.947368,
+        "accuracy": 0.95,
+        "fpr": 0.0
+      },
+      "model": {
+        "tp": 0,
+        "tn": 120,
+        "fp": 0,
+        "fn": 120,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "accuracy": 0.5,
+        "fpr": 0.0
+      },
+      "combined": {
+        "tp": 108,
+        "tn": 120,
+        "fp": 0,
+        "fn": 12,
+        "precision": 1.0,
+        "recall": 0.9,
+        "f1": 0.947368,
+        "accuracy": 0.95,
+        "fpr": 0.0
+      }
+    },
+    "data": [
+      [
+        {
+          "run": "test-network-0",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.725480556997868,
+            0
+          ],
+          "rule": false,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-1",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-2",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.725480556997868,
+            0
+          ],
+          "rule": false,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-3",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-4",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.725480556997868,
+            0
+          ],
+          "rule": false,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-5",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-6",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.5,
+            0
+          ],
+          "rule": false,
+          "score": 0.546739
+        },
+        {
+          "run": "test-network-7",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-8",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.725480556997868,
+            0
+          ],
+          "rule": false,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-9",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-10",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.725480556997868,
+            0
+          ],
+          "rule": false,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-11",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-12",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.521640636343318,
+            0
+          ],
+          "rule": false,
+          "score": 0.510889
+        },
+        {
+          "run": "test-network-13",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-14",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.5,
+            0
+          ],
+          "rule": false,
+          "score": 0.546739
+        },
+        {
+          "run": "test-network-15",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-16",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.725480556997868,
+            0
+          ],
+          "rule": false,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-17",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-18",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.5,
+            0
+          ],
+          "rule": false,
+          "score": 0.546739
+        },
+        {
+          "run": "test-network-19",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-20",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.725480556997868,
+            0
+          ],
+          "rule": false,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-21",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-22",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.5,
+            0
+          ],
+          "rule": false,
+          "score": 0.546739
+        },
+        {
+          "run": "test-network-23",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-24",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.725480556997868,
+            0
+          ],
+          "rule": false,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-25",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-26",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.725480556997868,
+            0
+          ],
+          "rule": false,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-27",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-28",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.521640636343318,
+            0
+          ],
+          "rule": false,
+          "score": 0.510889
+        },
+        {
+          "run": "test-network-29",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-30",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.725480556997868,
+            0
+          ],
+          "rule": false,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-31",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-32",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.725480556997868,
+            0
+          ],
+          "rule": false,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-33",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-34",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.5,
+            0
+          ],
+          "rule": false,
+          "score": 0.546739
+        },
+        {
+          "run": "test-network-35",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-36",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.521640636343318,
+            0
+          ],
+          "rule": false,
+          "score": 0.510889
+        },
+        {
+          "run": "test-network-37",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-38",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.725480556997868,
+            0
+          ],
+          "rule": false,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-39",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-40",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.521640636343318,
+            0
+          ],
+          "rule": false,
+          "score": 0.510889
+        },
+        {
+          "run": "test-network-41",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-42",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.725480556997868,
+            0
+          ],
+          "rule": false,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-43",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-44",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.725480556997868,
+            0
+          ],
+          "rule": false,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-45",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-46",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.5,
+            0
+          ],
+          "rule": false,
+          "score": 0.546739
+        },
+        {
+          "run": "test-network-47",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-48",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.521640636343318,
+            0
+          ],
+          "rule": false,
+          "score": 0.510889
+        },
+        {
+          "run": "test-network-49",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-50",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.521640636343318,
+            0
+          ],
+          "rule": false,
+          "score": 0.510889
+        },
+        {
+          "run": "test-network-51",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-52",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.521640636343318,
+            0
+          ],
+          "rule": false,
+          "score": 0.510889
+        },
+        {
+          "run": "test-network-53",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-54",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.725480556997868,
+            0
+          ],
+          "rule": false,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-55",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-56",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.725480556997868,
+            0
+          ],
+          "rule": false,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-57",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-58",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.725480556997868,
+            0
+          ],
+          "rule": false,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-59",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-60",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.5,
+            0
+          ],
+          "rule": false,
+          "score": 0.546739
+        },
+        {
+          "run": "test-network-61",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-62",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.521640636343318,
+            0
+          ],
+          "rule": false,
+          "score": 0.510889
+        },
+        {
+          "run": "test-network-63",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-64",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.521640636343318,
+            0
+          ],
+          "rule": false,
+          "score": 0.510889
+        },
+        {
+          "run": "test-network-65",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-66",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.5,
+            0
+          ],
+          "rule": false,
+          "score": 0.546739
+        },
+        {
+          "run": "test-network-67",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-68",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.5,
+            0
+          ],
+          "rule": false,
+          "score": 0.546739
+        },
+        {
+          "run": "test-network-69",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-70",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.725480556997868,
+            0
+          ],
+          "rule": false,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-71",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            4.321928094887363,
+            0
+          ],
+          "rule": true,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-72",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.725480556997868,
+            0
+          ],
+          "rule": false,
+          "score": 0.569485
+        },
+        {
+          "run": "test-network-73",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.584962500721156,
+            0
+          ],
+          "rule": false,
+          "score": 0.526862
+        },
+        {
+          "run": "test-network-74",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.5,
+            0
+          ],
+          "rule": false,
+          "score": 0.546739
+        },
+        {
+          "run": "test-network-75",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.584962500721156,
+            0
+          ],
+          "rule": false,
+          "score": 0.526862
+        },
+        {
+          "run": "test-network-76",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.5,
+            0
+          ],
+          "rule": false,
+          "score": 0.546739
+        },
+        {
+          "run": "test-network-77",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.584962500721156,
+            0
+          ],
+          "rule": false,
+          "score": 0.526862
+        },
+        {
+          "run": "test-network-78",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.5,
+            0
+          ],
+          "rule": false,
+          "score": 0.546739
+        },
+        {
+          "run": "test-network-79",
+          "platform": "network",
+          "x": [
+            0,
+            0,
+            2.584962500721156,
+            0
+          ],
+          "rule": false,
+          "score": 0.526862
+        },
+        {
+          "run": "test-windows-0",
+          "platform": "windows",
+          "x": [
+            2,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-1",
+          "platform": "windows",
+          "x": [
+            5,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-2",
+          "platform": "windows",
+          "x": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.558255
+        },
+        {
+          "run": "test-windows-3",
+          "platform": "windows",
+          "x": [
+            4,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-4",
+          "platform": "windows",
+          "x": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.558255
+        },
+        {
+          "run": "test-windows-5",
+          "platform": "windows",
+          "x": [
+            4,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-6",
+          "platform": "windows",
+          "x": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.558255
+        },
+        {
+          "run": "test-windows-7",
+          "platform": "windows",
+          "x": [
+            4,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-8",
+          "platform": "windows",
+          "x": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.558255
+        },
+        {
+          "run": "test-windows-9",
+          "platform": "windows",
+          "x": [
+            6,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-10",
+          "platform": "windows",
+          "x": [
+            2,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-11",
+          "platform": "windows",
+          "x": [
+            6,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-12",
+          "platform": "windows",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-windows-13",
+          "platform": "windows",
+          "x": [
+            5,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-14",
+          "platform": "windows",
+          "x": [
+            2,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-15",
+          "platform": "windows",
+          "x": [
+            6,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-16",
+          "platform": "windows",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-windows-17",
+          "platform": "windows",
+          "x": [
+            6,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-18",
+          "platform": "windows",
+          "x": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.558255
+        },
+        {
+          "run": "test-windows-19",
+          "platform": "windows",
+          "x": [
+            5,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-20",
+          "platform": "windows",
+          "x": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.558255
+        },
+        {
+          "run": "test-windows-21",
+          "platform": "windows",
+          "x": [
+            4,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-22",
+          "platform": "windows",
+          "x": [
+            2,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-23",
+          "platform": "windows",
+          "x": [
+            4,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-24",
+          "platform": "windows",
+          "x": [
+            2,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-25",
+          "platform": "windows",
+          "x": [
+            6,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-26",
+          "platform": "windows",
+          "x": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.558255
+        },
+        {
+          "run": "test-windows-27",
+          "platform": "windows",
+          "x": [
+            4,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-28",
+          "platform": "windows",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-windows-29",
+          "platform": "windows",
+          "x": [
+            5,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-30",
+          "platform": "windows",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-windows-31",
+          "platform": "windows",
+          "x": [
+            6,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-32",
+          "platform": "windows",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-windows-33",
+          "platform": "windows",
+          "x": [
+            4,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-34",
+          "platform": "windows",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-windows-35",
+          "platform": "windows",
+          "x": [
+            6,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-36",
+          "platform": "windows",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-windows-37",
+          "platform": "windows",
+          "x": [
+            5,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-38",
+          "platform": "windows",
+          "x": [
+            2,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-39",
+          "platform": "windows",
+          "x": [
+            4,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-40",
+          "platform": "windows",
+          "x": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.558255
+        },
+        {
+          "run": "test-windows-41",
+          "platform": "windows",
+          "x": [
+            4,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-42",
+          "platform": "windows",
+          "x": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.558255
+        },
+        {
+          "run": "test-windows-43",
+          "platform": "windows",
+          "x": [
+            4,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-44",
+          "platform": "windows",
+          "x": [
+            2,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-45",
+          "platform": "windows",
+          "x": [
+            4,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-46",
+          "platform": "windows",
+          "x": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.558255
+        },
+        {
+          "run": "test-windows-47",
+          "platform": "windows",
+          "x": [
+            6,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-48",
+          "platform": "windows",
+          "x": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.558255
+        },
+        {
+          "run": "test-windows-49",
+          "platform": "windows",
+          "x": [
+            6,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-50",
+          "platform": "windows",
+          "x": [
+            2,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-51",
+          "platform": "windows",
+          "x": [
+            4,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-52",
+          "platform": "windows",
+          "x": [
+            2,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-53",
+          "platform": "windows",
+          "x": [
+            6,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-54",
+          "platform": "windows",
+          "x": [
+            2,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-55",
+          "platform": "windows",
+          "x": [
+            5,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-56",
+          "platform": "windows",
+          "x": [
+            2,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-57",
+          "platform": "windows",
+          "x": [
+            6,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-58",
+          "platform": "windows",
+          "x": [
+            2,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-59",
+          "platform": "windows",
+          "x": [
+            4,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-60",
+          "platform": "windows",
+          "x": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.558255
+        },
+        {
+          "run": "test-windows-61",
+          "platform": "windows",
+          "x": [
+            4,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-62",
+          "platform": "windows",
+          "x": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.558255
+        },
+        {
+          "run": "test-windows-63",
+          "platform": "windows",
+          "x": [
+            4,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-64",
+          "platform": "windows",
+          "x": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.558255
+        },
+        {
+          "run": "test-windows-65",
+          "platform": "windows",
+          "x": [
+            6,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-66",
+          "platform": "windows",
+          "x": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.558255
+        },
+        {
+          "run": "test-windows-67",
+          "platform": "windows",
+          "x": [
+            5,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-68",
+          "platform": "windows",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-windows-69",
+          "platform": "windows",
+          "x": [
+            6,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-70",
+          "platform": "windows",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-windows-71",
+          "platform": "windows",
+          "x": [
+            5,
+            1,
+            0,
+            0
+          ],
+          "rule": true,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-72",
+          "platform": "windows",
+          "x": [
+            2,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-73",
+          "platform": "windows",
+          "x": [
+            2,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-74",
+          "platform": "windows",
+          "x": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.558255
+        },
+        {
+          "run": "test-windows-75",
+          "platform": "windows",
+          "x": [
+            2,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-76",
+          "platform": "windows",
+          "x": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.558255
+        },
+        {
+          "run": "test-windows-77",
+          "platform": "windows",
+          "x": [
+            2,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-78",
+          "platform": "windows",
+          "x": [
+            2,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.59605
+        },
+        {
+          "run": "test-windows-79",
+          "platform": "windows",
+          "x": [
+            2,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.59605
+        },
+        {
+          "run": "test-linux-0",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "rule": false,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-1",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-2",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "rule": false,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-3",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            3
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-4",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "rule": false,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-5",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            3
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-6",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-linux-7",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            2
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-8",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-linux-9",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            3
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-10",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-linux-11",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            3
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-12",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "rule": false,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-13",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            3
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-14",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-linux-15",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            2
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-16",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-linux-17",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            3
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-18",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-linux-19",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            3
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-20",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "rule": false,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-21",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            2
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-22",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "rule": false,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-23",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            2
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-24",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-linux-25",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            3
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-26",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "rule": false,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-27",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            2
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-28",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-linux-29",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-30",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-linux-31",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            2
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-32",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-linux-33",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-34",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-linux-35",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-36",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-linux-37",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-38",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "rule": false,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-39",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-40",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-linux-41",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            2
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-42",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "rule": false,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-43",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-44",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "rule": false,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-45",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-46",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "rule": false,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-47",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            2
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-48",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-linux-49",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-50",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-linux-51",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-52",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-linux-53",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-54",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-linux-55",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-56",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-linux-57",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-58",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-linux-59",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            3
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-60",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-linux-61",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            2
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-62",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-linux-63",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            3
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-64",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-linux-65",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            2
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-66",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-linux-67",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-68",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "rule": false,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-69",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            2
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-70",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "rule": false,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-71",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "rule": true,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-72",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-linux-73",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            2
+          ],
+          "rule": false,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-74",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-linux-75",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            2
+          ],
+          "rule": false,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-76",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "rule": false,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-77",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "rule": false,
+          "score": 0.617367
+        },
+        {
+          "run": "test-linux-78",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "rule": false,
+          "score": 0.435407
+        },
+        {
+          "run": "test-linux-79",
+          "platform": "linux",
+          "x": [
+            0,
+            1,
+            0,
+            1
+          ],
+          "rule": false,
+          "score": 0.617367
+        }
+      ],
+      {
+        "test-network-0": false,
+        "test-network-1": true,
+        "test-network-2": false,
+        "test-network-3": true,
+        "test-network-4": false,
+        "test-network-5": true,
+        "test-network-6": false,
+        "test-network-7": true,
+        "test-network-8": false,
+        "test-network-9": true,
+        "test-network-10": false,
+        "test-network-11": true,
+        "test-network-12": false,
+        "test-network-13": true,
+        "test-network-14": false,
+        "test-network-15": true,
+        "test-network-16": false,
+        "test-network-17": true,
+        "test-network-18": false,
+        "test-network-19": true,
+        "test-network-20": false,
+        "test-network-21": true,
+        "test-network-22": false,
+        "test-network-23": true,
+        "test-network-24": false,
+        "test-network-25": true,
+        "test-network-26": false,
+        "test-network-27": true,
+        "test-network-28": false,
+        "test-network-29": true,
+        "test-network-30": false,
+        "test-network-31": true,
+        "test-network-32": false,
+        "test-network-33": true,
+        "test-network-34": false,
+        "test-network-35": true,
+        "test-network-36": false,
+        "test-network-37": true,
+        "test-network-38": false,
+        "test-network-39": true,
+        "test-network-40": false,
+        "test-network-41": true,
+        "test-network-42": false,
+        "test-network-43": true,
+        "test-network-44": false,
+        "test-network-45": true,
+        "test-network-46": false,
+        "test-network-47": true,
+        "test-network-48": false,
+        "test-network-49": true,
+        "test-network-50": false,
+        "test-network-51": true,
+        "test-network-52": false,
+        "test-network-53": true,
+        "test-network-54": false,
+        "test-network-55": true,
+        "test-network-56": false,
+        "test-network-57": true,
+        "test-network-58": false,
+        "test-network-59": true,
+        "test-network-60": false,
+        "test-network-61": true,
+        "test-network-62": false,
+        "test-network-63": true,
+        "test-network-64": false,
+        "test-network-65": true,
+        "test-network-66": false,
+        "test-network-67": true,
+        "test-network-68": false,
+        "test-network-69": true,
+        "test-network-70": false,
+        "test-network-71": true,
+        "test-network-72": false,
+        "test-network-73": true,
+        "test-network-74": false,
+        "test-network-75": true,
+        "test-network-76": false,
+        "test-network-77": true,
+        "test-network-78": false,
+        "test-network-79": true,
+        "test-windows-0": false,
+        "test-windows-1": true,
+        "test-windows-2": false,
+        "test-windows-3": true,
+        "test-windows-4": false,
+        "test-windows-5": true,
+        "test-windows-6": false,
+        "test-windows-7": true,
+        "test-windows-8": false,
+        "test-windows-9": true,
+        "test-windows-10": false,
+        "test-windows-11": true,
+        "test-windows-12": false,
+        "test-windows-13": true,
+        "test-windows-14": false,
+        "test-windows-15": true,
+        "test-windows-16": false,
+        "test-windows-17": true,
+        "test-windows-18": false,
+        "test-windows-19": true,
+        "test-windows-20": false,
+        "test-windows-21": true,
+        "test-windows-22": false,
+        "test-windows-23": true,
+        "test-windows-24": false,
+        "test-windows-25": true,
+        "test-windows-26": false,
+        "test-windows-27": true,
+        "test-windows-28": false,
+        "test-windows-29": true,
+        "test-windows-30": false,
+        "test-windows-31": true,
+        "test-windows-32": false,
+        "test-windows-33": true,
+        "test-windows-34": false,
+        "test-windows-35": true,
+        "test-windows-36": false,
+        "test-windows-37": true,
+        "test-windows-38": false,
+        "test-windows-39": true,
+        "test-windows-40": false,
+        "test-windows-41": true,
+        "test-windows-42": false,
+        "test-windows-43": true,
+        "test-windows-44": false,
+        "test-windows-45": true,
+        "test-windows-46": false,
+        "test-windows-47": true,
+        "test-windows-48": false,
+        "test-windows-49": true,
+        "test-windows-50": false,
+        "test-windows-51": true,
+        "test-windows-52": false,
+        "test-windows-53": true,
+        "test-windows-54": false,
+        "test-windows-55": true,
+        "test-windows-56": false,
+        "test-windows-57": true,
+        "test-windows-58": false,
+        "test-windows-59": true,
+        "test-windows-60": false,
+        "test-windows-61": true,
+        "test-windows-62": false,
+        "test-windows-63": true,
+        "test-windows-64": false,
+        "test-windows-65": true,
+        "test-windows-66": false,
+        "test-windows-67": true,
+        "test-windows-68": false,
+        "test-windows-69": true,
+        "test-windows-70": false,
+        "test-windows-71": true,
+        "test-windows-72": false,
+        "test-windows-73": true,
+        "test-windows-74": false,
+        "test-windows-75": true,
+        "test-windows-76": false,
+        "test-windows-77": true,
+        "test-windows-78": false,
+        "test-windows-79": true,
+        "test-linux-0": false,
+        "test-linux-1": true,
+        "test-linux-2": false,
+        "test-linux-3": true,
+        "test-linux-4": false,
+        "test-linux-5": true,
+        "test-linux-6": false,
+        "test-linux-7": true,
+        "test-linux-8": false,
+        "test-linux-9": true,
+        "test-linux-10": false,
+        "test-linux-11": true,
+        "test-linux-12": false,
+        "test-linux-13": true,
+        "test-linux-14": false,
+        "test-linux-15": true,
+        "test-linux-16": false,
+        "test-linux-17": true,
+        "test-linux-18": false,
+        "test-linux-19": true,
+        "test-linux-20": false,
+        "test-linux-21": true,
+        "test-linux-22": false,
+        "test-linux-23": true,
+        "test-linux-24": false,
+        "test-linux-25": true,
+        "test-linux-26": false,
+        "test-linux-27": true,
+        "test-linux-28": false,
+        "test-linux-29": true,
+        "test-linux-30": false,
+        "test-linux-31": true,
+        "test-linux-32": false,
+        "test-linux-33": true,
+        "test-linux-34": false,
+        "test-linux-35": true,
+        "test-linux-36": false,
+        "test-linux-37": true,
+        "test-linux-38": false,
+        "test-linux-39": true,
+        "test-linux-40": false,
+        "test-linux-41": true,
+        "test-linux-42": false,
+        "test-linux-43": true,
+        "test-linux-44": false,
+        "test-linux-45": true,
+        "test-linux-46": false,
+        "test-linux-47": true,
+        "test-linux-48": false,
+        "test-linux-49": true,
+        "test-linux-50": false,
+        "test-linux-51": true,
+        "test-linux-52": false,
+        "test-linux-53": true,
+        "test-linux-54": false,
+        "test-linux-55": true,
+        "test-linux-56": false,
+        "test-linux-57": true,
+        "test-linux-58": false,
+        "test-linux-59": true,
+        "test-linux-60": false,
+        "test-linux-61": true,
+        "test-linux-62": false,
+        "test-linux-63": true,
+        "test-linux-64": false,
+        "test-linux-65": true,
+        "test-linux-66": false,
+        "test-linux-67": true,
+        "test-linux-68": false,
+        "test-linux-69": true,
+        "test-linux-70": false,
+        "test-linux-71": true,
+        "test-linux-72": false,
+        "test-linux-73": true,
+        "test-linux-74": false,
+        "test-linux-75": true,
+        "test-linux-76": false,
+        "test-linux-77": true,
+        "test-linux-78": false,
+        "test-linux-79": true
+      }
+    ]
+  },
+  "status": "pass"
+}

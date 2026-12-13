@@ -1,0 +1,42 @@
+[
+  {
+    "platform": "Linux",
+    "collect": false,
+    "records": 500,
+    "stored": 0,
+    "lost": null,
+    "cpu_ms": 15.625,
+    "mean_ms": 0.025909399846568704,
+    "python_peak_bytes": 2709
+  },
+  {
+    "platform": "Linux",
+    "collect": true,
+    "records": 500,
+    "stored": 500,
+    "lost": 0,
+    "cpu_ms": 78.125,
+    "mean_ms": 0.17819179990328848,
+    "python_peak_bytes": 39281
+  },
+  {
+    "platform": "Windows",
+    "collect": false,
+    "records": 500,
+    "stored": 0,
+    "lost": null,
+    "cpu_ms": 15.625,
+    "mean_ms": 0.0265323999337852,
+    "python_peak_bytes": 2590
+  },
+  {
+    "platform": "Windows",
+    "collect": true,
+    "records": 500,
+    "stored": 500,
+    "lost": 0,
+    "cpu_ms": 93.75,
+    "mean_ms": 0.18398239999078214,
+    "python_peak_bytes": 22875
+  }
+]
