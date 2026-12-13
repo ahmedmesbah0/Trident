@@ -1,9 +1,9 @@
 # TRIDENT Blue | CNC 411
 
-**Read-only telemetry with simulated response.** See [live collection, updated ML results and OpenRouter setup](TELEMETRY.md). Start with the [task results](evidence/README.md),
+**Live incident scoring and isolated Docker containment.** See [live operation, AI and response verification](LIVE.md). See [live collection, updated ML results and OpenRouter setup](TELEMETRY.md). Start with the [task results](evidence/README.md),
 [9-page report](release/Blue.pdf) or [narrated demo](release/Blue.mp4).
 The [drift study](evidence/T-0020/README.md) shows why automatic containment
-remains disabled. This is a review build. Physical appliance and peer integrations are pending.
+remains disabled. This is a review build. Physical appliance and peer integrations are pending. The report and video describe the earlier fixture build.
 
 ## Start on Windows
 
@@ -32,10 +32,10 @@ Analyst → 127.0.0.1:18041 → console → Blue ↔ PostgreSQL volume
                      seeded events + mock Red and GRC records
 ```
 
-Only the console publishes a Docker port. A separate broker handles outbound OpenRouter requests. Its fixed upstream is Blue. Blue and storage
+Only the console publishes a Docker port. The response lab adds a private exercise network and three containers. A separate broker handles outbound OpenRouter requests. Its fixed upstream is Blue. Blue and storage
 use the internal network. Do not expose HTTP Basic outside loopback. The generated
 .env holds DB_PASSWORD, BLUE_SECRET and an optional OPENROUTER_API_KEY. Compose sets MODE=fixture and supplies
-DATABASE_URL. Non-fixture modes are refused. Unit tests use temporary SQLite.
+DATABASE_URL. The original fixture pipeline refuses other modes. Live scoring runs independently, and actual packet filtering is confined to the disposable endpoint. Unit tests use temporary SQLite.
 For an offline CLI replay use .venv/Scripts/python -m blue.pipeline.
 Stop with docker compose down. To reset **only after saving any needed evidence**,
 docker compose down -v discards the project database. Start again to reseed.

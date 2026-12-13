@@ -5,9 +5,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from .baseline import scores
-from .evaluation import tune
-from .events import features, instant
+from .events import instant
+from .live import analyze, minute
 from .store import now
 
 
@@ -49,9 +48,15 @@ class Observation(BaseModel):
 
 def save(db, rows):
     result = {"new": 0, "duplicates": 0, "conflicts": 0}
+    changed = {}
     for row in rows:
         status = db.put("observations", row.fingerprint, row.model_dump())
+        if status == 201:
+            changed.setdefault(row.source, set()).add(minute(row.model_dump()))
         result[{201: "new", 200: "duplicates", 409: "conflicts"}[status]] += 1
+    for source in {r.source for r in rows}:
+        db.put("feed_contact", source, {"at": now()}, True)
+    result["incidents"] = analyze(db, db.all("observations"), changed) if changed else 0
     # Bounded rolling history per feed. No raw input or host identity is stored.
     for source in {r.source for r in rows}:
         records = sorted(
@@ -65,45 +70,3 @@ def save(db, rows):
                 r["fingerprint"],
             )
     return result
-
-
-def dashboard(rows):
-    groups = {}
-    for r in rows:
-        groups.setdefault(r["source"], []).append(r)
-    summary = []
-    for source, events in sorted(groups.items()):
-        latest = max(instant(e["timestamp_utc"]) for e in events)
-        window = [
-            e
-            for e in events
-            if (latest - instant(e["timestamp_utc"])).total_seconds() < 60
-        ]
-        x = features(window)
-        x[2] = max(e["dns_entropy"] for e in window)
-        summary.append(
-            dict(
-                source=source,
-                total=len(events),
-                latest=latest.isoformat(),
-                count=len(window),
-                failures=x[0],
-                x=x,
-            )
-        )
-    if summary:
-        cutoff, _ = tune()
-        for s, score in zip(summary, scores([s["x"] for s in summary])):
-            if s["source"] in (
-                "Windows Security",
-                "Ubuntu auth",
-                "FortiGate",
-                "Cisco",
-            ) and (s["failures"] or s["x"][2]):
-                s.update(
-                    score=score,
-                    state="Review" if cutoff and score >= cutoff else "Observe",
-                )
-            else:
-                s.update(score="N/A", state="Observe")
-    return summary

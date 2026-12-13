@@ -9,16 +9,18 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.security import HTTPBasic
 from jinja2 import Environment, FileSystemLoader
 
+from . import rehearsal
 from .drivers import execute, reconcile
 from .export import publish
 from .findings import receive
 from .incidents import accept, flush
 from .lab import assets, identities
+from .live import analyze
 from .pipeline import demo
 from .policy import sign
 from .profiles import lookup
-from .store import Store
-from .telemetry import Observation, dashboard, save
+from .store import Store, now
+from .telemetry import Observation, save
 
 if os.getenv("MODE", "fixture") != "fixture":
     raise RuntimeError("Only fixture drivers enabled")
@@ -73,6 +75,7 @@ def inbox(request: Request, key: str = "", actor=Depends(allow("analyst", "appro
         return page.render(
             actor=actor,
             alerts=alerts,
+            cases=cases() if request.url.path == "/" else [],
             receipt=db.get("actions", key) or {},
             detail=db.get("alerts", key),
             outbox=db.all("outbox"),
@@ -82,6 +85,7 @@ def inbox(request: Request, key: str = "", actor=Depends(allow("analyst", "appro
 
 def tick():
     with db.transaction():
+        rehearsal.refresh(db)
         reconcile(db)
         flush(db)
 
@@ -96,6 +100,7 @@ async def worker():
 async def lifespan(app):
     with db.transaction():
         demo(db)
+        analyze(db, db.all("observations"))
     task = asyncio.create_task(worker())
     try:
         yield
@@ -151,7 +156,6 @@ def decision(key: str, vote: str, csrf: str = Form(), actor=Depends(allow("appro
 
 @app.post("/summary/{key}")
 def generate(key: str, csrf: str = Form(), actor=Depends(allow("analyst", "approver"))):
-    import httpx
 
     from .events import features
 
@@ -168,19 +172,7 @@ def generate(key: str, csrf: str = Form(), actor=Depends(allow("analyst", "appro
             count=len(a["events"]),
             features=features(a["events"]),
         )
-    try:
-        with httpx.Client(trust_env=False) as client:
-            answer = client.post("http://router:8000/summary", json=payload, timeout=25)
-            if answer.status_code == 503:
-                result = {
-                    "error": "OpenRouter key missing. Configure OPENROUTER_API_KEY in .env and recreate the router."
-                }
-            else:
-                result = answer.raise_for_status().json()
-    except (httpx.HTTPError, ValueError):
-        result = {
-            "error": "OpenRouter unavailable or citations incomplete. Local evidence retained."
-        }
+    result = router_note(payload)
     with db.transaction():
         a = db.get("alerts", key)
         a["ai"] = result
@@ -198,17 +190,164 @@ def telemetry(
         return save(db, rows)
 
 
+def cases():
+    return sorted(db.all("live_cases"), key=lambda c: c["latest"], reverse=True)
+
+
 @app.get("/telemetry", response_class=HTMLResponse)
-def live(actor=Depends(allow("analyst", "approver"))):
-    with db.transaction():
-        rows = db.all("observations")
+@app.get("/incident/{key}", response_class=HTMLResponse)
+def live(key: str = "", actor=Depends(allow("analyst", "approver"))):
     from .events import instant
 
-    return page.render(
-        actor=actor,
-        live=True,
-        feeds=dashboard(rows),
-        recent=sorted(rows, key=lambda r: instant(r["timestamp_utc"]), reverse=True)[
-            :50
-        ],
-    )
+    with db.transaction():
+        rows = db.all("observations")
+        case = db.get("live_cases", key) if key else None
+        if key and not case:
+            raise HTTPException(404)
+        feeds = db.all("feed_scores")
+        for feed in feeds:
+            contact = db.get("feed_contact", feed["source"])
+            feed["contact"] = (
+                "Awaiting collector"
+                if not contact
+                else (
+                    "Recent upload"
+                    if (instant(now()) - instant(contact["at"])).total_seconds() < 150
+                    else "No recent upload"
+                )
+            )
+        return page.render(
+            actor=actor,
+            live=True,
+            feeds=feeds,
+            cases=cases(),
+            case=case,
+            csrf=password("csrf" + actor),
+            recent=sorted(
+                rows, key=lambda r: instant(r["timestamp_utc"]), reverse=True
+            )[:50],
+        )
+
+
+@app.post("/incident/{key}/review")
+def review(
+    key: str,
+    revision: int = Form(),
+    decision: str = Form(),
+    csrf: str = Form(),
+    actor=Depends(allow("analyst", "approver")),
+):
+    if not hmac.compare_digest(password("csrf" + actor), csrf) or decision not in (
+        "investigating",
+        "benign",
+        "resolved",
+    ):
+        raise HTTPException(403)
+    with db.transaction():
+        case = db.get("live_cases", key)
+        if not case:
+            raise HTTPException(404)
+        if case["revision"] != revision or case["state"] in ("benign", "resolved"):
+            raise HTTPException(409)
+        case.update(state=decision, revision=revision + 1)
+        db.put("live_cases", key, case, True)
+        db.log(actor=actor, live_case=key, decision=decision, revision=case["revision"])
+    return RedirectResponse("/incident/" + key, 303)
+
+
+@app.get("/lab", response_class=HTMLResponse)
+def lab(actor=Depends(allow("analyst", "approver"))):
+    with db.transaction():
+        rehearsal.refresh(db)
+        return page.render(
+            lab=True,
+            actor=actor,
+            ready=rehearsal.ready(),
+            trials=sorted(db.all("trials"), key=lambda r: r["at"], reverse=True),
+            tickets={a: rehearsal.ticket(secret, a) for a in ("block", "isolate")}
+            if actor == "approver"
+            else {},
+        )
+
+
+@app.post("/lab/{action}")
+def run_lab(action: str, ticket: str = Form(), actor=Depends(allow("approver"))):
+    with db.transaction():
+        if not rehearsal.authorize(db, secret, action, ticket, actor):
+            raise HTTPException(403)
+        if not rehearsal.ready() or any(
+            t["state"] == "queued" for t in db.all("trials")
+        ):
+            raise HTTPException(409)
+        job = rehearsal.enqueue(db, action, actor)
+    try:
+        rehearsal.dispatch(job)
+    except OSError:
+        raise HTTPException(
+            503, "Lab unavailable. Check the receipt before retrying."
+        ) from None
+    return RedirectResponse("/lab", 303)
+
+
+def router_note(payload):
+    import httpx
+
+    try:
+        with httpx.Client(trust_env=False) as client:
+            answer = client.post("http://router:8000/summary", json=payload, timeout=25)
+            if answer.status_code == 503:
+                result = {
+                    "error": "OpenRouter key missing. Configure OPENROUTER_API_KEY in .env and recreate the router."
+                }
+            else:
+                result = answer.raise_for_status().json()
+    except (httpx.HTTPError, ValueError):
+        result = {
+            "error": "OpenRouter unavailable or citations incomplete. Local evidence retained."
+        }
+    return result
+
+
+@app.post("/incident/{key}/summary")
+def summarize_incident(
+    key: str,
+    revision: int = Form(),
+    consent: str = Form(),
+    csrf: str = Form(),
+    actor=Depends(allow("analyst", "approver")),
+):
+    if consent != "counts-only" or not hmac.compare_digest(
+        password("csrf" + actor), csrf
+    ):
+        raise HTTPException(403)
+    with db.transaction():
+        case = db.get("live_cases", key)
+        if not case:
+            raise HTTPException(404)
+        if case["revision"] != revision:
+            raise HTTPException(409)
+        if case.get("ai", {}).get("suggestion"):
+            return RedirectResponse("/incident/" + key, 303)
+        metrics = case["metrics"]
+        payload = dict(
+            live_counts=True,
+            count=1,
+            technique="unknown",
+            features=[
+                metrics[k] for k in ("events", "failures", "denials", "sessions")
+            ],
+        )
+    result = router_note(payload)
+    with db.transaction():
+        case = db.get("live_cases", key)
+        if case["revision"] != revision:
+            raise HTTPException(409)
+        case["ai"] = result
+        db.put("live_cases", key, case, True)
+        db.log(
+            actor=actor,
+            live_case=key,
+            revision=revision,
+            summary=result.get("model", "fallback"),
+        )
+    return RedirectResponse("/incident/" + key, 303)

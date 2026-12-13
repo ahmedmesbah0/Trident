@@ -1,8 +1,7 @@
 # Read-only collection and OpenRouter
 
 The main inbox simulates decisions. [Live telemetry](http://127.0.0.1:18041/telemetry)
-is a separate analyst view. It never calls a driver, exports to GRC or sends data
-to OpenRouter. Use local analyst credentials from setup_lab.py. Run the following
+now opens [local incidents](LIVE.md) with optional counts-only AI summaries. No live observation authorizes a response. Use local analyst credentials from setup_lab.py. Run the following
 from the project directory with Docker Desktop running.
 
 ## Collect on Windows and Ubuntu WSL
@@ -60,7 +59,7 @@ or incomplete citations leaves the deterministic explanation in place.
 The model catalog and missing-key path were verified. Authenticated inference
 requires a key. Only mocked completions have been tested.
 
-## Detector comparison
+## Earlier synthetic detector comparison
 
 Run .venv/Scripts/python evaluate_v2.py to reproduce [the metrics](evaluation-v2.json).
 The new model combines Isolation Forest with distance to the nearest benign
@@ -76,7 +75,6 @@ false-positive budget remains 5%. Both versions selected 0.65.
 All comparisons recorded zero false positives among 120 negatives per set.
 The original test and drift examples were already known during development.
 Repeated synthetic patterns can overstate generalization. Independent labeled
-events are still needed. Live features are incomplete and windowed per feed.
-The live view shows N/A for insufficient signals. Anomaly scores are not
+events are still needed. Live feeds now use a separate per-source nearest-neighbor model. Anomaly scores are not
 probabilities. Historical fixture decisions retain their original explanation
 and recorded score. The inbox also shows the current hybrid score.

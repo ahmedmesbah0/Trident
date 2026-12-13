@@ -1,4 +1,4 @@
-"""Fixed-destination OpenRouter broker. Receives only enumerated, synthetic observations."""
+"""Fixed-destination OpenRouter broker. Accepts only validated metrics or synthetic observations."""
 
 import os
 import re
@@ -14,6 +14,7 @@ app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
 class Summary(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    live_counts: bool = False
     technique: Literal["T1053", "T1071.004", "T1110.003", "unknown"]
     count: int = Field(ge=1, le=12, strict=True)
     features: list[float] = Field(min_length=4, max_length=4)
@@ -40,6 +41,17 @@ def complete(data, client, key, model):
         + f" Technique {data.technique}. Counts of failures, distinct users, DNS entropy and unusual jobs respectively: {data.features}. Chronological evidence markers: "
         + " ".join(refs)
     )
+    if data.live_counts:
+        if (
+            data.count != 1
+            or data.technique != "unknown"
+            or not all(n.is_integer() for n in data.features)
+        ):
+            raise ValueError
+        prompt = (
+            "Give one brief explanation for a SOC reviewer. The following are anonymized counts from one minute, not proof of compromise. Cite the aggregate as [E1]. Do not infer identities or the specific trigger. Include a limitation and a read-only check. "
+            + f"Events, authentication failures, traffic denials and sessions respectively: {data.features}."
+        )
     r = (
         client.post(
             "https://openrouter.ai/api/v1/chat/completions",
