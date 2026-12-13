@@ -1,0 +1,10 @@
+{
+  "hostname": "lab-linux",
+  "ip_or_url": "192.0.2.10",
+  "criticality_tier": 2,
+  "mtd_minutes": 120,
+  "rpo_minutes": 30,
+  "applicable_standards": [
+    "ISO 27001"
+  ]
+}
