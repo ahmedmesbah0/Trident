@@ -1,12 +1,24 @@
 <!doctype html><html lang=en><meta charset=utf-8><title>Trident | Operations</title>
 <style>body{background:#f1f5f7;color:#173047;font:16px system-ui;margin:0}nav{background:#112941;color:white;padding:21px 6%}nav a{color:white;margin-left:32px}main{max-width:1080px;margin:40px auto;padding:0 24px}article,table{background:white;width:100%;border-collapse:collapse;border:1px solid #d1dfe7}td,th{text-align:left;padding:16px;border-bottom:1px solid #e4eaef}th{background:#dfebef}a{color:#006963}strong{color:#ffca74;float:right}article{padding:20px;box-sizing:border-box}p{overflow-wrap:anywhere}small{color:#52677d}button{background:#006963;color:white;padding:10px;border:none}form{display:inline}</style>
-<nav><b>TRIDENT &nbsp; / &nbsp; BLUE</b> <a href="/">Inbox</a><a href="/queue">Approvals</a><strong>FIXTURE &nbsp; · &nbsp; {{actor}}</strong></nav>
-<main><h1>Detection inbox</h1><table><tr>{% for h in ['Evidence','Asset','Tier','Severity','Anomaly score','Decision'] %}<th>{{h}}</th>{% endfor %}</tr>
-{% for a in alerts %}<tr><td><a href="/alert/{{a.id}}">{{a.rule}}</a></td><td>{{a.hostname}}</td><td>{{a.tier}}</td><td>{{a.severity}}</td><td>{{a.score}}</td><td>{{a.state}}</td></tr>{% endfor %}</table>
-{% if detail %}<h2>{{detail.rule}} &nbsp; / &nbsp; {{detail.technique}}</h2><article>
-<b>{{detail.brief.text}}</b><p>{{detail.brief.reason}}<br>Profile {{detail.context.version}} · {{detail.context.source}} · {{detail.context.ms}} ms<br>{{detail.brief.suggestion}}</p>
-{% for e in detail.events %}<p>{{e.timestamp_utc}} &nbsp; {{e.vendor}} &nbsp; {{e.raw_log}}<br><small>{{e.event_id}}</small></p>{% endfor %}
+<nav><b>TRIDENT &nbsp; / &nbsp; BLUE</b> <a href="/">Inbox</a><a href="/telemetry">Live telemetry</a><a href="/queue">Approvals</a><strong>{{"LIVE · READ ONLY" if live else "FIXTURE"}} &nbsp; · &nbsp; {{actor}}</strong></nav>
+<main>{% if live %}
+<h1>Live telemetry</h1>
+<p>Redacted local events · newest 500 per feed · no response actions or external summaries</p>
+<table><tr><th>Feed</th><th>Stored</th><th>Latest UTC</th><th>Last window</th><th>Failures</th><th>Score</th><th>Status</th></tr>
+{% for s in feeds %}<tr><td>{{s.source}}</td><td>{{s.total}}</td><td>{{s.latest}}</td><td>{{s.count}}</td><td>{{s.failures}}</td><td>{{s.score}}</td><td>{{s.state}}</td></tr>{% else %}<tr><td colspan="7">No records yet. Run collect.py on the host.</td></tr>{% endfor %}</table>
+<p><small>Each window ends at the latest event from that feed and spans 60 seconds. Historical samples can be stale. Scores use the synthetic baseline only when authentication failures or DNS entropy are present. Missing features are zero. Review locally.</small></p>
+<h2>Recent events</h2><table><tr><th>Time UTC</th><th>Source</th><th>Code / priority</th><th>Category</th></tr>
+{% for r in recent %}<tr><td>{{r.timestamp_utc}}</td><td>{{r.source}}</td><td>{{r.code}}</td><td>{{r.kind}}</td></tr>{% endfor %}</table>
+{% else %}<h1>Detection inbox</h1><table><tr>{% for h in ['Evidence','Asset','Tier','Severity','Anomaly score','Decision'] %}<th>{{h}}</th>{% endfor %}</tr>
+{% for a in alerts %}<tr><td><a href="/alert/{{a.id}}">{{a.rule or "ML review"}}</a></td><td>{{a.hostname}}</td><td>{{a.tier}}</td><td>{{a.severity}}</td><td>{{a.current_score}} <small>hybrid-v2</small></td><td>{{a.state}}</td></tr>{% endfor %}</table>
+{% if detail %}<h2>{{detail.rule or "ML review"}} &nbsp; / &nbsp; {{detail.technique}}</h2><article>
+<small>Recorded at detection · {{detail.detector}} · {{detail.score}}</small><p></p><b>{{detail.brief.text}}</b><p>{{detail.brief.reason}}<br>Profile {{detail.context.version}} · {{detail.context.source}} · {{detail.context.ms}} ms<br>{{detail.brief.suggestion}}</p>
+{% for e in detail.events %}<p>[E{{loop.index}}] {{e.timestamp_utc}} &nbsp; {{e.vendor}} &nbsp; {{e.raw_log}}<br><small>{{e.event_id}}</small></p>{% endfor %}
+<h3>OpenRouter analyst note</h3>
+{% if detail.ai and detail.ai.suggestion %}<p>{{detail.ai.suggestion}}</p><small>AI suggestion · {{detail.ai.model}} · {{detail.ai.tokens}} tokens · {{detail.ai.ms}} ms</small>
+{% else %}{% if detail.ai %}<p>{{detail.ai.error}}</p>{% endif %}
+<form method="post" action="/summary/{{detail.id}}"><input type=hidden name=csrf value="{{csrf}}"><button>Summarize fixture</button></form> <small>Shares synthetic metrics and evidence numbers only</small>{% endif %}
 <p>{{detail.action}} · {{detail.state}} · {{detail.reason}} · {{receipt.state}} {{receipt.health}}</p>
 {% if actor=='approver' and detail.state=='approval' %}{% for vote in ['approve','deny'] %}<form method=post action="/decision/{{detail.id}}/{{vote}}"><input type=hidden name=csrf value="{{csrf}}"><button>{{vote}}</button></form> {% endfor %}{% endif %}</article>{% endif %}
-<h2>Incident delivery</h2>{% for o in outbox %}<p>{{o.payload.incident_id}} · revision {{o.payload.revision}} · {{o.state}} · {{o.payload.residual_status}} · detection {{o.payload.mttd_sec if o.payload.mttd_sec is not none else "pending"}} s · containment {{o.payload.mttc_sec if o.payload.mttc_sec is not none else "pending"}} s · recovery {{o.payload.mttr_sec if o.payload.mttr_sec is not none else "pending"}} s</p>{% else %}<small>No pending records</small>{% endfor %}</main></html>
+<h2>Incident delivery</h2>{% for o in outbox %}<p>{{o.payload.incident_id}} · revision {{o.payload.revision}} · {{o.state}} · {{o.payload.residual_status}} · detection {{o.payload.mttd_sec if o.payload.mttd_sec is not none else "pending"}} s · containment {{o.payload.mttc_sec if o.payload.mttc_sec is not none else "pending"}} s · recovery {{o.payload.mttr_sec if o.payload.mttr_sec is not none else "pending"}} s</p>{% else %}<small>No pending records</small>{% endfor %}{% endif %}</main></html>
 

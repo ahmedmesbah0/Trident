@@ -18,6 +18,7 @@ from .pipeline import demo
 from .policy import sign
 from .profiles import lookup
 from .store import Store
+from .telemetry import Observation, dashboard, save
 
 if os.getenv("MODE", "fixture") != "fixture":
     raise RuntimeError("Only fixture drivers enabled")
@@ -35,7 +36,7 @@ def password(role):
 
 def allow(*roles):
     def check(c=Depends(HTTPBasic())):
-        if c.username not in identities[1:] or not hmac.compare_digest(
+        if c.username not in identities[1:] + ["collector"] or not hmac.compare_digest(
             password(c.username), c.password
         ):
             raise HTTPException(401, headers={"WWW-Authenticate": "Basic"})
@@ -60,6 +61,15 @@ def inbox(request: Request, key: str = "", actor=Depends(allow("analyst", "appro
         alerts = db.all("alerts")
         if request.url.path == "/queue":
             alerts = [a for a in alerts if a["state"] == "approval"]
+        # Preserve historical decisions and display a current score alongside them.
+        from .baseline import scores
+        from .events import features
+
+        if alerts:
+            for a, current in zip(
+                alerts, scores([features(item["events"]) for item in alerts])
+            ):
+                a["current_score"] = current
         return page.render(
             actor=actor,
             alerts=alerts,
@@ -137,3 +147,68 @@ def decision(key: str, vote: str, csrf: str = Form(), actor=Depends(allow("appro
         db.put("alerts", key, a, True)
         publish(db, a, a["state"])
     return RedirectResponse("/alert/" + key, 303)
+
+
+@app.post("/summary/{key}")
+def generate(key: str, csrf: str = Form(), actor=Depends(allow("analyst", "approver"))):
+    import httpx
+
+    from .events import features
+
+    if not hmac.compare_digest(password("csrf" + actor), csrf):
+        raise HTTPException(403)
+    with db.transaction():
+        a = db.get("alerts", key)
+        if not a:
+            raise HTTPException(404)
+        if a.get("ai", {}).get("suggestion"):
+            return RedirectResponse("/alert/" + key, 303)
+        payload = dict(
+            technique=a["technique"],
+            count=len(a["events"]),
+            features=features(a["events"]),
+        )
+    try:
+        with httpx.Client(trust_env=False) as client:
+            answer = client.post("http://router:8000/summary", json=payload, timeout=25)
+            if answer.status_code == 503:
+                result = {
+                    "error": "OpenRouter key missing. Configure OPENROUTER_API_KEY in .env and recreate the router."
+                }
+            else:
+                result = answer.raise_for_status().json()
+    except (httpx.HTTPError, ValueError):
+        result = {
+            "error": "OpenRouter unavailable or citations incomplete. Local evidence retained."
+        }
+    with db.transaction():
+        a = db.get("alerts", key)
+        a["ai"] = result
+        db.put("alerts", key, a, True)
+        db.log(actor=actor, alert=key, summary=result.get("model", "fallback"))
+    return RedirectResponse("/alert/" + key, 303)
+
+
+@app.post("/api/v1/telemetry")
+def telemetry(
+    rows: list[Observation] = Body(min_length=1, max_length=500),
+    actor=Depends(allow("collector")),
+):
+    with db.transaction():
+        return save(db, rows)
+
+
+@app.get("/telemetry", response_class=HTMLResponse)
+def live(actor=Depends(allow("analyst", "approver"))):
+    with db.transaction():
+        rows = db.all("observations")
+    from .events import instant
+
+    return page.render(
+        actor=actor,
+        live=True,
+        feeds=dashboard(rows),
+        recent=sorted(rows, key=lambda r: instant(r["timestamp_utc"]), reverse=True)[
+            :50
+        ],
+    )

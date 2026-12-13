@@ -19,6 +19,13 @@ services:
       db:
         condition: service_healthy
     networks: [isolated]
+  router:
+    build: .
+    command: [python, -m, uvicorn, blue.router:app, --host, 0.0.0.0]
+    environment:
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-openrouter/free}
+    networks: [isolated, outbound]
   console:
     build: .
     command: [python, -m, uvicorn, blue.console:app, --host, 0.0.0.0]
@@ -27,6 +34,7 @@ services:
     networks: [isolated, loopback]
 networks:
   loopback: {}
+  outbound: {}
   isolated:
     internal: true
 volumes:

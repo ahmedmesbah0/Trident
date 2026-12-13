@@ -82,5 +82,29 @@ def model():
     )
 
 
-def scores(xs):
+def forest_scores(xs):
     return (-model().score_samples(xs)).round(6).tolist()
+
+
+@lru_cache
+def reference():
+    """Learn feature scales and nearest benign patterns from training only."""
+    import numpy as np
+    from sklearn.neighbors import NearestNeighbors
+
+    rows, labels = dataset("train")
+    x = np.array([r["x"] for r in rows if not labels[r["run"]]], dtype=float)
+    scale = np.maximum(np.ptp(x, axis=0), 1.0)
+    return scale, NearestNeighbors(n_neighbors=1, algorithm="kd_tree").fit(x / scale)
+
+
+def scores(xs):
+    # Forest scores saturate outside the fitted range. Distance adds novelty there.
+    import numpy as np
+
+    if not len(xs):
+        return []
+    scale, neighbors = reference()
+    distance = neighbors.kneighbors(np.asarray(xs) / scale)[0][:, 0]
+    forest = np.array(forest_scores(xs))
+    return (1 - (1 - forest) * np.exp(-distance)).round(6).tolist()

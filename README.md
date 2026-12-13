@@ -1,9 +1,9 @@
 # TRIDENT Blue | CNC 411
 
-**Synthetic lab only.** Start with the [task results](evidence/README.md),
+**Read-only telemetry with simulated response.** See [live collection, updated ML results and OpenRouter setup](TELEMETRY.md). Start with the [task results](evidence/README.md),
 [9-page report](release/Blue.pdf) or [narrated demo](release/Blue.mp4).
 The [drift study](evidence/T-0020/README.md) shows why automatic containment
-remains disabled. This is a review build. Live integrations are pending.
+remains disabled. This is a review build. Physical appliance and peer integrations are pending.
 
 ## Start on Windows
 
@@ -32,9 +32,9 @@ Analyst → 127.0.0.1:18041 → console → Blue ↔ PostgreSQL volume
                      seeded events + mock Red and GRC records
 ```
 
-Only the console publishes a port. Its fixed upstream is Blue. Blue and storage
+Only the console publishes a Docker port. A separate broker handles outbound OpenRouter requests. Its fixed upstream is Blue. Blue and storage
 use the internal network. Do not expose HTTP Basic outside loopback. The generated
-.env holds DB_PASSWORD and BLUE_SECRET. Compose sets MODE=fixture and supplies
+.env holds DB_PASSWORD, BLUE_SECRET and an optional OPENROUTER_API_KEY. Compose sets MODE=fixture and supplies
 DATABASE_URL. Non-fixture modes are refused. Unit tests use temporary SQLite.
 For an offline CLI replay use .venv/Scripts/python -m blue.pipeline.
 Stop with docker compose down. To reset **only after saving any needed evidence**,

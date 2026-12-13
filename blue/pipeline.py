@@ -17,8 +17,14 @@ def detect(db, events, visible=True, threshold=None, llm=None):
         return []
     cutoff, _ = tune()
     result = []
-    for seq, score in zip(groups, scores([features(s) for s in groups])):
-        signal = match(seq)
+    # Prefer the corroborated sequence when a prefix also crosses the ML cutoff.
+    matches = [match(seq) for seq in groups]
+    explained = {e["event_id"] for seq, hit in zip(groups, matches) if hit for e in seq}
+    for seq, score, signal in zip(
+        groups, scores([features(s) for s in groups]), matches
+    ):
+        if not signal and seq[-1]["event_id"] in explained:
+            continue
         if not signal and (cutoff is None or score < cutoff):
             continue
         rule, tech = signal or ("", "unknown")
@@ -41,6 +47,7 @@ def detect(db, events, visible=True, threshold=None, llm=None):
             target=seq[0]["host_id"],
             events=seq,
             score=score,
+            detector="hybrid-v2",
             confidence=1 if signal else 0,
             visible=visible,
             uncertain=not signal,
@@ -56,6 +63,12 @@ def detect(db, events, visible=True, threshold=None, llm=None):
             version="policy-1",
         )
         a["state"], a["reason"] = decide(a, threshold)
+        if not signal:
+            a.update(
+                state="hold",
+                reason="Model-only observation. Review required.",
+                action="review",
+            )
         if a["state"] == "auto":
             a.update(state="hold", reason="Console automation disabled")
         db.put("seen", key, ident)
@@ -67,6 +80,9 @@ def detect(db, events, visible=True, threshold=None, llm=None):
 
 def demo(db):
     for existing in db.all("alerts"):
+        if not existing.get("detector"):
+            existing.update(detector="forest-v1")
+            db.put("alerts", existing["id"], existing, True)
         if "detected_at" not in existing:
             existing["detected_at"] = min(
                 log["at"]

@@ -25,9 +25,9 @@ def metrics(truth, pred):
     )
 
 
-def predictions(split):
+def predictions(split, scorer=scores):
     rows, t = dataset(split)
-    for r, s in zip(rows, scores([r["x"] for r in rows])):
+    for r, s in zip(rows, scorer([r["x"] for r in rows])):
         r.update(score=s)
     return rows, t
 

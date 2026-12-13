@@ -13,7 +13,8 @@ run = "20261213T123938Z"
 frozen = json.loads(Path("evidence/T-0013", run, "result.json").read_text())["actual"]
 t = frozen["threshold"]
 baseline = frozen["data"]
-modified = predictions("drift")
+from blue.baseline import forest_scores
+modified = predictions("drift",forest_scores)
 assert not set(baseline[1]).intersection(modified[1])
 root = Path("evidence/T-0020", run)
 root.mkdir(exist_ok=True, parents=True)

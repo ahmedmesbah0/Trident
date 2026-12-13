@@ -11,7 +11,7 @@ async def forward(request: Request, path: str):
     data = await request.body()
     if len(data) > 1048576:
         return Response(status_code=413)
-    async with httpx.AsyncClient(trust_env=False, timeout=10) as client:
+    async with httpx.AsyncClient(trust_env=False, timeout=30) as client:
         result = await client.request(
             request.method,
             httpx.URL("http://blue:8000").copy_with(
