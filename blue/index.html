@@ -1,0 +1,11 @@
+<!doctype html><html lang=en><meta charset=utf-8><title>Trident | Operations</title>
+<style>body{background:#f1f5f7;color:#173047;font:16px system-ui;margin:0}nav{background:#112941;color:white;padding:21px 6%}nav a{color:white;margin-left:32px}main{max-width:1080px;margin:40px auto;padding:0 24px}article,table{background:white;width:100%;border-collapse:collapse;border:1px solid #d1dfe7}td,th{text-align:left;padding:16px;border-bottom:1px solid #e4eaef}th{background:#dfebef}a{color:#006963}strong{color:#ffca74;float:right}article{padding:20px;box-sizing:border-box}p{overflow-wrap:anywhere}small{color:#52677d}button{background:#006963;color:white;padding:10px;border:none}form{display:inline}</style>
+<nav><b>TRIDENT &nbsp; / &nbsp; BLUE</b> <a href="/">Inbox</a><a href="/queue">Approvals</a><strong>FIXTURE &nbsp; · &nbsp; {{actor}}</strong></nav>
+<main><h1>Detection inbox</h1><table><tr>{% for h in ['Evidence','Asset','Tier','Severity','Anomaly score','Decision'] %}<th>{{h}}</th>{% endfor %}</tr>
+{% for a in alerts %}<tr><td><a href="/alert/{{a.id}}">{{a.rule}}</a></td><td>{{a.hostname}}</td><td>{{a.tier}}</td><td>{{a.severity}}</td><td>{{a.score}}</td><td>{{a.state}}</td></tr>{% endfor %}</table>
+{% if detail %}<h2>{{detail.rule}} &nbsp; / &nbsp; {{detail.technique}}</h2><article>
+<b>{{detail.brief.text}}</b><p>{{detail.brief.reason}}</p>
+{% for e in detail.events %}<p>{{e.timestamp_utc}} &nbsp; {{e.vendor}} &nbsp; {{e.raw_log}}<br><small>{{e.event_id}}</small></p>{% endfor %}
+<p>{{detail.action}} · {{detail.state}} · {{detail.reason}}</p>
+{% if actor=='approver' and detail.state=='approval' %}{% for vote in ['approve','deny'] %}<form method=post action="/decision/{{detail.id}}/{{vote}}/{{csrf}}"><button>{{vote}}</button></form> {% endfor %}{% endif %}</article>{% endif %}
+<h2>Incident delivery</h2>{% for o in outbox %}<p>{{o.payload.incident_id}} · revision {{o.payload.revision}} · {{o.state}}</p>{% else %}<small>No pending records</small>{% endfor %}</main></html>

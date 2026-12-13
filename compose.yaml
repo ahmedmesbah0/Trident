@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?required}
+    volumes: [data:/var/lib/postgresql/data]
+    networks: [isolated]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 2s
+      retries: 30
+  blue:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://postgres:${DB_PASSWORD}@db/postgres
+      BLUE_SECRET: ${BLUE_SECRET:?required}
+      MODE: fixture
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ["127.0.0.1:18041:8000"]
+    networks: [isolated]
+networks:
+  isolated:
+    internal: true
+volumes:
+  data:
