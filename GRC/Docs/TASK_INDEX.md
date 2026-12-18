@@ -1,0 +1,76 @@
+# Task Directory — CNC 419 GRC
+
+Each task has its own Markdown file. Open the task by ID and complete it independently. The task file contains scope, Definition of Done, prerequisites, step-by-step process, handoff report and guardrails.
+
+## Execution order
+
+- [GRC-0001](tasks/GRC-0001.md) — Inspect repository, git status, branches, current files, runtime and existing tests. Do not modify anything.
+- [GRC-0002](tasks/GRC-0002.md) — Create requirements traceability matrix mapping each CNC 419 requirement to module, task, test and evidence.
+- [GRC-0003](tasks/GRC-0003.md) — Record Architecture Decision Records for language/framework, database, LLM provider, embeddings, storage and OCR scope.
+- [GRC-0004](tasks/GRC-0004.md) — Confirm execution boundaries: Docker Compose for GRC; EVE-NG excluded; n8n optional orchestration only.
+- [GRC-0101](tasks/GRC-0101.md) — Create/adapt repository layout, Python environment, dependency lock and formatting/lint configuration.
+- [GRC-0102](tasks/GRC-0102.md) — Create FastAPI app factory, versioned router, config validation and structured logging.
+- [GRC-0103](tasks/GRC-0103.md) — Create PostgreSQL + pgvector Docker Compose service, persistent volume, health check and non-root API container.
+- [GRC-0104](tasks/GRC-0104.md) — Add SQLAlchemy models baseline, Alembic migrations and database session lifecycle.
+- [GRC-0105](tasks/GRC-0105.md) — Add pytest, unit/integration test profiles, CI workflow and coverage reporting.
+- [GRC-0106](tasks/GRC-0106.md) — Add .env.example, .gitignore, README setup and secret scanning rule.
+- [GRC-0201](tasks/GRC-0201.md) — Implement user/service identity model and authentication adapter; start with secure local development auth if full SSO is not available.
+- [GRC-0202](tasks/GRC-0202.md) — Implement RBAC permissions for Analyst, Risk Owner, CISO/Admin, Auditor and Red/Blue service roles.
+- [GRC-0203](tasks/GRC-0203.md) — Implement append-only audit event service for create/update/review/approve/reject actions.
+- [GRC-0204](tasks/GRC-0204.md) — Define common IDs, UTC timestamp policy, schema_version, idempotency and error envelope.
+- [GRC-0205](tasks/GRC-0205.md) — Publish initial OpenAPI and JSON Schemas for asset profiles, Red findings and Blue incidents.
+- [GRC-0301](tasks/GRC-0301.md) — Implement framework/source-document/version entities and CRUD.
+- [GRC-0302](tasks/GRC-0302.md) — Implement secure upload validation for PDF/DOCX/TXT, size limit, MIME/signature checks, normalized names and SHA-256.
+- [GRC-0303](tasks/GRC-0303.md) — Implement original-file storage adapter with local Docker volume for MVP.
+- [GRC-0304](tasks/GRC-0304.md) — Implement PDF/DOCX/TXT parsers with page/paragraph provenance and parser version.
+- [GRC-0305](tasks/GRC-0305.md) — Implement extraction job states, retry policy and error records.
+- [GRC-0306](tasks/GRC-0306.md) — Create initial seed import for lawfully accessible framework data and synthetic enterprise documents.
+- [GRC-0401](tasks/GRC-0401.md) — Implement chunking strategy with source document version, page/section, offsets and content hash.
+- [GRC-0402](tasks/GRC-0402.md) — Implement embedding provider interface and one selected multilingual embedding implementation.
+- [GRC-0403](tasks/GRC-0403.md) — Store/query vectors using pgvector with metadata filters by framework/version/document.
+- [GRC-0404](tasks/GRC-0404.md) — Implement LLM provider interface with timeout, retry, token budget and structured JSON output.
+- [GRC-0405](tasks/GRC-0405.md) — Implement requirement extraction prompt/schema and citation verification.
+- [GRC-0406](tasks/GRC-0406.md) — Implement analyst review/edit/approve/reject workflow for extracted requirements.
+- [GRC-0407](tasks/GRC-0407.md) — Implement prompt-injection and untrusted-document safeguards.
+- [GRC-0501](tasks/GRC-0501.md) — Implement requirement/control catalog and many-to-many relationship model.
+- [GRC-0502](tasks/GRC-0502.md) — Define mapping relation taxonomy: equivalent, overlapping, partially_overlapping, framework_specific.
+- [GRC-0503](tasks/GRC-0503.md) — Implement candidate retrieval using semantic similarity plus metadata/structured filters.
+- [GRC-0504](tasks/GRC-0504.md) — Implement LLM mapping proposal with rationale, limitations, evidence references and relation type.
+- [GRC-0505](tasks/GRC-0505.md) — Implement deterministic citation/evidence validator and mapping status lifecycle.
+- [GRC-0506](tasks/GRC-0506.md) — Implement gap detection including partial coverage and missing evidence.
+- [GRC-0507](tasks/GRC-0507.md) — Implement conflict candidate detection and human escalation.
+- [GRC-0508](tasks/GRC-0508.md) — Build mapping evaluation set and calculate precision/recall/F1 by relation class.
+- [GRC-0601](tasks/GRC-0601.md) — Implement synthetic enterprise assets, owners, criticality tiers and dependency relationships.
+- [GRC-0602](tasks/GRC-0602.md) — Implement threat scenario, vulnerability/finding and control-effectiveness records.
+- [GRC-0603](tasks/GRC-0603.md) — Implement methodology interface and documented MVP scoring profile.
+- [GRC-0604](tasks/GRC-0604.md) — Implement inherent risk calculation and boundary validation.
+- [GRC-0605](tasks/GRC-0605.md) — Implement residual risk calculation from reviewed control effectiveness.
+- [GRC-0606](tasks/GRC-0606.md) — Implement STRIDE classification assistance and SPOF/dependency analysis.
+- [GRC-0607](tasks/GRC-0607.md) — Implement Red finding ingestion hook to update risk context without trusting unverified claims.
+- [GRC-0608](tasks/GRC-0608.md) — Implement Blue incident/containment ingestion hook and residual-risk recalculation policy.
+- [GRC-0701](tasks/GRC-0701.md) — Implement treatment strategies Mitigate, Transfer, Avoid and Accept.
+- [GRC-0702](tasks/GRC-0702.md) — Implement safeguard catalog with cost, applicability, dependencies and estimated risk reduction assumptions.
+- [GRC-0703](tasks/GRC-0703.md) — Implement optimizer interface and deterministic budget-constrained solver.
+- [GRC-0704](tasks/GRC-0704.md) — Create known-optimum test fixtures, including dependencies and mutually exclusive safeguards.
+- [GRC-0705](tasks/GRC-0705.md) — Implement recommendation review and approval workflow.
+- [GRC-0706](tasks/GRC-0706.md) — Implement audit history for accepted/rejected optimizer recommendations and overrides.
+- [GRC-0801](tasks/GRC-0801.md) — Implement BIA record with MTD, RTO, WRT, RPO and explicit units.
+- [GRC-0802](tasks/GRC-0802.md) — Implement RTO + WRT <= MTD validator and boundary cases.
+- [GRC-0803](tasks/GRC-0803.md) — Implement independent RPO bound validation.
+- [GRC-0804](tasks/GRC-0804.md) — Implement recovery strategy catalog: cold, warm, hot, mirrored and shared sites.
+- [GRC-0805](tasks/GRC-0805.md) — Implement third-party SLA review checklist and issue flags.
+- [GRC-0806](tasks/GRC-0806.md) — Implement crisis escalation and breach-notification draft records.
+- [GRC-0807](tasks/GRC-0807.md) — Implement AAR generator using incident timeline and verified metrics.
+- [GRC-0901](tasks/GRC-0901.md) — Implement GET /api/v1/assets/profile with filtering/pagination and agreed fields.
+- [GRC-0902](tasks/GRC-0902.md) — Implement POST /api/v1/findings with validation, idempotency and chain preservation.
+- [GRC-0903](tasks/GRC-0903.md) — Implement POST /api/v1/incidents with validation, idempotency and metrics checks.
+- [GRC-0904](tasks/GRC-0904.md) — Implement integration error/quarantine records and reconciliation endpoint or admin workflow.
+- [GRC-0905](tasks/GRC-0905.md) — Implement end-to-end synthetic scenario from GRC asset → Red finding → Blue incident → GRC risk/AAR update.
+- [GRC-0906](tasks/GRC-0906.md) — Add service-to-service authentication, retry/backoff and timeout policy.
+- [GRC-1001](tasks/GRC-1001.md) — Run full unit, integration, contract and end-to-end suite; fix all critical/high failures.
+- [GRC-1002](tasks/GRC-1002.md) — Run security checks: dependency scan, static checks, upload abuse tests, RBAC tests and container review.
+- [GRC-1003](tasks/GRC-1003.md) — Run failure tests: DB outage, LLM timeout, malformed JSON, duplicate/out-of-order events and stale asset profile.
+- [GRC-1004](tasks/GRC-1004.md) — Benchmark retrieval and mapping against labeled evaluation fixtures.
+- [GRC-1005](tasks/GRC-1005.md) — Verify Docker Compose reproducibility from clean clone and empty volumes.
+- [GRC-1006](tasks/GRC-1006.md) — Produce report artifacts, API docs, architecture diagrams, screenshots and test evidence.
+- [GRC-1007](tasks/GRC-1007.md) — Conduct oral-defense review for every module and decision.

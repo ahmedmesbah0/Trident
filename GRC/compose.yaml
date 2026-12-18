@@ -1,0 +1,37 @@
+name: trident-grc
+services:
+  store:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?run setup.ps1}
+    volumes: [data:/var/lib/postgresql/data]
+    networks: [private]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 2s
+      retries: 30
+  grc:
+    build: .
+    image: trident-grc:local
+    environment:
+      PGHOST: store
+      PGUSER: postgres
+      PGPASSWORD: ${DB_PASSWORD:?required}
+      BLUE_TOKEN: ${BLUE_TOKEN:?required}
+      RED_TOKEN: ${RED_TOKEN:?required}
+    depends_on:
+      store:
+        condition: service_healthy
+    networks: [private, web]
+    ports: ["127.0.0.1:18443:8443"]
+    volumes: ["./local/tls:/tls:ro"]
+    healthcheck:
+      test: ["CMD","python","-c","import ssl,urllib.request as u; u.urlopen('https://localhost:8443/health',context=ssl.create_default_context(cafile='/tls/grc.crt'))"]
+      interval: 5s
+      retries: 10
+networks:
+  private:
+    internal: true
+  web: {}
+volumes:
+  data:
