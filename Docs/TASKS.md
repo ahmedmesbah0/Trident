@@ -185,7 +185,7 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 
 ### T-0012 · Deploy Blue stack on blue-soc
 - **Status:** 🟨 · **Owner:** Ahmed · **Req:** NFR-2, NFR-7, M01-06 · **Ref:** WF Phase 5 · **Old card:** T-0003
-- **Execution** Local Docker Desktop `docker compose -f compose.lab.yaml up -d --build` and `python smoke_lab.py` passed. See `evidence/local-review/smoke.txt`. Offline CT package prepared under `lab/ct/`. User transcript confirms CT preflight, package checksums and HTTP/HTTPS readiness. No confirmed session. Reproduced root-owned SQLite write failure on Ubuntu 24.04 locally. Installer now uses the service identity. Await live retest.
+- **Execution** Local Docker Desktop `docker compose -f compose.lab.yaml up -d --build` and `python smoke_lab.py` passed. See `evidence/local-review/smoke.txt`. Offline CT package prepared under `lab/ct/`. User transcript confirms CT preflight, package checksums and HTTP/HTTPS readiness. After the SQLite open error and restart, six HTTPS inserts succeeded and three session IDs matched the database. [CT evidence](../evidence/live/T-0015/20261218-191646/ingest.md). Dashboard verification pending.
 - **Do:**
   - [ ] Install Docker + Python on blue-soc, clone `blue/live-incidents`.
   - [ ] `setup_lab.py`, `docker compose up -d --build`, `smoke.py`, unit tests.
@@ -213,7 +213,7 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 
 ### T-0015 · Remote host collectors (Windows + native Linux)
 - **Status:** 🟨 · **Owner:** Ziad (Windows), Youssef (Linux) · **Req:** M05-02, M05-03 · **Ref:** TDR 5.2–5.3 · **Old cards:** T-0006, T-0007
-- **Execution** Added host-specific HTTPS client, optional TLS listener config, Windows XML, native journal and audit reads. Added systemd and scheduled task definitions. CT-only su journal collector prepared in `lab/ct/auth.py`. Real su command returned nobody. The 30-second session check failed. Await service logs and a new verified event ID. Tail polling can miss bursts.
+- **Execution** Added host-specific HTTPS client, optional TLS listener config, Windows XML, native journal and audit reads. Added systemd and scheduled task definitions. CT-only su journal collector prepared in `lab/ct/auth.py`. Initial timeout followed by [verified LIN01 ingestion](../evidence/live/T-0015/20261218-191646/ingest.md). Six 201 receipts, three matching session IDs. pam_systemd warning unresolved. Other hosts and auditd pending. Tail polling can miss bursts.
 - **Do:**
   - [ ] Add `--server` to `collect.py`; expose ingest only on the SOC VLAN interface with per-host credentials.
   - [ ] Windows: add `TargetUserName`, `IpAddress`, `ProcessName` to `read_events.ps1`; run as a scheduled task.
