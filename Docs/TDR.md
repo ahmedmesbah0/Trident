@@ -1,5 +1,7 @@
 # TDR — Technical Design & Requirements: TRIDENT Blue Team (CNC 411)
 
+**Course lab revision · user direction** — New Linux CTs only. Existing personal guests are excluded. Historical VM plans below are inactive for this deployment. Initial assumption for T-0003 is two unprivileged Ubuntu 24.04 containers on an internal bridge with no uplink or gateway. LIN01 uses a temporary 10.41.20.41/24 alongside blue-soc 10.41.20.20/24. Windows AD, native OPNsense and physical FortiGate traversal remain uncovered by this topology.
+
 **Status:** Draft v0.1 — 2026-12-18 · Companion to [PRD.md](PRD.md) and [TECHNICAL_WORKFLOW.md](TECHNICAL_WORKFLOW.md)
 **Tagging:** same as the PRD. **[ASSUMPTION]** = not in any source; **[VERIFY]** = vendor syntax to check on your exact firmware before use.
 

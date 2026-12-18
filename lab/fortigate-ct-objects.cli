@@ -1,0 +1,10 @@
+config firewall address
+    edit "TR411-CT-SOC"
+        set subnet 10.41.20.20 255.255.255.255
+        set comment "TRIDENT isolated CT 4110"
+    next
+    edit "TR411-CT-LIN01"
+        set subnet 10.41.20.41 255.255.255.255
+        set comment "TRIDENT isolated CT 4113"
+    next
+end
