@@ -82,7 +82,7 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 - **Do:**
   - [x] Perimeter vendor #2 = OPNsense (decided by Ahmed, 2026-12-18).
   - [x] Run `get system status` on the FortiGate 80E and write down the FortiOS version.
-  - [ ] Run `pveversion` on Proxmox and write down the version.
+  - [x] Run `pveversion` on Proxmox and write down the version.
   - [x] Selectable OpenRouter and Gemini with counts-only disclosure (user direction, OQ-01).
   - [ ] Confirm task owners in GitHub Issues.
 - **Done when:** decisions are written in `evidence/live/T-0001/decisions.md` and PRD §12 is updated.
@@ -100,7 +100,7 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 
 ### T-0003 · Proxmox VLAN bridge and VMs
 - **Status:** ⛔ · **Owner:** Ahmed · **Req:** M01-01 · **Ref:** WF Phase 1, TDR §2
-- **Execution** T-0002 pending. Need PVE NIC, storage, install media and IDs. Capture `qm list` and `qm listsnapshot "$VMID"` after WF 1.
+- **Execution** T-0002 pending. Reviewed PVE links, guests, memory and storage. The 30 GiB plan exceeds the observed 23 GiB available. [Temporary internal bridge](../lab/pve-stage-internal.sh) syntax checked only. No VMs or snapshots created. Need isolated trunk, capacity, install media and IDs. Capture `qm list` and `qm listsnapshot "$VMID"` after WF 1.
 - **Do:**
   - [ ] Create `vmbr1` VLAN-aware with VIDs 20 30 40 50 60.
   - [ ] Create VMs: blue-soc, grc, DC01, WS01, LIN01, LIN02, OPNsense, red-agent with the tags in WF Phase 1.
