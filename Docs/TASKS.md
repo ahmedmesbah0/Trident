@@ -78,10 +78,10 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 
 ### T-0001 · Confirm scope, vendor and versions
 - **Status:** 🟨 · **Owner:** Ahmed · **Req:** M05-01, `OQ-01`, `OQ-03` · **Ref:** PRD §12 · **Old card:** T-0001
-- **Execution** Recorded provider and vendor choices. Versions and ownership pending in `decisions.md`.
+- **Execution** Details of the production firewall are not kept in this repo.
 - **Do:**
   - [x] Perimeter vendor #2 = OPNsense (decided by Ahmed, 2026-12-18).
-  - [ ] Run `get system status` on the FortiGate 80E and write down the FortiOS version.
+  - [x] Run `get system status` on the FortiGate 80E and write down the FortiOS version.
   - [ ] Run `pveversion` on Proxmox and write down the version.
   - [x] Selectable OpenRouter and Gemini with counts-only disclosure (user direction, OQ-01).
   - [ ] Confirm task owners in GitHub Issues.
@@ -109,7 +109,7 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 
 ### T-0004 · FortiGate VLANs, routing and logged policies
 - **Status:** ⛔ · **Owner:** Ahmed · **Req:** M05-01 · **Ref:** WF 2.1–2.2
-- **Execution** WF 2.1–2.2 pending. `show system interface`, `show router static`, `show firewall policy` need FortiOS console and confirmed topology.
+- **Execution** Details of the production firewall are not kept in this repo.
 - **Do:**
   - [ ] VLAN interfaces vl20/30/40/60 on the trunk port.
   - [ ] Static route to 10.41.50.0/24 via OPNsense 10.41.60.2.
