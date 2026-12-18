@@ -29,7 +29,7 @@ SQL
 fi
 if [[ ! -s tls/grc.crt ]]; then
     openssl req -x509 -newkey rsa:3072 -nodes -days 90 -subj "/CN=trident-grc" \
-        -addext "subjectAltName=IP:$IP,DNS:trident-grc" -keyout tls/grc.key -out tls/grc.crt 2>/dev/null
+        -addext "subjectAltName=IP:$IP,IP:127.0.0.1,DNS:trident-grc,DNS:localhost" -keyout tls/grc.key -out tls/grc.crt 2>/dev/null
 fi
 # Only the Blue token is exported for blue-soc. RED_TOKEN and the DB password stay in this CT.
 { echo "GRC_URL=https://$IP:8443"; grep '^BLUE_TOKEN=' config.env | sed 's/^BLUE_TOKEN=/GRC_TOKEN=/'; } > blue-share.env
