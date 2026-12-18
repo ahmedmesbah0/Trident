@@ -15,7 +15,9 @@ def deliver():
         raise RuntimeError("lab GRC configuration required")
     db = Store(os.environ["DATABASE_URL"])
     with httpx.Client(
-        base_url=url, headers={"Authorization": "Bearer " + token}, trust_env=False
+        base_url=url, headers={"Authorization": "Bearer " + token},
+        trust_env=False,
+        verify=os.environ.get("GRC_CA") or True,
     ) as client:
         with db.transaction():
             flush(db, client)

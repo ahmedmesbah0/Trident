@@ -37,3 +37,14 @@ docker run --rm --network none -u 65532 -v "${PWD}/local/ct:/pkg:ro" -v "${PWD}/
 ```
 
 Local result on Ubuntu 24.04 with Docker networking disabled and UID 65532: the agent imported TLS and HTTP dependencies, both SOC processes started, the unauthenticated console returned 401 and the ingest-only service returned 404 on /telemetry. The test did not run Proxmox, systemd, journald or the CT TLS exchange.
+
+## GRC exchange CT (4114) · isolated link to blue-soc
+
+GRC runs in its own unprivileged CT `4114` (`trident-grc`, 10.41.20.30) on vmbr411 only: no default route, no second NIC. PostgreSQL 16 and the pinned Python libraries run on Ubuntu's system Python 3.12. Nothing is downloaded on the Proxmox host. The CT is not reachable from outside vmbr411.
+
+1. Build packages in a temporary CT on vmbr0 (delete it afterwards): `pct create 4199 ... --net0 name=eth0,bridge=vmbr0,ip=dhcp`, install `curl python3-venv python3-pip`, push `GRC/` sources to `/build/src`, run `lab/ct/grc-build.sh`. It leaves `/build/out/grc.tgz` and `/build/out/debs`.
+2. Create CT 4114 on vmbr411, then stream the bundle between CTs without storing it on the host: `pct exec 4199 -- tar -C /build/out -c ... | pct exec 4114 -- tar -x -C /opt/grc`.
+3. In 4114: `dpkg -i` the debs, then `bash /opt/grc/grc-install.sh`. It creates the least-privilege DB role, a 90-day certificate whose SAN is 10.41.20.30, and writes only `GRC_URL` and the Blue-scoped token to `blue-share.env`. `RED_TOKEN` and the DB password stay in 4114.
+4. Stream the public certificate and `blue-share.env` to blue-soc, then run `lab/ct/grc-link.sh` there. It backs up `config.env`, sets `GRC_URL`, `GRC_TOKEN`, `GRC_CA`, `ASSET_MAP`, and enables `trident-grc-delivery.timer` (one-shot outbox delivery every minute).
+
+Verified: a new LIN01 event carries `host_id` and `criticality_tier` from GRC, and `GRC/tests/native.py` run on blue-soc returned 201 with a receipt in GRC. LIN01 is an explicit lab asset in `GRC/assets.json`. Certificate expires after 90 days; regenerate and re-copy it. Debian note: hosts with slow IPv6 should prefer IPv4 (`Acquire::ForceIPv4`, `gai.conf`).

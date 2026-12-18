@@ -118,6 +118,7 @@ def enrich(event):
         base_url=url,
         headers={"Authorization": "Bearer " + os.environ["GRC_TOKEN"]},
         trust_env=False,
+        verify=os.getenv("GRC_CA") or True,
     ) as client:
         ctx = lookup(key, client)
     if fresh(ctx) and ctx["ms"] < 500:
