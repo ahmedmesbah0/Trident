@@ -1,0 +1,182 @@
+"""Read-only dashboard projection. Never feed display filters into the detector."""
+
+import os
+from collections import Counter
+from pathlib import Path
+from datetime import timedelta
+from urllib.parse import urlencode
+
+from jinja2 import Environment, FileSystemLoader
+
+from .events import instant
+from .store import now
+
+template = Environment(loader=FileSystemLoader(str(Path(__file__).parent)), autoescape=True).get_template(
+    "overview.html"
+)
+VIEWS = {
+    "overview": "Overview",
+    "events": "Live logs",
+    "network": "Network",
+    "incidents": "Alerts",
+    "mitre": "MITRE ATT&CK",
+    "ai": "AI analysis",
+    "response": "Response",
+    "sources": "Data sources",
+    "reports": "Reports",
+    "settings": "Settings",
+}
+PERIMETER = ("FortiGate", "OPNsense")
+
+
+def dashboard(db, actor, rows, cases, view, q, source, kind, span, offset):
+    if view not in VIEWS:
+        view = "overview"
+    if span not in (30, 360, 1440):
+        span = 30
+    stamp = now()
+    clock = instant(stamp)
+    rows = sorted(rows, key=lambda r: instant(r["timestamp_utc"]), reverse=True)
+    counts = Counter(r["source"] for r in rows)
+    scores = {s["source"]: s for s in db.all("feed_scores")}
+    feeds = []
+    for name in dict.fromkeys(["Linux auth", *PERIMETER, *sorted(counts)]):
+        contact = db.get("feed_contact", name)
+        age = (clock - instant(contact["at"])).total_seconds() if contact else None
+        state = (
+            "No data"
+            if not counts[name]
+            else "Unknown"
+            if age is None
+            else "Recent"
+            if 0 <= age < 150
+            else "Quiet"
+        )
+        score = scores.get(name)
+        feeds.append(
+            dict(
+                name=name,
+                total=counts[name],
+                state=state,
+                score=score,
+                last=contact["at"] if contact else None,
+            )
+        )
+    if view == "network":
+        feeds = [f for f in feeds if f["name"] in PERIMETER]
+        rows = [r for r in rows if r["source"] in PERIMETER]
+        cases = [c for c in cases if c["source"] in PERIMETER]
+    terms = q.strip().casefold()
+    kinds = sorted({r["kind"] for r in rows})
+    filtered = [
+        r
+        for r in rows
+        if (not source or r["source"] == source)
+        and (not kind or r["kind"] == kind)
+        and (
+            not terms
+            or any(
+                terms in str(r.get(k) or "").casefold()
+                for k in (
+                    "source",
+                    "device",
+                    "src_ip",
+                    "dst_ip",
+                    "user",
+                    "process",
+                    "event_id",
+                    "kind",
+                    "raw_log",
+                )
+            )
+        )
+    ]
+    focus = filtered if view in ("events", "network") else rows
+    last = instant(focus[0]["timestamp_utc"]) if focus else clock
+    end = last.replace(second=0, microsecond=0) + timedelta(minutes=1)
+    start = end - timedelta(minutes=span)
+    width = span * 60 // 30
+    bins = [0] * 30
+    for row in focus:
+        index = int((instant(row["timestamp_utc"]) - start).total_seconds() // width)
+        if 0 <= index < 30:
+            bins[index] += 1
+    chart = [
+        dict(
+            count=n, time=(start + timedelta(seconds=i * width)).strftime("%d %b %H:%M")
+        )
+        for i, n in enumerate(bins)
+    ]
+    active = [c for c in cases if c["state"] not in ("benign", "resolved")]
+    categories = Counter(r["kind"] for r in rows)
+    stats = dict(
+        stored=len(rows),
+        sessions=categories["session"],
+        failures=categories["failure"],
+        active=len(active),
+        incidents=len(cases),
+        quarantine=db.sql(
+            "select count(*) from records where kind='quarantine'"
+        ).fetchone()[0],
+    )
+    report = dict(
+        as_of=stamp,
+        totals=stats,
+        by_category=dict(categories),
+        sources=[{k: f[k] for k in ("name", "total", "state", "last")} for f in feeds],
+        incident_states=dict(Counter(c["state"] for c in cases)),
+        techniques=dict(Counter(c.get("technique") or "Unmapped" for c in cases)),
+    )
+    size = 25
+    offset = min(
+        max(0, offset) // size * size, max(0, len(filtered) - 1) // size * size
+    )
+
+    def link(**changes):
+        params = dict(
+            view=view, span=span, q=q, source=source, kind=kind, offset=offset
+        )
+        params.update(changes)
+        return "/telemetry?" + urlencode({k: v for k, v in params.items() if v})
+
+    ai = [
+        dict(name=n, key=n.upper() + "_API_KEY", ready=bool(os.getenv(n.upper() + "_API_KEY")),
+             model=os.getenv(n.upper() + "_MODEL") or "Provider default")
+        for n in ("gemini", "openrouter")
+    ]
+    mitre = {}
+    for c in cases:
+        mitre.setdefault(c.get("technique") or "Unmapped", []).append(c)
+    hints = Counter(r["mitre_hint"] for r in rows if r.get("mitre_hint"))
+    return template.render(
+        ai=ai, mitre=mitre, hints=hints, provider=(os.getenv("AI_PROVIDER") or "openrouter").lower(),
+        actor=actor,
+        view=view,
+        views=VIEWS,
+        clock=clock,
+        feeds=feeds,
+        stats=stats,
+        report=report,
+        active=active,
+        cases=cases,
+        categories=categories,
+        chart=chart,
+        maximum=max(max(bins), 1),
+        volume=sum(bins),
+        span=span,
+        start=start,
+        end=end,
+        recent=filtered[offset : offset + size]
+        if view in ("events", "network")
+        else rows[:8],
+        q=q,
+        source=source,
+        kind=kind,
+        kinds=kinds,
+        offset=offset,
+        size=size,
+        total=len(filtered),
+        instant=instant,
+        link=link,
+        has_data=bool(focus),
+    )

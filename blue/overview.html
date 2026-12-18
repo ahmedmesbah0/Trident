@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ views[view] }} · TRIDENT Blue</title>
+<style>
+:root{color-scheme:dark;--bg:#091119;--panel:#101c28;--line:#223342;--text:#edf4fa;--muted:#99afc2;--mint:#55dfc3;--blue:#87baff;--gold:#f3c075;--red:#ff9090}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--mint);text-decoration:none}a:hover{text-decoration:underline}button,input,select,.btn{font:inherit;background:#152434;border:1px solid #304657;border-radius:7px;padding:8px 13px;color:var(--text);cursor:pointer}input{cursor:text;min-width:100px;flex:1}button:hover,.btn:hover{border-color:var(--mint);text-decoration:none}a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var(--mint)}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+aside{position:fixed;inset:0 auto 0 0;width:211px;background:#0c1621;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:25px 15px;overflow:auto}
+.logo{display:flex;gap:11px;align-items:center;padding:0 9px;font-size:18px;font-weight:750;letter-spacing:2px}.logo svg{height:36px;width:32px;color:var(--mint);stroke-width:2.1;flex:none}.logo small{display:block;font:500 10px/1.2 "Segoe UI",sans-serif;letter-spacing:1.6px;text-transform:uppercase;margin-top:3px}
+nav{margin:28px 0;display:grid;gap:3px}nav a{display:flex;align-items:center;gap:13px;border-radius:7px;padding:9px 13px;font-weight:550;color:#aac0d3}nav a:hover,nav a[aria-current]{background:#163139;color:var(--mint);text-decoration:none}
+aside footer{margin-top:auto;padding:17px 10px 0;border-top:1px solid var(--line)}
+main{margin-left:211px;padding:28px clamp(20px,3vw,54px) 50px;max-width:1800px}
+h1,h2,h3,p{margin:0}h1{font-size:30px;letter-spacing:-.9px}h2{font-size:16px;letter-spacing:-.2px}h3{font-size:14px}p,.muted,small{color:var(--muted)}small{font-size:12px}header,.row,.line,.actions,form{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.row,.line{justify-content:space-between}header{margin-bottom:24px}
+.label{font:600 11px/1.5 "Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted)}.accent{color:var(--mint)}.mono,time,code{font:12px/1.6 Consolas,monospace}
+.cards,.split{display:grid;gap:16px;margin-bottom:16px}.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.split{grid-template-columns:1.7fr 1fr}
+section,.card{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:20px;min-width:0}main>section{margin-bottom:16px}
+.card b{font-size:32px;letter-spacing:-1px;display:block;margin:7px 0 1px}.card svg{color:var(--color);background:color-mix(in srgb,var(--color) 10%,transparent);width:31px;height:31px;padding:6px;border-radius:8px}
+.pill{font-size:12px;color:var(--muted);padding:3px 9px;border-radius:20px;background:#1d2b39;white-space:nowrap;display:inline-flex;align-items:center;gap:7px}.pill:before{content:"";height:6px;width:6px;background:currentColor;border-radius:50%}.Recent,.session,.resolved,.benign{background:#103731;color:var(--mint)}.Quiet,.investigating{color:var(--gold);background:#352e24}.failure,.open,.denied{background:#372432;color:var(--red)}
+.line{border-bottom:1px solid var(--line);padding:15px 0;gap:7px}.line:last-child{border:0}.line small{display:block;margin-top:3px}.switch{display:flex;background:#0b1621;padding:3px;border-radius:6px}.switch a{padding:3px 10px;color:var(--muted);font-size:12px;border-radius:4px}.switch .on{background:#21404a;color:var(--mint)}
+.graph{height:142px;display:flex;position:relative;align-items:end;padding-top:6px;margin:26px 0 8px 23px;background:repeating-linear-gradient(to top,var(--line) 0 1px,transparent 1px 50%)}
+.graph>small{position:absolute;right:calc(100% + 7px)}.bar{height:100%;display:flex;align-items:end;flex:1;justify-content:center;position:relative}
+.bar i{display:block;width:69%;max-width:30px;background:linear-gradient(#65e6ca,#22988b);border-radius:4px 4px 0 0}.bar:hover{background:#ffffff09}.bar:hover:after,.bar:focus:after{content:attr(aria-label);position:absolute;bottom:74%;z-index:2;white-space:nowrap;background:#030a11;padding:6px;border-radius:5px;font-size:12px}.bar:last-child:after{right:0}
+.table{overflow:auto;margin:12px -20px -12px}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-size:13px}
+td,th{padding:11px 20px;border-top:1px solid var(--line)}th{background:#0e1924;color:var(--muted);font-size:11px;letter-spacing:.8px;text-transform:uppercase}tbody tr:hover{background:#192a39}
+details{white-space:normal}summary{cursor:pointer;color:var(--mint);font-weight:500}pre{font:12px/1.6 Consolas,monospace;background:var(--bg);padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;max-width:520px;max-height:260px;overflow:auto}
+.empty{padding:24px 0;color:var(--muted)}.empty b{display:block;color:var(--text);margin-bottom:5px}.rule{margin-top:14px;padding:14px;background:#0b1621;border-radius:7px}.rule p{margin-top:4px}
+form{margin:14px 0}.pages{padding-top:26px}.primary{color:#071c1b;background:var(--mint);font-weight:650}.primary:hover{background:#85eedb}
+@media(max-width:1100px){.cards{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}}
+@media(max-width:850px){aside{position:static;width:auto;padding:13px 15px 0;border-bottom:1px solid var(--line)}nav{margin:12px 0;display:flex;overflow:auto}nav a{white-space:nowrap;padding:8px 11px;gap:6px}aside footer{display:none}main{margin:0;padding:18px 14px}h1{font-size:25px}.cards,.split{gap:10px}.card{padding:12px}.card svg{display:none}.card b{font-size:25px}header{margin-bottom:15px}form>*{max-width:100%}.bar:after{display:none}}
+</style></head>
+<body>
+{% set icons={'overview':'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','events':'M2 12h5l3-9 4 18 3-9h5','incidents':'M12 3 2 21h20L12 3z M12 9v5 M12 17v.3','network':'M9 3h6v5H9z M3 16h6v5H3z M15 16h6v5h-6z M12 8v4 M6 16v-4h12v4','sources':'M3 4h18v6H3z M3 14h18v6H3z M7 7h1 M7 17h1','reports':'M4 20V4 M4 20h17 M9 15v-4 M14 15V5 M19 15V8','session':'M4 12h13 M12 7l5 5-5 5 M16 3h5v18h-5','mitre':'M3 5h4v4H3z M10 5h4v4h-4z M17 5h4v4h-4z M3 12h4v4H3z M10 12h4v4h-4z M10 19h4v2h-4z','ai':'M12 3v3 M12 18v3 M3 12h3 M18 12h3 M7 7h10v10H7z M10 10h4v4h-4z','response':'M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3z M9 12l2 2 4-4','settings':'M4 7h10 M18 7h2 M4 17h2 M10 17h10 M16 5v4 M8 15v4','refresh':'M20 10a8 8 0 1 0-1 7 M20 4v6h-6'} %}
+{% macro icon(k) %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{icons[k]}}"/></svg>{% endmacro %}
+{% macro status(s) %}<span class="pill {{s}}">{{s|capitalize}}</span>{% endmacro %}
+<aside><div class="logo"><svg viewBox="0 0 28 32"><path d="M14 29V3m-3 4 3-5 3 5M3 5v7q0 7 11 9 11-2 11-9V5M1 9l2-5 4 4m14 0 4-4 2 5"/></svg><div>TRIDENT<small>Blue team SOC</small></div></div>
+<nav>{% for key,title in views.items() %}<a href="/telemetry?view={{key}}" {% if view==key %}aria-current="page"{% endif %}>{{icon(key)}}{{title}}</a>{% endfor %}</nav>
+<footer><b>{{actor|capitalize}}</b><p>Blue team · Review only</p><small>Local scoring</small></footer></aside>
+<main>
+<header><div><div class="label accent">Blue team / SOC</div><h1>{{views[view]}}</h1></div>
+<div class="actions"><small>Updated {{clock.strftime('%H:%M:%S')}} UTC</small><button id="pause">Pause refresh</button><a class="btn" aria-label="Refresh now" href="{{link()}}">{{icon('refresh')}}</a></div></header>
+{% if view in ('overview','network','reports') %}
+<div class="cards">
+{% for name,value,help,glyph,color in [('Stored events',stats.stored,'All retained records','events','var(--mint)'),('Sessions',stats.sessions,'Session starts','session','var(--blue)'),('Auth failures',stats.failures,'Failure events','incidents','var(--gold)'),('Active incidents',stats.active,'Open or investigating','reports','var(--red)')] %}
+<div class="card" style="--color:{{color}}"><div class="row"><span class="muted">{{name}}</span>{{icon(glyph)}}</div><b>{{value}}</b><small>{{help}}</small></div>{% endfor %}
+</div>{% endif %}
+{% if view in ('overview','network') %}
+<div class="split"><section><div class="row"><h2>Event activity</h2><div class="switch">{% for n,label in [(30,'30m'),(360,'6h'),(1440,'24h')] %}<a class="{{'on' if span==n}}" href="{{link(span=n)}}">{{label}}</a>{% endfor %}</div></div>
+{% if has_data %}<small>{{volume}} events · Window ends with the latest event</small>
+<div class="graph"><small style="top:-4px">{{maximum}}</small><small style="bottom:-6px">0</small>
+{% for bar in chart %}<div class="bar" tabindex="0" aria-label="{{bar.time}} UTC · {{bar.count}} events"><i style="height:{{bar.count*100/maximum}}%"></i></div>{% endfor %}</div>
+<div class="row"><time class="muted">{{start.strftime('%d %b %H:%M')}}</time><time class="muted">{{end.strftime('%d %b %H:%M')}} UTC</time></div>
+{% else %}<div class="empty"><b>No events in this view</b>Activity will appear after a matching event arrives.</div>{% endif %}</section>
+<section><div class="row"><h2>Data sources</h2><a href="/telemetry?view=sources">Details →</a></div>
+{% for f in feeds %}<div class="line"><div><b>{{f.name}}</b><small>{{f.total}} stored {% if f.last %}· {{instant(f.last).strftime('%d %b %H:%M')}} UTC{% endif %}</small></div>{{status(f.state)}}</div>{% endfor %}
+<small>Quiet means no new upload for 150 seconds. Collector uptime is unknown.</small></section></div>
+{% endif %}
+{% if view in ('overview','incidents') %}
+<section><div class="row"><h2>{{'Active alerts' if view=='overview' else 'All alerts'}}</h2>{% if view=='overview' %}<a href="/telemetry?view=incidents">View all →</a>{% endif %}</div>
+{% for c in (active[:4] if view=='overview' else cases) %}
+<div class="line"><div><a href="/incident/{{c.id}}">{{c.title}}</a><small>{{c.source}} · {{c.latest}} · Score {{c.score}}{% if c.technique %} · {{c.technique}}{% endif %}</small></div>{{status(c.state)}}</div>
+{% else %}<p style="margin-top:9px">No {{'active ' if view=='overview'}}incidents. Review starts at a score of 0.80 or a matching correlation rule.</p>{% endfor %}
+{% if view=='incidents' %}<div class="rule">Incident review<p>Open an incident for its evidence, local explanation and review actions. Scores are not probabilities. External AI credentials and automated containment are not configured in this CT deployment.</p></div>{% endif %}</section>
+{% endif %}
+{% if view in ('events','overview','network') %}
+<section><div class="row"><h2>{{'Recent events' if view=='overview' else 'Matching events'}}</h2>{% if view=='overview' %}<a href="/telemetry?view=events">Explore all →</a>{% else %}<small>{{total}} matching</small>{% endif %}</div>
+{% if view!='overview' %}
+<form method="get" action="/telemetry"><input type="hidden" name="view" value="{{view}}"><input type="hidden" name="span" value="{{span}}">
+<input type="search" aria-label="Search events" name="q" value="{{q}}" maxlength="128" placeholder="Search host, IP, process or ID">
+<select name="source" aria-label="Source"><option value="">All sources</option>{% for f in feeds %}<option {% if source==f.name %}selected{% endif %}>{{f.name}}</option>{% endfor %}</select>
+<select name="kind" aria-label="Category"><option value="">All categories</option>{% for k in kinds %}<option {% if k==kind %}selected{% endif %}>{{k}}</option>{% endfor %}</select>
+<button class="primary">Filter</button><a href="/telemetry?view={{view}}">Clear</a></form>
+{% endif %}
+{% if recent %}<div class="table"><table><thead><tr><th>Time · UTC</th><th>Source</th><th>Device</th><th>Category</th><th>Code</th><th>Evidence</th></tr></thead><tbody>
+{% for r in recent %}<tr><td><time title="{{r.timestamp_utc}}">{{instant(r.timestamp_utc).strftime('%d %b %H:%M:%S')}}</time></td><td aria-label="{{r.source}} {{r.device}}">{{r.source}}</td><td>{{r.device}}</td><td>{{status(r.kind)}}</td><td class="mono">{{r.code}}</td><td><details><summary>Inspect</summary>
+<pre>Event ID    {{r.event_id}}
+Observed    {{r.timestamp_utc}}
+Received    {{r.received_utc}}
+Asset       {{r.host_id or 'Unmapped'}}
+Source IP   {{r.src_ip or '—'}}
+Target IP   {{r.dst_ip or '—'}}
+User        {{r.user or '—'}}
+Process     {{r.process or '—'}}
+ATT&amp;CK      {{r.mitre_hint or '—'}}
+
+{{r.raw_log}}</pre></details></td></tr>{% endfor %}
+</tbody></table></div>
+{% if view!='overview' %}<div class="row pages"><small>{{offset+1}}–{{offset+recent|length}} of {{total}}</small><div class="actions">{% if offset %}<a href="{{link(offset=offset-size)}}">← Previous</a>{% endif %}{% if offset+size<total %}<a href="{{link(offset=offset+size)}}">Next →</a>{% endif %}</div></div>{% endif %}
+{% else %}<div class="empty">{{'No firewall events received. No traffic path to the isolated CT has been verified.' if view=='network' and not stats.stored else 'No matching records.'}}</div>{% endif %}
+</section>{% endif %}
+{% if view=='sources' %}
+<section><h2>Feed visibility</h2><p>Contact is measured from accepted uploads. Quiet feeds may be idle or disconnected. No heartbeat is available.</p>
+{% for f in feeds %}<div class="line"><div><b>{{f.name}}</b> · {{f.total}} stored<small>Last upload · {{f.last or 'Awaiting first event'}}</small></div>{{status(f.state)}}</div>
+{% if f.score %}<div class="rule"><h3>{{f.score.title}}</h3><p>{{f.score.explanation}}</p><small>Scored through {{f.score.latest}} · {{f.score.count}} events in that UTC minute · Score {{f.score.score}} · {{f.score.model}}</small></div>{% endif %}{% endfor %}</section>
+<section><h2>Collection scope</h2><p>The CT collector watches local su session records. Missing feeds leave gaps in detection. Quarantined records are excluded from scoring.</p><div class="line"><span>Quarantined records</span><b>{{stats.quarantine}}</b></div></section>
+{% endif %}
+{% if view=='reports' %}<section><div class="row"><h2>Activity summary</h2><button class="primary" id="download">Download JSON</button></div><p>All retained events as of {{report.as_of}}. The report excludes raw logs and user identifiers.</p>
+{% for title,items in [('Event categories',report.by_category),('Incident states',report.incident_states),('ATT&CK techniques',report.techniques)] %}<div class="rule"><h3>{{title}}</h3>{% for name,n in items.items() %}<div class="line"><span>{{name}}</span><b>{{n}}</b></div>{% else %}<p>No incident data available.</p>{% endfor %}</div>{% endfor %}</section>
+<script>
+document.querySelector('#download').onclick=()=>{
+ const data={{ report|tojson }};
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ a.download='trident-'+data.as_of.slice(0,10)+'.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+</script>{% endif %}
+{% if view=='mitre' %}
+<section><h2>Technique coverage</h2><p>Techniques mapped from open and resolved alerts. Unmapped alerts are shown separately; nothing is inferred.</p>
+{% for t,items in mitre.items() %}<div class="line"><div><b>{{t}}</b><small>{% for c in items[:3] %}<a href="/incident/{{c.id}}">{{c.title}}</a>{{' · ' if not loop.last}}{% endfor %}</small></div><span class="pill">{{items|length}} alert{{'s' if items|length!=1}}</span></div>
+{% else %}<div class="empty"><b>No alerts mapped yet</b>Techniques appear when a detection rule or correlation maps an alert.</div>{% endfor %}</section>
+<section><h2>Event hints</h2><p>ATT&amp;CK hints carried by collected records.</p>
+{% for t,n in hints.most_common(12) %}<div class="line"><span>{{t}}</span><b>{{n}}</b></div>{% else %}<div class="empty">No collected record carries an ATT&amp;CK hint.</div>{% endfor %}</section>
+{% endif %}
+{% if view=='ai' %}
+<section><div class="row"><h2>Analysis pipeline</h2><span class="pill {{'Recent' if ai|selectattr('ready')|list else 'Quiet'}}">{{'Provider configured' if ai|selectattr('ready')|list else 'Local only'}}</span></div>
+<p>Records are normalised, scored locally by rules and the kNN model, and only anonymised counts may be sent to an external provider. Human review is always required.</p></section>
+<section><h2>Local explanations</h2>
+{% for c in cases[:10] %}<div class="rule"><div class="row"><a href="/incident/{{c.id}}">{{c.title}}</a>{{status(c.state)}}</div><p>{{c.brief_local or c.explanation}}</p><small>{{c.source}} · Score {{c.score}}{% if c.technique %} · {{c.technique}}{% endif %}</small></div>
+{% else %}<div class="empty"><b>Nothing to explain</b>No alert has crossed the review threshold.</div>{% endfor %}</section>
+{% endif %}
+{% if view=='response' %}
+<section><h2>Review queue</h2><p>Lab mode is review only. No containment or firewall change is executed automatically; decisions are recorded for audit.</p>
+{% for c in cases %}<div class="line"><div><a href="/incident/{{c.id}}">{{c.title}}</a><small>{{c.source}} · opened {{c.opened}}</small></div>{{status(c.state)}}</div>
+{% else %}<div class="empty"><b>No alerts awaiting review</b></div>{% endfor %}</section>
+{% endif %}
+{% if view=='settings' %}
+<section><h2>AI provider</h2><p>Selected provider: <b>{{provider}}</b> (<code>AI_PROVIDER</code>). Keys are read from environment variables on the server and are never displayed.</p>
+{% for a in ai %}<div class="line"><div><b>{{a.name|capitalize}}</b><small><code>{{a.key}}</code> · Model {{a.model}}</small></div><span class="pill {{'Recent' if a.ready else 'Quiet'}}">{{'Key set' if a.ready else 'Key missing'}}</span></div>{% endfor %}
+<div class="rule">Changing provider<p>Set <code>AI_PROVIDER</code> to <code>gemini</code> or <code>openrouter</code> and restart the service. In-browser editing is deliberately not offered in lab mode.</p></div></section>
+<section><h2>Operating mode</h2><div class="line"><span>Mode</span><b>Lab · review only</b></div><div class="line"><span>Refresh</span><b>60 seconds</b></div><div class="line"><span>Review threshold</span><b>0.80</b></div></section>
+{% endif %}
+<small>Lab mode · Review only · Refresh every 60 seconds · All times UTC</small>
+</main>
+<script>
+const toggle=document.querySelector('#pause');
+let paused=sessionStorage.getItem('pause')==='yes';
+function sync(){toggle.textContent=paused?'Resume refresh':'Pause refresh';}
+toggle.onclick=()=>{paused=!paused;sessionStorage.setItem('pause',paused?'yes':'no');sync();};sync();
+let editing=false;
+document.querySelector('form')?.addEventListener('input',()=>editing=true);
+setInterval(()=>{if(!paused&&!editing&&!document.hidden&&!document.querySelector('details[open],form:focus-within')) location.reload();},60000);
+</script>
+</body></html>

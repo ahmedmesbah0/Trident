@@ -217,7 +217,16 @@ def cases():
 
 @app.get("/telemetry", response_class=HTMLResponse)
 @app.get("/incident/{key}", response_class=HTMLResponse)
-def live(key: str = "", actor=Depends(allow("analyst", "approver"))):
+def live(
+    key: str = "",
+    actor=Depends(allow("analyst", "approver")),
+    view: str = "overview",
+    q: str = "",
+    source: str = "",
+    kind: str = "",
+    span: int = 30,
+    offset: int = 0,
+):
     from .events import instant
 
     with db.transaction():
@@ -225,23 +234,25 @@ def live(key: str = "", actor=Depends(allow("analyst", "approver"))):
         case = db.get("live_cases", key) if key else None
         if key and not case:
             raise HTTPException(404)
+        if LAB and not case:
+            from .overview import dashboard
+
+            return HTMLResponse(
+                dashboard(
+                    db,
+                    actor,
+                    rows,
+                    cases(),
+                    view,
+                    q[:128],
+                    source[:64],
+                    kind[:64],
+                    span,
+                    offset,
+                ),
+                headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"},
+            )
         feeds = db.all("feed_scores")
-        if LAB:
-            for vendor in ("FortiGate", "OPNsense"):
-                if not any(f["source"] == vendor for f in feeds):
-                    feeds.append(
-                        dict(
-                            source=vendor,
-                            total=0,
-                            latest="—",
-                            count=0,
-                            failures=0,
-                            score=0,
-                            state="Missing",
-                            title="No valid data",
-                            explanation="Degraded visibility",
-                        )
-                    )
         for feed in feeds:
             contact = db.get("feed_contact", feed["source"])
             feed["contact"] = (
