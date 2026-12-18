@@ -18,6 +18,12 @@
 
 Update a task by changing its Status line and ticking its checkboxes. Do not change a task's scope without editing PRD/TDR first.
 
+## Acceptance record
+
+All 39 tasks have execution notes. The board has 22 partial, 16 blocked and one deferred optional task. The Phase 6 and Phase 7 sections below keep the supplied grouping. A checked implementation substep only means code exists unless live evidence is linked. The user confirmed that the lab has not been built. No lab task has passed. The user requested two AI providers (OQ-01). ADR-5 remains opt-in.
+
+Local reproduction for T-0012 through T-0029 and T-0033 through T-0039 is in [RUNBOOK.md](RUNBOOK.md). [Unit output](../evidence/local-review/tests.txt) includes historical fixture cases with older numbering. The new test names in `test_lab_mode.py` cover T-0013/14 parsing, T-0015/18 Linux ordering, T-0016/17/18/33 ingest and tags, T-0021 provider order and T-0027 policy boundaries. 45 local tests passed, including two-way broker failover using HTTP mocks and supervised rollback failure handling. [HTTP output](../evidence/local-review/smoke.txt) checks T-0012 and T-0015 access boundaries. No live vendor tests are implied by the fixture names.
+
 ## Summary board
 
 | Task | Title | Phase | Owner | Status | Depends on |
@@ -34,33 +40,33 @@ Update a task by changing its Status line and ticking its checkboxes. Do not cha
 | T-0010 | AD domain, synthetic users, audit policy, Sysmon | 4 Endpoints | Ziad | ⛔ | T-0003 |
 | T-0011 | Linux auditd rules | 4 Endpoints | Youssef | ⛔ | T-0003 |
 | T-0012 | Deploy Blue stack on blue-soc | 5 Platform | Ahmed | 🟨 | T-0003 |
-| T-0013 | Upgrade FortiGate parser | 6 Code | Ahmed | 🟨 code ready | T-0006 |
-| T-0014 | OPNsense parser | 6 Code | Ahmed | 🟨 code ready | T-0008 |
-| T-0015 | Remote host collectors (Windows + native Linux) | 6 Code | Ziad / Youssef | 🟨 code ready (transport) | T-0010, T-0011, T-0012 |
+| T-0013 | Upgrade FortiGate parser | 6 Code | Ahmed | 🟨 | T-0006 |
+| T-0014 | OPNsense parser | 6 Code | Ahmed | 🟨 | T-0008 |
+| T-0015 | Remote host collectors (Windows + native Linux) | 6 Code | Ziad / Youssef | 🟨 | T-0010, T-0011, T-0012 |
 | T-0016 | Canonical schema and IP → asset mapping | 6 Code | Ahmed | 🟨 | T-0013, T-0015 |
 | T-0017 | Exercise tags kept out of ML (live) | 6 Code | Ahmed | 🟨 | T-0016 |
 | T-0018 | Correlation rules on live events | 6 Code | Ziad | 🟨 | T-0016 |
-| T-0019 | Collect labeled lab dataset | 7 Data | Youssef | ⬜ | T-0018, T-0030..32 dry runs |
+| T-0019 | Collect labeled lab dataset | 7 Data | Youssef | ⛔ | T-0018, T-0030..32 dry runs |
 | T-0020 | Retrain ML, confusion matrix, threshold | 7 Data | Ziad / Youssef | 🟨 | T-0019 |
 | T-0021 | Explanations and RAG brief on live alerts | 6 Code | Ahmed | 🟨 | T-0018 |
-| T-0022 | Driver interface + FortiGate block driver | 6 Code | Ahmed | 🟨 code ready | T-0007 |
-| T-0023 | Second-firewall block driver | 6 Code | Ahmed | 🟨 code ready | T-0008, T-0022 |
-| T-0024 | Proxmox isolate driver | 6 Code | Ahmed | 🟨 code ready | T-0022 |
-| T-0025 | AD disable-user driver | 6 Code | Ziad | 🟨 code ready | T-0010, T-0022 |
-| T-0026 | Linux nftables isolate driver | 6 Code | Youssef | 🟨 code ready | T-0011, T-0022 |
+| T-0022 | Driver interface + FortiGate block driver | 6 Code | Ahmed | 🟨 | T-0007 |
+| T-0023 | Second-firewall block driver | 6 Code | Ahmed | 🟨 | T-0008, T-0022 |
+| T-0024 | Proxmox isolate driver | 6 Code | Ahmed | 🟨 | T-0022 |
+| T-0025 | AD disable-user driver | 6 Code | Ziad | 🟨 | T-0010, T-0022 |
+| T-0026 | Linux nftables isolate driver | 6 Code | Youssef | 🟨 | T-0011, T-0022 |
 | T-0027 | Policy wiring, protected list, independent probes | 6 Code | Youssef | 🟨 | T-0022..26 |
 | T-0028 | Virtual patch validation + KPI export | 6 Code | Youssef | 🟨 | T-0027 |
 | T-0029 | Witnessed API exchange with Red and GRC | 8 Integration | All | 🟨 | T-0028 |
-| T-0030 | Scenario S1 — network DNS tunneling | 9 Live | All | ⬜ | T-0021, T-0027 |
-| T-0031 | Scenario S2 — Windows/AD password spray | 9 Live | All | ⬜ | T-0021, T-0027 |
-| T-0032 | Scenario S3 — Linux cron + sudo | 9 Live | All | ⬜ | T-0021, T-0027 |
+| T-0030 | Scenario S1 — network DNS tunneling | 9 Live | All | ⛔ | T-0021, T-0027 |
+| T-0031 | Scenario S2 — Windows/AD password spray | 9 Live | All | ⛔ | T-0021, T-0027 |
+| T-0032 | Scenario S3 — Linux cron + sudo | 9 Live | All | ⛔ | T-0021, T-0027 |
 | T-0033 | Failure, drift and unseen-variant tests | 9 Live | Ziad | 🟨 | T-0020, T-0030..32 |
 | T-0034 | Endpoint overhead measurement | 9 Live | Youssef | 🟨 | T-0015 |
 | T-0035 | Optional n8n alert/approval glue | 10 Optional | Ahmed | ⬜ | T-0027 |
-| T-0036 | Technical report (8–10 pages) | 11 Deliver | All | 🟨 | T-0030..34 |
-| T-0037 | Narrated demo video (3–5 min) | 11 Deliver | All | 🟨 | T-0030..32 |
-| T-0038 | Presentation and defense rehearsal | 11 Deliver | All | ⬜ | T-0036 |
-| T-0039 | Release and repository cleanup | 11 Deliver | Ahmed | ⬜ | T-0036, T-0037 |
+| T-0036 | Technical report (8–10 pages) | 11 Deliver | All | ⛔ | T-0030..34 |
+| T-0037 | Narrated demo video (3–5 min) | 11 Deliver | All | ⛔ | T-0030..32 |
+| T-0038 | Presentation and defense rehearsal | 11 Deliver | All | 🟨 | T-0036 |
+| T-0039 | Release and repository cleanup | 11 Deliver | Ahmed | 🟨 | T-0036, T-0037 |
 
 Execution notes supersede earlier branch claims. See [decisions](../evidence/live/T-0001/decisions.md) and [runbook](RUNBOOK.md). Commands in notes are pending unless a result is recorded. Local checks never certify the lab.
 
@@ -174,32 +180,36 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 ## Phase 5 — Platform
 
 ### T-0012 · Deploy Blue stack on blue-soc
-- **Status:** 🟨 Partial — stack runs on Windows Docker Desktop, not on blue-soc · **Owner:** Ahmed · **Req:** NFR-2, NFR-7, M01-06 · **Ref:** WF Phase 5 · **Old card:** T-0003
+- **Status:** 🟨 · **Owner:** Ahmed · **Req:** NFR-2, NFR-7, M01-06 · **Ref:** WF Phase 5 · **Old card:** T-0003
+- **Execution** Local Docker Desktop `docker compose -f compose.lab.yaml up -d --build` and `python smoke_lab.py` passed. See `evidence/local-review/smoke.txt`. No blue-soc deployment.
 - **Do:**
   - [ ] Install Docker + Python on blue-soc, clone `blue/live-incidents`.
   - [ ] `setup_lab.py`, `docker compose up -d --build`, `smoke.py`, unit tests.
   - [ ] Console only via SSH tunnel to 127.0.0.1:18041.
-  - [ ] Add Linux commands to the README (it has Windows paths only).
+  - [x] Add Linux commands to the README (it has Windows paths only).
 - **Done when:** smoke and unit tests pass on blue-soc; output saved.
 
 ## Phase 6 — Code
 
 ### T-0013 · Upgrade FortiGate parser
-- **Status:** 🟨 Code written on branch `claude/live-lab-drivers` with mocked tests; live run pending (`blue/perimeter_live.py fortigate()`, `collect.py --vendor FortiGate`) · **Owner:** Ahmed · **Req:** M05-01, M05-04 · **Ref:** TDR 5.1 · **Old card:** T-0005
+- **Status:** 🟨 · **Owner:** Ahmed · **Req:** M05-01, M05-04 · **Ref:** TDR 5.1 · **Old card:** T-0005
+- **Execution** Implemented `blue/perimeter_live.py` device timestamps, original record, fields and entropy. See local tests. Real FortiGate samples absent.
 - **Do:**
-  - [ ] Use device time (`eventtime` or `date`+`time`+`tz`), keep receive time separately.
-  - [ ] Keep `devid, srcip, dstip, srcport, dstport, proto, action, policyid, qname, raw_log`.
-  - [ ] Count malformed datagrams per feed.
+  - [x] Use device time (`eventtime` or `date`+`time`+`tz`), keep receive time separately.
+  - [x] Keep `devid, srcip, dstip, srcport, dstport, proto, action, policyid, qname, raw_log`.
+  - [x] Count malformed datagrams per feed.
   - [ ] Unit tests with real lab sample lines + one corrupt line.
 - **Done when:** two valid lines → two normalized events, corrupt line → quarantine (old T-0005 acceptance).
 
 ### T-0014 · OPNsense parser
-- **Status:** 🟨 Code written on branch `claude/live-lab-drivers` with mocked tests; live run pending (`blue/perimeter_live.py opnsense()`, `--vendor OPNsense`) · **Owner:** Ahmed · **Req:** M05-01 · **Ref:** TDR 5.1
-- **Do:** [ ] parser for OPNsense `filterlog` CSV and Suricata alerts [ ] `--vendor OPNsense` option [ ] tests.
+- **Status:** 🟨 · **Owner:** Ahmed · **Req:** M05-01 · **Ref:** TDR 5.1
+- **Execution** Added RFC5424 IPv4 filterlog and timestamped EVE parser. Confirm actual framing with T-0008 capture.
+- **Do:** [x] parser for OPNsense `filterlog` CSV and Suricata alerts [x] `--vendor OPNsense` option [x] tests (local only).
 - **Done when:** a live OPNsense block line becomes a normalized event with src/dst IP.
 
 ### T-0015 · Remote host collectors (Windows + native Linux)
-- **Status:** 🟨 Transport ready (`collect.py --server`, `--linux-native`, `--no-windows`, `BLUE_COLLECTOR_PASSWORD`, `compose.lab.yaml` ingest port). Extra Windows fields and audit-log reading still to do · **Owner:** Ziad (Windows), Youssef (Linux) · **Req:** M05-02, M05-03 · **Ref:** TDR 5.2–5.3 · **Old cards:** T-0006, T-0007
+- **Status:** 🟨 · **Owner:** Ziad (Windows), Youssef (Linux) · **Req:** M05-02, M05-03 · **Ref:** TDR 5.2–5.3 · **Old cards:** T-0006, T-0007
+- **Execution** Added host-specific HTTPS client, optional TLS listener config, Windows XML, native journal and audit reads. Added systemd and scheduled task definitions. No endpoint deployment. Tail polling can miss bursts.
 - **Do:**
   - [ ] Add `--server` to `collect.py`; expose ingest only on the SOC VLAN interface with per-host credentials.
   - [ ] Windows: add `TargetUserName`, `IpAddress`, `ProcessName` to `read_events.ps1`; run as a scheduled task.
@@ -207,7 +217,8 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 - **Done when:** events from DC01, WS01, LIN01, LIN02 show in the telemetry page with host names.
 
 ### T-0016 · Canonical schema and IP → asset mapping
-- **Status:** 🟨 Partial — schema exists for fixtures; live path is redacted · **Owner:** Ahmed · **Req:** M05-04, M01-02 · **Ref:** TDR 5.4, ADR-5 · **Old card:** T-0008
+- **Status:** 🟨 · **Owner:** Ahmed · **Req:** M05-04, M01-02 · **Ref:** TDR 5.4, ADR-5 · **Old card:** T-0008
+- **Execution** `blue/ingest.py` gates ADR-5, normalizes, quarantines and checks mapped API-01 identity and latency. Unknown profiles stay stale. GRC map and approval pending.
 - **Do:**
   - [ ] Team decision ADR-5: store IP/user in lab mode (synthetic data).
   - [ ] Every source maps to `timestamp_utc, src_ip, dst_ip, host_id, user, process, mitre_hint, raw_log`.
@@ -215,22 +226,26 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 - **Done when:** one event from each of the 4 source families shown in the same schema.
 
 ### T-0017 · Exercise tags kept out of ML (live)
-- **Status:** 🟨 Partial — proven on fixtures · **Owner:** Ahmed · **Req:** M01-03, `DEP-02` · **Ref:** TDR ADR-2 · **Old card:** T-0008
-- **Do:** [ ] store `X-Exercise-Run-ID` / `X-Attack-Stage` from live Red traffic in the tags table [ ] test: changing tags leaves features and score unchanged.
+- **Status:** 🟨 · **Owner:** Ahmed · **Req:** M01-03, `DEP-02` · **Ref:** TDR ADR-2 · **Old card:** T-0008
+- **Execution** Separate `tags` table on collector ingress. Paired headers only. Direct Red traffic correlation still requires peer event IDs.
+- **Do:** [ ] store `X-Exercise-Run-ID` / `X-Attack-Stage` from live Red traffic in the tags table [x] test: changing tags leaves features and score unchanged (local).
 - **Done when:** test output saved; ready to show in the oral defense.
 
 ### T-0018 · Correlation rules on live events
-- **Status:** 🟨 Partial — three fixture rules exist · **Owner:** Ziad · **Req:** M06-01 · **Ref:** TDR 5.5 · **Old card:** T-0010
-- **Do:** [ ] R-NET-1, R-WIN-1, R-LIN-1, R-LIN-2 (R-WIN-2 optional) on canonical events [ ] reversed, expired and benign controls.
+- **Status:** 🟨 · **Owner:** Ziad · **Req:** M06-01 · **Ref:** TDR 5.5 · **Old card:** T-0010
+- **Execution** `blue/correlation.py` implements four TDR rules, configured limits required. No validated N/E/U or authorized maintenance context. PRD T1557.002 lacks a TDR rule definition.
+- **Do:** [x] R-NET-1, R-WIN-1, R-LIN-1, R-LIN-2 (R-WIN-2 optional) on canonical events [ ] reversed, expired and benign controls.
 - **Done when:** each rule fires on its attack and stays quiet on its look-alike.
 
 ### T-0021 · Explanations and RAG brief on live alerts
-- **Status:** 🟨 Partial — works for fixtures; live uses local explanation + optional counts-only OpenRouter · **Owner:** Ahmed · **Req:** M06-03, M06-04 · **Ref:** TDR 5.5 · **Old card:** T-0012
+- **Status:** 🟨 · **Owner:** Ahmed · **Req:** M06-03, M06-04 · **Ref:** TDR 5.5 · **Old card:** T-0012
+- **Execution** Added OpenRouter/Gemini selection, failover, counts-only consent and evidence-linked local context. No keys or external calls. Local rule notes only, full RAG and screenshots pending.
 - **Do:** [ ] every live alert stores the XAI record (features vs baseline, evidence IDs, score, uncertainty) [ ] brief uses ATT&CK notes + asset tier [ ] fallback template on LLM failure.
 - **Done when:** no live alert exists without an explanation; one brief screenshot per scenario.
 
 ### T-0022 · Driver interface + FortiGate block driver
-- **Status:** 🟨 Code written on branch `claude/live-lab-drivers` with mocked tests; live run pending (`blue/drivers_live.py FortiGateBlock`, `soar.py`) · **Owner:** Ahmed · **Req:** M07-01 · **Ref:** TDR 5.7 · **Old card:** T-0015
+- **Status:** 🟨 · **Owner:** Ahmed · **Req:** M07-01 · **Ref:** TDR 5.7 · **Old card:** T-0015
+- **Execution** Implemented `FortiGateBlock` REST adapter. Firmware, group membership operations, probe proof and rollback unverified. No live execution surface.
 - **Do:**
   - [ ] Interface `precheck / apply / readback / rollback` with timeouts and an action ledger.
   - [ ] FortiGate driver: create `blue-<incident>` /32, add to `BLUE-QUARANTINE`, read back, remove on rollback.
@@ -238,55 +253,64 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 - **Done when:** block + rollback on LIN02 IP with receipts and probe proof.
 
 ### T-0023 · Second-firewall block driver
-- **Status:** 🟨 Code written on branch `claude/live-lab-drivers` with mocked tests; live run pending (`OPNsenseBlock`) · **Owner:** Ahmed · **Req:** M07-01 (same intent on 2 vendors) · **Ref:** TDR 5.7
+- **Status:** 🟨 · **Owner:** Ahmed · **Req:** M07-01 (same intent on 2 vendors) · **Ref:** TDR 5.7
+- **Execution** Added `OPNsenseBlock` with same block_ip intent. Verify alias type, response shape and state persistence on installed version.
 - **Do:** [ ] OPNsense alias add/remove via API [ ] same `block_ip` intent, no detection code change.
 - **Done when:** one intent executed on both vendors (old T-0015 acceptance).
 
 ### T-0024 · Proxmox isolate driver
-- **Status:** 🟨 Code written on branch `claude/live-lab-drivers` with mocked tests; live run pending (`ProxmoxIsolate`) · **Owner:** Ahmed · **Req:** M07-01 · **Ref:** TDR 5.7
+- **Status:** 🟨 · **Owner:** Ahmed · **Req:** M07-01 · **Ref:** TDR 5.7
+- **Execution** Added `ProxmoxIsolate` with name, single-NIC and config digest checks. PVE role, token ACL and permission refusal pending.
 - **Do:** [ ] user `blue-soar@pve`, role `VM.Audit` + `VM.Config.Network` only on LIN01/LIN02/WS01 [ ] set `link_down=1` on the VM NIC, read back, restore `link_down=0`.
 - **Done when:** isolate + restore on LIN01 proven by probes; DC01 attempt refused by Proxmox permissions.
 
 ### T-0025 · AD disable-user driver
-- **Status:** 🟨 Code written on branch `claude/live-lab-drivers` with mocked tests; live run pending (`ADDisableUser` + `WinRMRunner`, needs `requirements-live.txt`) · **Owner:** Ziad · **Req:** M07-01 · **Ref:** TDR 5.7
+- **Status:** 🟨 · **Owner:** Ziad · **Req:** M07-01 · **Ref:** TDR 5.7
+- **Execution** Added TLS WinRM OU, account and GUID checks. `labuser01`–`labuser20` naming is an assumption. AD delegation and approved login tests pending.
 - **Do:** [ ] WinRM `Disable-ADAccount` / `Enable-ADAccount` limited to `Lab-TestUsers` [ ] readback with `Get-ADUser`.
 - **Done when:** a test user is disabled after approval, logon fails, then re-enabled and logon works.
 
 ### T-0026 · Linux nftables isolate driver
-- **Status:** 🟨 Code written on branch `claude/live-lab-drivers` with mocked tests; live run pending (`NftIsolate` over SSH, keeps SOC SSH open, host-side failsafe timer) · **Owner:** Youssef · **Req:** M07-01 · **Ref:** TDR 5.7
+- **Status:** 🟨 · **Owner:** Youssef · **Req:** M07-01 · **Ref:** TDR 5.7
+- **Execution** Added strict-host-key SSH adapter and root-owned nft helper with failsafe. Assumes 60 seconds. No remote installation, service account or probe evidence.
 - **Do:** [ ] same `blue_isolate` table over SSH as `svc-blue` [ ] readback with `nft list table`.
 - **Done when:** LIN02 isolate + restore proven by probes.
 
 ### T-0027 · Policy wiring, protected list, independent probes
-- **Status:** 🟨 Partial — decision table tested on fixtures · **Owner:** Youssef · **Req:** M07-02, M07-03 · **Ref:** TDR ADR-3, 5.7 · **Old card:** T-0014
+- **Status:** 🟨 · **Owner:** Youssef · **Req:** M07-02, M07-03 · **Ref:** TDR ADR-3, 5.7 · **Old card:** T-0014
+- **Execution** Extended protected roles and added supervised verification with independent probe callback and immediate rollback. No active dispatch, durable TTL worker, AD login probe or independent probe hosts.
 - **Do:**
-  - [ ] Add `opnsense`, `proxmox` to the protected roles.
+  - [x] Add `opnsense`, `proxmox` to the protected roles.
   - [ ] Connect real drivers behind `policy.decide()`.
   - [ ] Probes from red-agent (should fail) and WS01 control (should pass).
-  - [ ] Test each tier below, at and above threshold; timeout and failed readback.
+  - [x] Test each tier below, at and above threshold, timeout and failed readback (local tests only).
 - **Done when:** protected target → zero driver calls; Tier 1–2 waits for approval; Tier 3–4 auto block verified and rolled back.
 
 ### T-0028 · Virtual patch validation + KPI export
-- **Status:** 🟨 Partial — simulated reassessment · **Owner:** Youssef · **Req:** M07-04, M01-05 · **Ref:** TDR 5.8 · **Old card:** T-0016
+- **Status:** 🟨 · **Owner:** Youssef · **Req:** M07-04, M01-05 · **Ref:** TDR 5.8 · **Old card:** T-0016
+- **Execution** Added explicit TLS `grc_delivery.py` for existing API-04 outbox. Live reassessment, incident assembly and delivery pending. Never replayed a PoC.
 - **Do:** [ ] re-run Red's verified PoC after the block; link result to the finding [ ] compute mttd/mttc/mttr (null if missing) [ ] send API-04 via outbox.
 - **Done when:** GRC stores exactly one incident revision with the KPIs.
 
 ## Phase 7 — Data
 
 ### T-0019 · Collect labeled lab dataset
-- **Status:** ⬜ · **Owner:** Youssef · **Req:** M06-02, M06-05 · **Ref:** TDR 5.6
+- **Status:** ⛔ · **Owner:** Youssef · **Req:** M06-02, M06-05 · **Ref:** TDR 5.6
+- **Execution** `evaluate_lab.py` checks manifest IDs, tags, minute boundaries and split isolation. Zero witnessed labeled runs supplied.
 - **Do:** [ ] benign baseline runs (logons, browsing, maintenance cron) [ ] malicious runs for S1–S3 [ ] label 60 s windows; ground truth stored separately [ ] split by whole run: train / validation / held-out.
 - **Done when:** class counts per platform recorded.
 
 ### T-0020 · Retrain ML, confusion matrix, threshold
-- **Status:** 🟨 Partial — synthetic results exist (`evaluation-v2.json`) · **Owner:** Ziad / Youssef · **Req:** M06-02, M06-05 · **Ref:** TDR 5.6 · **Old cards:** T-0011, T-0013
+- **Status:** 🟨 · **Owner:** Ziad / Youssef · **Req:** M06-02, M06-05 · **Ref:** TDR 5.6 · **Old cards:** T-0011, T-0013
+- **Execution** Added balanced training guard, seed 411, validation sweep and held-out evaluation (`evaluate_lab.py`). No metrics or response threshold without T-0019.
 - **Do:** [ ] retrain on lab data, record seed and versions [ ] rules vs ML vs combined [ ] sweep ≥3 thresholds, choose within FP budget, freeze [ ] TP/TN/FP/FN, precision, recall, F1, accuracy, FPR on held-out.
 - **Done when:** metrics table and threshold plot ready for the report body.
 
 ## Phase 8 — Integration
 
 ### T-0029 · Witnessed API exchange with Red and GRC
-- **Status:** 🟨 Partial — loopback/mock exchange only · **Owner:** All · **Req:** M01-02..05 · **Ref:** TDR 5.8 · **Old card:** T-0017
+- **Status:** 🟨 · **Owner:** All · **Req:** M01-02..05 · **Ref:** TDR 5.8 · **Old card:** T-0017
+- **Execution** API-03 now requires tag and target evidence joins in lab mode. API-01 and API-04 require peer URLs and credentials. API-02 transport agreement and witnessed receipts missing.
 - **Do:** [ ] API-01 from GRC VM [ ] API-02 tags from red-agent [ ] API-03 finding (JSON + SARIF) [ ] API-04 to GRC [ ] repeat → 200, conflict → 409, invalid → 422.
 - **Done when:** receipts from both peers saved.
 
@@ -295,27 +319,32 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 Each scenario follows WF Phase 7 (snapshot → tag → attack + benign control → alert → policy → driver → probes → rollback → API-04 → evidence).
 
 ### T-0030 · Scenario S1 — network DNS tunneling (T1071.004)
-- **Status:** ⬜ · **Owner:** All · **Req:** B§2.4 · **Ref:** PRD §8, WF Phase 7 · **Old card:** T-0018
+- **Status:** ⛔ · **Owner:** All · **Req:** B§2.4 · **Ref:** PRD §8, WF Phase 7 · **Old card:** T-0018
+- **Execution** M05-01, M06-01, M07-01, B§2.4. Missing LIN02, both feeds, DNS control, validated threshold and probes. No S1 run.
 - **Do:** [ ] DNS tunnel from LIN02 to a red-controlled DNS server in VLAN 50 [ ] R-NET-1 + DNS entropy alert from FortiGate + OPNsense [ ] auto `block_ip` (Tier 4) on FortiGate, then on OPNsense [ ] normal DNS as control.
 - **Done when:** full evidence set saved.
 
 ### T-0031 · Scenario S2 — Windows/AD password spray (T1110.003)
-- **Status:** ⬜ · **Owner:** All · **Old card:** T-0018
+- **Status:** ⛔ · **Owner:** All · **Old card:** T-0018
+- **Execution** M05-02, M06-01, M07-02, B§2.4. No DC01, verified Red event stream, login control, approval or AD recovery evidence.
 - **Do:** [ ] spray from red-agent against DC01 with test users [ ] R-WIN-1 alert [ ] approval → `disable_user` + `block_ip` red source [ ] mistyped logins as control.
 - **Done when:** full evidence set saved.
 
 ### T-0032 · Scenario S3 — Linux cron + sudo (T1053.003 / T1548.003)
-- **Status:** ⬜ · **Owner:** All · **Old card:** T-0018
+- **Status:** ⛔ · **Owner:** All · **Old card:** T-0018
+- **Execution** M05-03, M06-01, M07-02, B§2.4. No LIN01 audit records, maintenance baseline, approval or NIC recovery evidence.
 - **Do:** [ ] cron job + sudo abuse on LIN01 [ ] R-LIN-1/2 alert [ ] approval → Proxmox `isolate_host` [ ] maintenance cron as control.
 - **Done when:** full evidence set saved.
 
 ### T-0033 · Failure, drift and unseen-variant tests
-- **Status:** 🟨 Partial — synthetic drift study exists · **Owner:** Ziad · **Req:** E02-01, Bonus§4 · **Old cards:** T-0018, T-0020
+- **Status:** 🟨 · **Owner:** Ziad · **Req:** E02-01, Bonus§4 · **Old cards:** T-0018, T-0020
+- **Execution** `tests/test_lab_mode.py` passes delayed, duplicate, conflict, malformed, reversed, expired and uncertainty checks locally. Missing feeds shown in lab UI. No witnessed drift or GRC outage.
 - **Do:** [ ] modified S1 (timing/encoding) → must hold, no auto-containment [ ] duplicate, delayed, malformed, out-of-order events [ ] GRC API outage → outbox retries [ ] one feed disconnected → degraded visibility.
 - **Done when:** each case has expected vs actual recorded.
 
 ### T-0034 · Endpoint overhead measurement
-- **Status:** 🟨 Partial — Python timings on the dev machine · **Owner:** Youssef · **Req:** M05-02, NFR-8
+- **Status:** 🟨 · **Owner:** Youssef · **Req:** M05-02, NFR-8
+- **Execution** Added `measure.ps1 -Phase before` and `sh measure.sh before`, repeat with `after`. No WS01 or LIN01 samples, ingest latency or drop totals collected.
 - **Do:** [ ] CPU/RAM on WS01 and LIN01 with and without collectors, same workload [ ] dropped records and ingest latency.
 - **Done when:** numbers table saved.
 
@@ -323,23 +352,28 @@ Each scenario follows WF Phase 7 (snapshot → tag → attack + benign control �
 
 ### T-0035 · Optional n8n alert/approval glue
 - **Status:** ⬜ · **Owner:** Ahmed · **Ref:** WF Phase 9, POLICY
+- **Execution** POLICY. Optional integration deferred. No approved notification destination or live approval URL.
 - **Do:** [ ] notification + approval link only [ ] commit workflow JSON in `workflows/`.
 - **Done when:** JSON committed and explained; no detection logic inside n8n.
 
 ## Phase 11 — Delivery
 
 ### T-0036 · Technical report (8–10 pages)
-- **Status:** 🟨 Partial — report exists for the old fixture build · **Owner:** All · **Ref:** PRD §10, `B§7A` · **Old card:** T-0019
+- **Status:** ⛔ · **Owner:** All · **Ref:** PRD §10, `B§7A` · **Old card:** T-0019
+- **Execution** B§7A. No witnessed topology, metrics, screenshots or workload results. Historical fixture report excluded.
 - **Do:** [ ] update with live topology, ADR-1..4, live confusion matrix, scenario results, KPIs, screenshots, setup guide, division of work, AI disclosure.
 
 ### T-0037 · Narrated demo video (3–5 min)
-- **Status:** 🟨 Partial — video exists for the fixture build · **Owner:** All · **Ref:** `B§7B`
+- **Status:** ⛔ · **Owner:** All · **Ref:** `B§7B`
+- **Execution** B§7B. Awaiting witnessed S1–S3 and API-04 receipts for narration.
 - **Do:** [ ] topology + GRC profiles → S1/S2/S3 live → containment + safety checks → KPI export.
 
 ### T-0038 · Presentation and defense rehearsal
-- **Status:** ⬜ · **Owner:** All · **Ref:** `B§8`
-- **Do:** [ ] 5–7 min plan (45 s setup, 75 s per scenario, 60 s KPIs, 30 s limits) [ ] every member explains every module.
+- **Status:** 🟨 · **Owner:** All · **Ref:** `B§8`
+- **Execution** B§8. Six-minute agenda in RUNBOOK.md. Rehearsal and individual defense pending.
+- **Do:** [x] 5–7 min plan (45 s setup, 75 s per scenario, 60 s KPIs, 30 s limits) [ ] every member explains every module.
 
 ### T-0039 · Release and repository cleanup
-- **Status:** ⬜ · **Owner:** Ahmed · **Ref:** `B§7C`, `CONTRACT §4`
-- **Do:** [ ] README for Linux + Windows [ ] sanitized `.env.example` (add `FGT_TOKEN`, `PVE_TOKEN`, `OPN_KEY`) [ ] gitleaks clean [ ] release tag.
+- **Status:** 🟨 · **Owner:** Ahmed · **Ref:** `B§7C`, `CONTRACT §4`
+- **Execution** B§7C, CONTRACT §4, NFR-6. Gitleaks found no leaks through 332ae1b (28 commits). Local branch only. No release tag until live gates, report and video exist.
+- **Do:** [x] README for Linux + Windows [x] sanitized `.env.example` (add `FGT_TOKEN`, `PVE_TOKEN`, `OPN_KEY`) [x] gitleaks clean (local Git history) [ ] release tag.

@@ -1,3 +1,20 @@
+## TRIDENT lab · T-0012 / NFR-2, NFR-7, M01-06
+
+Linux on blue-soc during maintenance, from this checkout
+
+```bash
+sudo apt-get update
+sudo apt-get install -y docker.io docker-compose-v2 python3-venv git
+umask 077
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-local.txt
+.venv/bin/python setup_lab.py
+.venv/bin/python -m unittest discover -s tests -v
+docker compose -f compose.lab.yaml up -d --build
+```
+
+Windows lab-mode commands are in [the workstation section](Docs/RUNBOOK.md). Keep setup output private. See [the execution runbook](Docs/RUNBOOK.md) for TLS ingest, provider selection and missing evidence. Use a separate Compose project for the historical fixture build below. Its smoke script expects seeded data and must never certify a lab deployment.
+
 # TRIDENT Blue | CNC 411
 
 **Live incident scoring and isolated Docker containment.** See [live operation, AI and response verification](LIVE.md). See [live collection, updated ML results and OpenRouter setup](TELEMETRY.md). Start with the [task results](evidence/README.md),

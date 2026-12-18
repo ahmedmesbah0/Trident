@@ -1,0 +1,70 @@
+D:\Github\HatabaV2\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_approval (test_blue.BluePlan.test_approval) ... ok
+test_join (test_blue.BluePlan.test_join) ... ok
+test_links (test_blue.BluePlan.test_links) ... ok
+test_metric_example (test_blue.BluePlan.test_metric_example) ... ok
+test_scope (test_blue.BluePlan.test_scope) ... ok
+test_times (test_blue.BluePlan.test_times) ... ok
+test_auto_fixture_only (test_boundaries.Boundaries.test_auto_fixture_only) ... ok
+test_citation_required (test_boundaries.Boundaries.test_citation_required) ... ok
+test_policy_binding (test_boundaries.Boundaries.test_policy_binding) ... ok
+test_revision_history (test_boundaries.Boundaries.test_revision_history) ... ok
+test_adr5_default_closed (test_lab_mode.Lab.test_adr5_default_closed) ... ok
+test_ingest_quarantine_tags_and_order (test_lab_mode.Lab.test_ingest_quarantine_tags_and_order) ... ok
+test_linux_order (test_lab_mode.Lab.test_linux_order) ... ok
+test_parser_time_and_flow (test_lab_mode.Lab.test_parser_time_and_flow) ... ok
+test_protected_and_thresholds (test_lab_mode.Lab.test_protected_and_thresholds) ... ok
+test_provider_order (test_lab_mode.Lab.test_provider_order) ... ok
+test_unverified_response_rolls_back (test_lab_mode.Lab.test_unverified_response_rolls_back) ... ok
+test_aggregate_consent (test_live.LiveTests.test_aggregate_consent) ... ok
+test_broker_only_exports_counts (test_live.LiveTests.test_broker_only_exports_counts) ... ok
+test_defender (test_live.LiveTests.test_defender) ... ok
+test_late_data_and_review (test_live.LiveTests.test_late_data_and_review) ... ok
+test_learning (test_live.LiveTests.test_learning) ... ok
+test_tickets (test_live.LiveTests.test_tickets) ... ok
+test_0001_registry (test_service.Lab.test_0001_registry)
+Seed lab inventory. Expect reserved addresses and tiers 1 through 4. ... ok
+test_0002_schema (test_service.Lab.test_0002_schema)
+Check good examples and expect missing fields to fail. ... ok
+test_0003_roles (test_service.Lab.test_0003_roles)
+Expect analyst denied admin and approval, approver permitted once and audit persists. ... ok
+test_0004_profiles (test_service.Lab.test_0004_profiles)
+Expect valid profiles under 500 ms locally and stale or unavailable inputs blocked. ... ok
+test_0005_feeds (test_service.Lab.test_0005_feeds)
+Replay two exports and broken line. Expect UTC conversion and one quarantine. ... ok
+test_0006_windows (test_service.Lab.test_0006_windows)
+Map five IDs, preserving null users and dropping unrelated fields. ... ok
+test_0007_linux (test_service.Lab.test_0007_linux)
+Join audit fragments then replay a rotated batch. Expect one stored event. ... ok
+test_0008_tags (test_service.Lab.test_0008_tags)
+Alter run tags and expect identical numeric prediction inputs and scores. ... ok
+test_0009_peer (test_service.Lab.test_0009_peer)
+Accept matching JSON and SARIF once, reject absent proof and wrong run. ... ok
+test_0010_rules (test_service.Lab.test_0010_rules)
+Three complete sequences match. Expired, wrong host, benign and reversed fail. ... ok
+test_0011_training (test_service.Lab.test_0011_training)
+Train, validation and test runs must be disjoint with balanced labels. ... ok
+test_0012_citations (test_service.Lab.test_0012_citations)
+Missing citations or unavailable generator must yield safe template. ... ok
+test_0013_metrics (test_service.Lab.test_0013_metrics)
+Reproduce the 3/4/1/2 reference matrix. Freeze before test scoring. ... ok
+test_0014_policy (test_service.Lab.test_0014_policy)
+Test four tiers around 0.8 with protected DC and one synthetic tier-one endpoint. ... ok
+test_0015_rollback (test_service.Lab.test_0015_rollback)
+Record two vendor changes, reconcile lost acknowledgement, reject replay, restore. ... ok
+test_0016_delivery (test_service.Lab.test_0016_delivery)
+Expect 10/30/90 seconds, pending late evidence, retry with exactly one receipt. ... ok
+test_0017_smoke (test_service.Lab.test_0017_smoke)
+Cold load with peers offline, verify linked receipt, deduplication and conflict. ... ok
+test_0018_visibility (test_service.Lab.test_0018_visibility)
+Partial visibility must hold even if an intact rule matches. ... ok
+test_detector (test_telemetry.Integration.test_detector) ... ok
+test_firewall_redaction (test_telemetry.Integration.test_firewall_redaction) ... ok
+test_live_feed (test_telemetry.Integration.test_live_feed) ... ok
+test_router_request (test_telemetry.Integration.test_router_request) ... ok
+
+----------------------------------------------------------------------
+Ran 45 tests in 1.916s
+
+OK

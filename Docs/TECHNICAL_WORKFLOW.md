@@ -167,7 +167,7 @@ end
 execute api-user generate-key blue-soar
 ```
 Put the key only in blue-soc `.env` as `FGT_TOKEN=` (never Git). Test:
-`curl -sk -H "Authorization: Bearer $FGT_TOKEN" https://10.41.20.1/api/v2/cmdb/firewall/addrgrp/BLUE-QUARANTINE`
+`curl --fail --silent --show-error -H "Authorization: Bearer $FGT_TOKEN" https://10.41.20.1/api/v2/cmdb/firewall/addrgrp/BLUE-QUARANTINE`
 
 Note: a deny policy may not cut sessions that already exist. The independent probe in Phase 7 decides whether containment worked, not the API reply.
 
@@ -212,6 +212,8 @@ sudo augenrules --load && sudo systemctl restart auditd
 Install the Blue collector in native-Linux mode (journalctl + audit log). Create `svc-blue` (SSH key from blue-soc only) with sudo limited to `/usr/sbin/nft`, `/usr/bin/systemd-run` and `/usr/bin/systemctl stop blue-isolate-failsafe.timer`, used by the `NftIsolate` driver. Install `netcat-openbsd` on red-agent and WS01/LIN hosts used as probe points.
 
 ## Phase 5 — blue-soc VM (the Blue platform)
+
+**Superseded commands in this section.** For the local implementation use [RUNBOOK.md](RUNBOOK.md) and the README. The examples below describe an unavailable branch. Do not merge the fixture stack, send credentials over HTTP or use the old direct mutation examples. TDR §6 management isolation takes precedence until the API path has been reviewed.
 
 ```bash
 sudo apt install -y docker.io docker-compose-v2 python3-venv git
