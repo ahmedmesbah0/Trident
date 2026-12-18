@@ -29,6 +29,7 @@ class Relay(socketserver.ThreadingUnixStreamServer):
 
 if __name__ == "__main__":
     path = sys.argv[1]
+    local_port = int(sys.argv[2]) if len(sys.argv) > 2 else 18041
     parent = os.getppid()
     os.umask(0o077)
     with socket.create_connection(("127.0.0.1", 18041), timeout=5):
@@ -36,7 +37,7 @@ if __name__ == "__main__":
     with Relay(path, Console) as server:
         server.timeout = 2
         try:
-            print("Dashboard ready: http://127.0.0.1:18041/telemetry", flush=True)
+            print(f"Dashboard ready: http://127.0.0.1:{local_port}/telemetry", flush=True)
             end = time.monotonic() + 3600
             while os.getppid() == parent and time.monotonic() < end:
                 server.handle_request()
