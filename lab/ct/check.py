@@ -14,6 +14,8 @@ def sessions():
         return {r["event_id"] for r in db.all("events") if r["device"]=="LIN01" and r["kind"]=="session"}
 
 if len(sys.argv)==1:
+    with db.transaction():
+        db.sql("UPDATE records SET value=value WHERE 0")
     print(",".join(sorted(sessions())))
 else:
     before=set(sys.argv[1].split(","))

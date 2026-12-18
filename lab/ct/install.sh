@@ -59,6 +59,11 @@ PY
 import hmac,os
 print("BLUE_COLLECTOR_PASSWORD="+hmac.digest(os.environ["BLUE_SECRET"].encode(),b"LIN01","sha256").hex()[:24])
 PY
+    # The first bootstrap ran check.py as root before the first ingest.
+    if [[ -f state/events.db && ! -L state/events.db && -O state/events.db ]]; then
+        chown -h trident:trident state/events.db
+        chmod 600 state/events.db
+    fi
     unit web '-m uvicorn blue.web:app --host 127.0.0.1 --port 18041' ''
     unit ingest '-m uvicorn blue.ingest:app --host 10.41.20.20 --port 18042 --ssl-certfile soc.crt --ssl-keyfile soc.key' ''
     runtime/bin/python3 - <<'PY'

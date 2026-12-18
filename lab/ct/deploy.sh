@@ -44,7 +44,7 @@ pct push 4113 "$scratch/soc.crt" /opt/trident/soc.crt --perms 0644
 pct push 4113 "$scratch/agent.env" /opt/trident/config.env --perms 0600
 pct exec 4113 -- bash /opt/trident/install.sh
 verify() {
-    pct exec 4110 -- bash -ec 'cd /opt/trident; set -a; source config.env; set +a; PYTHONPATH=$PWD/libs runtime/bin/python3 check.py "$@"' _ "$@"
+    pct exec 4110 -- bash -ec 'cd /opt/trident; set -a; source config.env; set +a; umask 077; PYTHONPATH=$PWD/libs runuser -u trident -- runtime/bin/python3 check.py "$@"' _ "$@"
 }
 before=$(verify)
 pct exec 4113 -- su -s /bin/sh nobody -c 'id -un'
