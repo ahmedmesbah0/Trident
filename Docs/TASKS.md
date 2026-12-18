@@ -22,17 +22,17 @@ Update a task by changing its Status line and ticking its checkboxes. Do not cha
 
 | Task | Title | Phase | Owner | Status | Depends on |
 |---|---|---|---|---|---|
-| T-0001 | Confirm scope, vendor and versions | 0 Setup | Ahmed | ⬜ | – |
-| T-0002 | Safety and isolation gate | 0 Setup | Ahmed | ⬜ | T-0001 |
-| T-0003 | Proxmox VLAN bridge and VMs | 1 Infra | Ahmed | ⬜ | T-0002 |
-| T-0004 | FortiGate VLANs, routing and logged policies | 2 Infra | Ahmed | ⬜ | T-0003 |
-| T-0005 | FortiGate DNS visibility | 2 Infra | Ahmed | ⬜ | T-0004 |
-| T-0006 | FortiGate syslog to blue-soc | 2 Infra | Ahmed | ⬜ | T-0004, T-0012 |
-| T-0007 | FortiGate SOAR objects and API user | 2 Infra | Ahmed | ⬜ | T-0004 |
-| T-0008 | Second perimeter (OPNsense) | 3 Infra | Ahmed | ⬜ | T-0003 |
-| T-0009 | NTP and UTC everywhere | 2 Infra | Ahmed | ⬜ | T-0003 |
-| T-0010 | AD domain, synthetic users, audit policy, Sysmon | 4 Endpoints | Ziad | ⬜ | T-0003 |
-| T-0011 | Linux auditd rules | 4 Endpoints | Youssef | ⬜ | T-0003 |
+| T-0001 | Confirm scope, vendor and versions | 0 Setup | Ahmed | 🟨 | – |
+| T-0002 | Safety and isolation gate | 0 Setup | Ahmed | ⛔ | T-0001 |
+| T-0003 | Proxmox VLAN bridge and VMs | 1 Infra | Ahmed | ⛔ | T-0002 |
+| T-0004 | FortiGate VLANs, routing and logged policies | 2 Infra | Ahmed | ⛔ | T-0003 |
+| T-0005 | FortiGate DNS visibility | 2 Infra | Ahmed | ⛔ | T-0004 |
+| T-0006 | FortiGate syslog to blue-soc | 2 Infra | Ahmed | ⛔ | T-0004, T-0012 |
+| T-0007 | FortiGate SOAR objects and API user | 2 Infra | Ahmed | ⛔ | T-0004 |
+| T-0008 | Second perimeter (OPNsense) | 3 Infra | Ahmed | ⛔ | T-0003 |
+| T-0009 | NTP and UTC everywhere | 2 Infra | Ahmed | ⛔ | T-0003 |
+| T-0010 | AD domain, synthetic users, audit policy, Sysmon | 4 Endpoints | Ziad | ⛔ | T-0003 |
+| T-0011 | Linux auditd rules | 4 Endpoints | Youssef | ⛔ | T-0003 |
 | T-0012 | Deploy Blue stack on blue-soc | 5 Platform | Ahmed | 🟨 | T-0003 |
 | T-0013 | Upgrade FortiGate parser | 6 Code | Ahmed | 🟨 code ready | T-0006 |
 | T-0014 | OPNsense parser | 6 Code | Ahmed | 🟨 code ready | T-0008 |
@@ -62,35 +62,37 @@ Update a task by changing its Status line and ticking its checkboxes. Do not cha
 | T-0038 | Presentation and defense rehearsal | 11 Deliver | All | ⬜ | T-0036 |
 | T-0039 | Release and repository cleanup | 11 Deliver | Ahmed | ⬜ | T-0036, T-0037 |
 
-🟨 means the repo already has fixture or local code for it (see PRD §11). It still needs live work and live evidence.
-🟨 code ready = written on branch `claude/live-lab-drivers` (2026-12-18) and passing mocked unit tests in `tests/test_live_lab.py`. Not yet run on the real lab, so not ✅.
+Execution notes supersede earlier branch claims. See [decisions](../evidence/live/T-0001/decisions.md) and [runbook](RUNBOOK.md). Commands in notes are pending unless a result is recorded. Local checks never certify the lab.
 
 ---
 
 ## Phase 0 — Setup
 
 ### T-0001 · Confirm scope, vendor and versions
-- **Status:** ⬜ Not started · **Owner:** Ahmed · **Req:** M05-01, `OQ-01`, `OQ-03` · **Ref:** PRD §12 · **Old card:** T-0001
+- **Status:** 🟨 · **Owner:** Ahmed · **Req:** M05-01, `OQ-01`, `OQ-03` · **Ref:** PRD §12 · **Old card:** T-0001
+- **Execution** Recorded provider and vendor choices. Versions and ownership pending in `decisions.md`.
 - **Do:**
   - [x] Perimeter vendor #2 = OPNsense (decided by Ahmed, 2026-12-18).
   - [ ] Run `get system status` on the FortiGate 80E and write down the FortiOS version.
   - [ ] Run `pveversion` on Proxmox and write down the version.
-  - [ ] Decide the LLM path: local model or OpenRouter counts-only.
+  - [x] Selectable OpenRouter and Gemini with counts-only disclosure (user direction, OQ-01).
   - [ ] Confirm task owners in GitHub Issues.
 - **Done when:** decisions are written in `evidence/live/T-0001/decisions.md` and PRD §12 is updated.
 
 ### T-0002 · Safety and isolation gate
-- **Status:** ⬜ · **Owner:** Ahmed · **Req:** NFR-1, M07-03 · **Ref:** WF Phase 0, `B§6` · **Old card:** T-0001
+- **Status:** ⛔ · **Owner:** Ahmed · **Req:** NFR-1, M07-03 · **Ref:** WF Phase 0, `B§6` · **Old card:** T-0001
+- **Execution** Protected list recorded. Await trunk and policy evidence, red-agent deny log and reviewer.
 - **Do:**
   - [ ] FortiGate trunk port carries lab VLANs only.
   - [ ] No policy from VLANs 20–60 to `wan1`; final deny-all with logging.
-  - [ ] Write the protected list: DC01, blue-soc, grc, FortiGate, OPNsense, Proxmox.
+  - [x] Write the protected list: DC01, blue-soc, grc, FortiGate, OPNsense, Proxmox.
 - **Done when:** a red-agent ping/curl to an Internet address fails and is logged; screenshot of policies saved.
 
 ## Phase 1–3 — Infrastructure
 
 ### T-0003 · Proxmox VLAN bridge and VMs
-- **Status:** ⬜ · **Owner:** Ahmed · **Req:** M01-01 · **Ref:** WF Phase 1, TDR §2
+- **Status:** ⛔ · **Owner:** Ahmed · **Req:** M01-01 · **Ref:** WF Phase 1, TDR §2
+- **Execution** T-0002 pending. Need PVE NIC, storage, install media and IDs. Capture `qm list` and `qm listsnapshot "$VMID"` after WF 1.
 - **Do:**
   - [ ] Create `vmbr1` VLAN-aware with VIDs 20 30 40 50 60.
   - [ ] Create VMs: blue-soc, grc, DC01, WS01, LIN01, LIN02, OPNsense, red-agent with the tags in WF Phase 1.
@@ -98,7 +100,8 @@ Update a task by changing its Status line and ticking its checkboxes. Do not cha
 - **Done when:** each VM reaches only its gateway; snapshot list saved.
 
 ### T-0004 · FortiGate VLANs, routing and logged policies
-- **Status:** ⬜ · **Owner:** Ahmed · **Req:** M05-01 · **Ref:** WF 2.1–2.2
+- **Status:** ⛔ · **Owner:** Ahmed · **Req:** M05-01 · **Ref:** WF 2.1–2.2
+- **Execution** WF 2.1–2.2 pending. `show system interface`, `show router static`, `show firewall policy` need FortiOS console and confirmed topology.
 - **Do:**
   - [ ] VLAN interfaces vl20/30/40/60 on the trunk port.
   - [ ] Static route to 10.41.50.0/24 via OPNsense 10.41.60.2.
@@ -106,7 +109,8 @@ Update a task by changing its Status line and ticking its checkboxes. Do not cha
 - **Done when:** a red → LIN01 SSH attempt appears in FortiGate Log & Report → Forward Traffic.
 
 ### T-0005 · FortiGate DNS visibility
-- **Status:** ⬜ · **Owner:** Ahmed · **Req:** M05-01, M06-02 (DNS entropy) · **Ref:** WF 2.3
+- **Status:** ⛔ · **Owner:** Ahmed · **Req:** M05-01, M06-02 (DNS entropy) · **Ref:** WF 2.3
+- **Execution** WF 2.3 pending. Need DNS path preserving LIN02 attribution. Verify `show dnsfilter profile` and paired qname log.
 - **Do:**
   - [ ] DNS filter profile `blue-dns` with `log-all-domain enable`.
   - [ ] Attach it to the CORP → transit/RED policy.
@@ -114,7 +118,8 @@ Update a task by changing its Status line and ticking its checkboxes. Do not cha
 - **Done when:** a lookup from LIN02 creates a FortiGate DNS log with a `qname` field.
 
 ### T-0006 · FortiGate syslog to blue-soc
-- **Status:** ⬜ · **Owner:** Ahmed · **Req:** M05-01 · **Ref:** WF 2.4
+- **Status:** ⛔ · **Owner:** Ahmed · **Req:** M05-01 · **Ref:** WF 2.4
+- **Execution** WF 2.4 pending. Capture `sudo tcpdump -nn -A -i any -c 5 udp port 5514` only on blue-soc.
 - **Do:**
   - [ ] `config log syslogd setting` → server 10.41.20.20, UDP 5514, source-ip 10.41.20.1, format default.
   - [ ] Filter: severity information, forward + local traffic.
@@ -122,7 +127,8 @@ Update a task by changing its Status line and ticking its checkboxes. Do not cha
 - **Done when:** 5 sample lines saved (synthetic lab data only) in `evidence/live/T-0006/`.
 
 ### T-0007 · FortiGate SOAR objects and API user
-- **Status:** ⬜ · **Owner:** Ahmed · **Req:** M07-01, M07-03 · **Ref:** WF 2.5, TDR 5.7
+- **Status:** ⛔ · **Owner:** Ahmed · **Req:** M07-01, M07-03 · **Ref:** WF 2.5, TDR 5.7
+- **Execution** WF 2.5 pending. Resolve management-only access vs SOC API target first. No token generated.
 - **Do:**
   - [ ] Address `blue-placeholder` (192.0.2.254/32) and group `BLUE-QUARANTINE`.
   - [ ] Two top deny policies using the group, with logging.
@@ -131,7 +137,8 @@ Update a task by changing its Status line and ticking its checkboxes. Do not cha
 - **Done when:** a read-only `curl` GET of the group returns 200 from blue-soc and fails from any other host.
 
 ### T-0008 · Second perimeter (OPNsense)
-- **Status:** ⬜ Not started (vendor decided: OPNsense) · **Owner:** Ahmed · **Req:** M05-01 · **Ref:** WF Phase 3, TDR 5.1 · **Old card:** T-0005
+- **Status:** ⛔ · **Owner:** Ahmed · **Req:** M05-01 · **Ref:** WF Phase 3, TDR 5.1 · **Old card:** T-0005
+- **Execution** WF 3 pending. Need OPNsense version and routed source preservation. Capture `sudo tcpdump -nn -A -i any -c 5 udp port 5515` on SOC.
 - **Do:**
   - [ ] WAN 10.41.60.2/29, LAN 10.41.50.1/24, logged allow rules red → CORP.
   - [ ] Suricata IDS on WAN.
@@ -140,14 +147,16 @@ Update a task by changing its Status line and ticking its checkboxes. Do not cha
 - **Done when:** the same red → LIN01 attempt is logged by both OPNsense and FortiGate.
 
 ### T-0009 · NTP and UTC everywhere
-- **Status:** ⬜ · **Owner:** Ahmed · **Req:** NFR-3 · **Ref:** WF 2.6
+- **Status:** ⛔ · **Owner:** Ahmed · **Req:** NFR-3 · **Ref:** WF 2.6
+- **Execution** No shared NTP source confirmed. Compare `chronyc tracking`, `w32tm /query /status`, `diagnose sys ntp status` against WF 2.6.
 - **Do:** [ ] same NTP source on FortiGate, OPNsense, Proxmox, Linux VMs; Windows via DC01. [ ] Record clock offsets.
 - **Done when:** all offsets < 1 s recorded in evidence.
 
 ## Phase 4 — Endpoints
 
 ### T-0010 · AD domain, synthetic users, audit policy, Sysmon
-- **Status:** ⬜ · **Owner:** Ziad · **Req:** M05-02, M01-01 · **Ref:** WF 4.1, TDR 5.2 · **Old card:** T-0006
+- **Status:** ⛔ · **Owner:** Ziad · **Req:** M05-02, M01-01 · **Ref:** WF 4.1, TDR 5.2 · **Old card:** T-0006
+- **Execution** WF 4.1 pending. Need DC01/WS01 access, confirmed domain, delegated OU and approved Sysmon config. Check `auditpol /get /category:*`.
 - **Do:**
   - [ ] Promote DC01, OU `Lab-TestUsers` with 20 synthetic users.
   - [ ] GPO Advanced Audit: Logon, Kerberos Auth Service, Kerberos Service Ticket Ops, Process Creation (+command line), User Account Mgmt.
@@ -157,7 +166,8 @@ Update a task by changing its Status line and ticking its checkboxes. Do not cha
 - **Done when:** 4624, 4625, 4769, 4688 and Sysmon 1 visible in Event Viewer for a test action.
 
 ### T-0011 · Linux auditd rules
-- **Status:** ⬜ · **Owner:** Youssef · **Req:** M05-03 · **Ref:** WF 4.2, TDR 5.3 · **Old card:** T-0007
+- **Status:** ⛔ · **Owner:** Youssef · **Req:** M05-03 · **Ref:** WF 4.2, TDR 5.3 · **Old card:** T-0007
+- **Execution** WF 4.2 pending. Check `sudo auditctl -l` and `sudo ausearch -k cron -i` on both hosts. Sudo scope conflicts with timer requirements.
 - **Do:** [ ] install auditd on LIN01/LIN02 [ ] load `blue.rules` (cron, systemd, sudoers, rootcmd) [ ] user `svc-blue` with sudo limited to `nft`.
 - **Done when:** `ausearch -k cron` shows a hit after editing a test cron file.
 

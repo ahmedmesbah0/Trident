@@ -53,7 +53,7 @@ Lab-only RFC1918 addresses are already enforced by `collect.py listen()`.
 | Store | PostgreSQL 17 (internal Docker network) | blue-soc | exists | `REPO compose.yaml` |
 | Perimeter listener | `collect.py --vendor ...` UDP | blue-soc host | exists, needs changes §5.1 | `REPO` |
 | ML | scikit-learn Isolation Forest + nearest-neighbor novelty | blue-soc | exists | `REPO TELEMETRY.md` |
-| LLM broker | `blue/router.py` → OpenRouter (counts only) or local model | blue-soc | exists | `REPO`, `OQ-01` |
+| LLM broker | `blue/router.py` → OpenRouter or Gemini (counts only), then local template | blue-soc | exists | `REPO`, `OQ-01` |
 | Response lab | Docker endpoint/sender/control + nftables | blue-soc | exists, verified locally | `REPO LIVE.md` |
 | Real drivers | FortiGate REST, OPNsense API, Proxmox API, WinRM/AD, SSH/nftables | blue-soc | **to build** | `M07-01`, `OQ-03` |
 | Optional glue | n8n (approvals/alerts only) | blue-soc | optional | `POLICY` |

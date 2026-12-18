@@ -150,5 +150,5 @@ Detection, response and governance usually run on disconnected tools. An attack 
 
 1. ~~2nd perimeter vendor~~ Decided: OPNsense (Ahmed, 2026-12-18). Optional: tell the instructor, since SRS M05-01 lists Suricata/pfSense-type sources as valid.
 2. FortiOS version on the 80E (run `get system status`) — affects CLI/API syntax.
-3. Which LLM: local (Ollama) vs. OpenRouter with counts-only data (`OQ-01`).
+3. Decision by project request — selectable OpenRouter and Google Gemini, counts only, local fallback during isolation (`OQ-01`).
 4. Who owns the Windows collector vs. Linux collector (proposed: Ziad / Youssef per `REPO plan/plans.md`).
