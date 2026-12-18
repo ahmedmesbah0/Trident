@@ -24,6 +24,8 @@ All 39 tasks have execution notes. The board has 22 partial, 16 blocked and one 
 
 Local reproduction for T-0012 through T-0029 and T-0033 through T-0039 is in [RUNBOOK.md](RUNBOOK.md). [Unit output](../evidence/local-review/tests.txt) includes historical fixture cases with older numbering. The new test names in `test_lab_mode.py` cover T-0013/14 parsing, T-0015/18 Linux ordering, T-0016/17/18/33 ingest and tags, T-0021 provider order and T-0027 policy boundaries. 45 local tests passed, including two-way broker failover using HTTP mocks and supervised rollback failure handling. [HTTP output](../evidence/local-review/smoke.txt) checks T-0012 and T-0015 access boundaries. No live vendor tests are implied by the fixture names.
 
+T-0002–0006 · NFR-1, M01-01, M05-01..03. Local templates in [pve-bridge.sh](../lab/pve-bridge.sh), [fortigate-base.cli](../lab/fortigate-base.cli) and [fortigate-syslog.cli](../lab/fortigate-syslog.cli). `bash -n lab/pve-bridge.sh` passed. No device changes. The baseline permits telemetry only. Existing policies must be reviewed before applying it. Firmware, isolation, DNS visibility and reachability remain unverified.
+
 ## Summary board
 
 | Task | Title | Phase | Owner | Status | Depends on |
