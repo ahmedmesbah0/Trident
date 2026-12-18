@@ -1,0 +1,147 @@
+config system interface
+    edit "vl20-soc"
+        set vdom "root"
+        set interface "<TRUNK_PORT>"
+        set vlanid 20
+        set ip 10.41.20.1 255.255.255.0
+        set allowaccess ping
+    next
+    edit "vl30-win"
+        set vdom "root"
+        set interface "<TRUNK_PORT>"
+        set vlanid 30
+        set ip 10.41.30.1 255.255.255.0
+        set allowaccess ping
+    next
+    edit "vl40-lin"
+        set vdom "root"
+        set interface "<TRUNK_PORT>"
+        set vlanid 40
+        set ip 10.41.40.1 255.255.255.0
+        set allowaccess ping
+    next
+    edit "vl60-transit"
+        set vdom "root"
+        set interface "<TRUNK_PORT>"
+        set vlanid 60
+        set ip 10.41.60.1 255.255.255.248
+        set allowaccess ping
+    next
+end
+config router static
+    edit 0
+        set dst 10.41.50.0 255.255.255.0
+        set gateway 10.41.60.2
+        set device "vl60-transit"
+    next
+end
+config firewall address
+    edit "TR-soc"
+        set subnet 10.41.20.20 255.255.255.255
+    next
+    edit "TR-dc"
+        set subnet 10.41.30.10 255.255.255.255
+    next
+    edit "TR-ws"
+        set subnet 10.41.30.31 255.255.255.255
+    next
+    edit "TR-lin1"
+        set subnet 10.41.40.41 255.255.255.255
+    next
+    edit "TR-lin2"
+        set subnet 10.41.40.42 255.255.255.255
+    next
+    edit "TR-opn"
+        set subnet 10.41.60.2 255.255.255.255
+    next
+end
+config firewall service custom
+    edit "TR-ingest"
+        set tcp-portrange 18042
+    next
+    edit "TR-opnlog"
+        set udp-portrange 5515
+    next
+end
+config firewall policy
+    edit 0
+        set name "TR-win-ingest"
+        set srcintf "vl30-win"
+        set dstintf "vl20-soc"
+        set srcaddr "TR-dc" "TR-ws"
+        set dstaddr "TR-soc"
+        set action accept
+        set schedule "always"
+        set service "TR-ingest"
+        set nat disable
+        set logtraffic all
+    next
+    edit 0
+        set name "TR-lin-ingest"
+        set srcintf "vl40-lin"
+        set dstintf "vl20-soc"
+        set srcaddr "TR-lin1" "TR-lin2"
+        set dstaddr "TR-soc"
+        set action accept
+        set schedule "always"
+        set service "TR-ingest"
+        set nat disable
+        set logtraffic all
+    next
+    edit 0
+        set name "TR-opn-log"
+        set srcintf "vl60-transit"
+        set dstintf "vl20-soc"
+        set srcaddr "TR-opn"
+        set dstaddr "TR-soc"
+        set action accept
+        set schedule "always"
+        set service "TR-opnlog"
+        set nat disable
+        set logtraffic all
+    next
+    edit 0
+        set name "TR-deny-20-soc"
+        set srcintf "vl20-soc"
+        set dstintf "any"
+        set srcaddr "all"
+        set dstaddr "all"
+        set action deny
+        set schedule "always"
+        set service "ALL"
+        set logtraffic all
+    next
+    edit 0
+        set name "TR-deny-30-win"
+        set srcintf "vl30-win"
+        set dstintf "any"
+        set srcaddr "all"
+        set dstaddr "all"
+        set action deny
+        set schedule "always"
+        set service "ALL"
+        set logtraffic all
+    next
+    edit 0
+        set name "TR-deny-40-lin"
+        set srcintf "vl40-lin"
+        set dstintf "any"
+        set srcaddr "all"
+        set dstaddr "all"
+        set action deny
+        set schedule "always"
+        set service "ALL"
+        set logtraffic all
+    next
+    edit 0
+        set name "TR-deny-60-transit"
+        set srcintf "vl60-transit"
+        set dstintf "any"
+        set srcaddr "all"
+        set dstaddr "all"
+        set action deny
+        set schedule "always"
+        set service "ALL"
+        set logtraffic all
+    next
+end
