@@ -20,7 +20,7 @@ Update a task by changing its Status line and ticking its checkboxes. Do not cha
 
 ## Acceptance record
 
-All 39 tasks have execution notes. The board has 22 partial, 16 blocked and one deferred optional task. The Phase 6 and Phase 7 sections below keep the supplied grouping. A checked implementation substep only means code exists unless live evidence is linked. The user confirmed that the lab has not been built. No lab task has passed. The user requested two AI providers (OQ-01). ADR-5 remains opt-in.
+All 39 tasks have execution notes. The board has 23 partial, 15 blocked and one deferred optional task. The Phase 6 and Phase 7 sections below keep the supplied grouping. A checked implementation substep only means code exists unless live evidence is linked. The user provided real startup and bidirectional ping output for CTs 4110 and 4113. No lab task has passed. The user requested two AI providers (OQ-01). ADR-5 remains opt-in.
 
 Local reproduction for T-0012 through T-0029 and T-0033 through T-0039 is in [RUNBOOK.md](RUNBOOK.md). [Unit output](../evidence/local-review/tests.txt) includes historical fixture cases with older numbering. The new test names in `test_lab_mode.py` cover T-0013/14 parsing, T-0015/18 Linux ordering, T-0016/17/18/33 ingest and tags, T-0021 provider order and T-0027 policy boundaries. 45 local tests passed, including two-way broker failover using HTTP mocks and supervised rollback failure handling. [HTTP output](../evidence/local-review/smoke.txt) checks T-0012 and T-0015 access boundaries. No live vendor tests are implied by the fixture names.
 
@@ -32,7 +32,7 @@ T-0002–0006 · NFR-1, M01-01, M05-01..03. Local templates in [pve-bridge.sh](.
 |---|---|---|---|---|---|
 | T-0001 | Confirm scope, vendor and versions | 0 Setup | Ahmed | 🟨 | – |
 | T-0002 | Safety and isolation gate | 0 Setup | Ahmed | ⛔ | T-0001 |
-| T-0003 | Proxmox VLAN bridge and VMs | 1 Infra | Ahmed | ⛔ | T-0002 |
+| T-0003 | Proxmox course containers and internal bridge | 1 Infra | Ahmed | 🟨 | T-0002 |
 | T-0004 | FortiGate VLANs, routing and logged policies | 2 Infra | Ahmed | ⛔ | T-0003 |
 | T-0005 | FortiGate DNS visibility | 2 Infra | Ahmed | ⛔ | T-0004 |
 | T-0006 | FortiGate syslog to blue-soc | 2 Infra | Ahmed | ⛔ | T-0004, T-0012 |
@@ -98,9 +98,11 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 
 ## Phase 1–3 — Infrastructure
 
-### T-0003 · Proxmox VLAN bridge and VMs
-- **Status:** ⛔ · **Owner:** Ahmed · **Req:** M01-01 · **Ref:** WF Phase 1, TDR §2
-- **Execution** Revised CT-only deployment per user. [ct-start.sh](../lab/ct-start.sh) creates two new unprivileged guests on isolated vmbr411. Bash syntax passed, no PVE execution. Legacy VM steps below are inactive. Capture `qm list` and `qm listsnapshot "$VMID"` after WF 1.
+### T-0003 · Proxmox course containers and internal bridge
+- **Status:** 🟨 · **Owner:** Ahmed · **Req:** M01-01 · **Ref:** WF Phase 1, TDR §2
+- **Execution** Revised CT-only deployment per user. [ct-start.sh](../lab/ct-start.sh) creates two new unprivileged guests on isolated vmbr411. [PVE output summary](../evidence/live/T-0003/20261218T164452Z/ct-start.md) confirms both running with bidirectional connectivity. Legacy VM steps below are inactive. Pending isolation verification and snapshots.
+- [x] Start CTs 4110 and 4113 and check both directions.
+- [ ] Verify no physical uplink or default gateway and save clean CT snapshots.
 - **Do:**
   - [ ] Create `vmbr1` VLAN-aware with VIDs 20 30 40 50 60.
   - [ ] Create VMs: blue-soc, grc, DC01, WS01, LIN01, LIN02, OPNsense, red-agent with the tags in WF Phase 1.
@@ -183,7 +185,7 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 
 ### T-0012 · Deploy Blue stack on blue-soc
 - **Status:** 🟨 · **Owner:** Ahmed · **Req:** NFR-2, NFR-7, M01-06 · **Ref:** WF Phase 5 · **Old card:** T-0003
-- **Execution** Local Docker Desktop `docker compose -f compose.lab.yaml up -d --build` and `python smoke_lab.py` passed. See `evidence/local-review/smoke.txt`. No blue-soc deployment.
+- **Execution** Local Docker Desktop `docker compose -f compose.lab.yaml up -d --build` and `python smoke_lab.py` passed. See `evidence/local-review/smoke.txt`. Offline CT package prepared under `lab/ct/`. Await live SOC startup.
 - **Do:**
   - [ ] Install Docker + Python on blue-soc, clone `blue/live-incidents`.
   - [ ] `setup_lab.py`, `docker compose up -d --build`, `smoke.py`, unit tests.
@@ -211,7 +213,7 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 
 ### T-0015 · Remote host collectors (Windows + native Linux)
 - **Status:** 🟨 · **Owner:** Ziad (Windows), Youssef (Linux) · **Req:** M05-02, M05-03 · **Ref:** TDR 5.2–5.3 · **Old cards:** T-0006, T-0007
-- **Execution** Added host-specific HTTPS client, optional TLS listener config, Windows XML, native journal and audit reads. Added systemd and scheduled task definitions. No endpoint deployment. Tail polling can miss bursts.
+- **Execution** Added host-specific HTTPS client, optional TLS listener config, Windows XML, native journal and audit reads. Added systemd and scheduled task definitions. CT-only su journal collector prepared in `lab/ct/auth.py`. Await HTTPS session receipt. Tail polling can miss bursts.
 - **Do:**
   - [ ] Add `--server` to `collect.py`; expose ingest only on the SOC VLAN interface with per-host credentials.
   - [ ] Windows: add `TargetUserName`, `IpAddress`, `ProcessName` to `read_events.ps1`; run as a scheduled task.
