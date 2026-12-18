@@ -31,4 +31,8 @@ nobody
 PASS: new LIN01 session stored and feed visible ['775399ae-8213-5895-b883-76da7cb6f1db']
 ```
 
-This establishes a new session in SQLite and the LIN01 feed label in the authenticated telemetry HTML. It does not establish the specific ID was rendered, laptop access, an alert or full lab acceptance.
+This establishes a new session in SQLite and the LIN01 feed label in the authenticated telemetry HTML. It does not establish the specific ID was rendered, an alert or full lab acceptance.
+
+## T-0012 / M01-06 follow-up
+
+The user confirmed dashboard access after the laptop port fix and analyst login instructions. This is a user confirmation, without a screenshot or an independent network exposure test.
