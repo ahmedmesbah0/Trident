@@ -24,4 +24,11 @@ pct exec 4113 -- journalctl -t su -n 10 --no-pager
 pct exec 4110 -- bash -ec 'cd /opt/trident; set -a; source config.env; set +a; PYTHONPATH=$PWD/libs runuser -u trident -- runtime/bin/python3 check.py'
 ```
 
-Only session-open IDs were queried. Dashboard rendering, alert generation, other feeds and full lab acceptance are unverified.
+Only session-open IDs were queried. The user subsequently ran the before/after check in lab/ct/deploy.sh with check.py as trident. The supplied output was
+
+```text
+nobody
+PASS: new LIN01 session stored and feed visible ['775399ae-8213-5895-b883-76da7cb6f1db']
+```
+
+This establishes a new session in SQLite and the LIN01 feed label in the authenticated telemetry HTML. It does not establish the specific ID was rendered, laptop access, an alert or full lab acceptance.
