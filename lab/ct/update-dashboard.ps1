@@ -1,14 +1,14 @@
 param([switch]$CheckOnly)
 $ErrorActionPreference = "Stop"
 $root = (Resolve-Path "$PSScriptRoot/../..").Path
-$files = @("blue/web.py","blue/overview.py","blue/overview.html","lab/ct/update-dashboard.sh")
+$files = @("blue/web.py","blue/overview.py","blue/overview.html","evaluation-v2.json","lab/ct/update-dashboard.sh")
 $script = @'
 set -euo pipefail
 test "$(hostname -s)" = r730xd
 test "$(pct exec 4110 -- hostname -s </dev/null)" = blue-soc
 umask 077
 tmp=$(mktemp -d)
-trap 'rm -f "$tmp"/{web.py,overview.py,overview.html,update-dashboard.sh,SHA256SUMS}; rmdir "$tmp"' EXIT
+trap 'rm -f "$tmp"/{web.py,overview.py,overview.html,evaluation-v2.json,update-dashboard.sh,SHA256SUMS}; rmdir "$tmp"' EXIT
 cd "$tmp"
 '@
 $manifest = @()
@@ -27,7 +27,7 @@ $script += @'
 sha256sum -c SHA256SUMS
 stage=$(pct exec 4110 -- mktemp -d /opt/trident/dashboard-stage.XXXXXX </dev/null)
 [[ $stage == /opt/trident/dashboard-stage.* ]]
-for file in web.py overview.py overview.html update-dashboard.sh SHA256SUMS; do
+for file in web.py overview.py overview.html evaluation-v2.json update-dashboard.sh SHA256SUMS; do
     pct push 4110 "$tmp/$file" "$stage/$file" --perms 0600 </dev/null
 done
 pct exec 4110 -- systemd-run --wait --collect --pipe --unit=trident-dashboard-update /bin/bash "$stage/update-dashboard.sh" </dev/null

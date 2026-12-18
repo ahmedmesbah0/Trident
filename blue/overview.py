@@ -1,5 +1,6 @@
 """Read-only dashboard projection. Never feed display filters into the detector."""
 
+import json
 import os
 from collections import Counter
 from pathlib import Path
@@ -19,6 +20,7 @@ VIEWS = {
     "events": "Live logs",
     "network": "Network",
     "incidents": "Alerts",
+    "detection": "Detection quality",
     "mitre": "MITRE ATT&CK",
     "ai": "AI analysis",
     "response": "Response",
@@ -139,6 +141,11 @@ def dashboard(db, actor, rows, cases, view, q, source, kind, span, offset):
         params.update(changes)
         return "/telemetry?" + urlencode({k: v for k, v in params.items() if v})
 
+    evaluation = None
+    try:
+        evaluation = json.loads((Path(__file__).parent.parent / "evaluation-v2.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        pass
     ai = [
         dict(name=n, key=n.upper() + "_API_KEY", ready=bool(os.getenv(n.upper() + "_API_KEY")),
              model=os.getenv(n.upper() + "_MODEL") or "Provider default")
@@ -149,7 +156,7 @@ def dashboard(db, actor, rows, cases, view, q, source, kind, span, offset):
         mitre.setdefault(c.get("technique") or "Unmapped", []).append(c)
     hints = Counter(r["mitre_hint"] for r in rows if r.get("mitre_hint"))
     return template.render(
-        ai=ai, mitre=mitre, hints=hints, provider=(os.getenv("AI_PROVIDER") or "openrouter").lower(),
+        ai=ai, evaluation=evaluation, mitre=mitre, hints=hints, provider=(os.getenv("AI_PROVIDER") or "openrouter").lower(),
         actor=actor,
         view=view,
         views=VIEWS,

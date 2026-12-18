@@ -25,7 +25,7 @@ if [[ ! -s config.env ]]; then
 DO \$\$ BEGIN IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='grc') THEN CREATE ROLE grc LOGIN PASSWORD '$db'; ELSE ALTER ROLE grc PASSWORD '$db'; END IF; END \$\$;
 SQL
     runuser -u postgres -- psql -qtc "SELECT 1 FROM pg_database WHERE datname='grc'" | grep -q 1 \
-        || runuser -u postgres -- createdb -O grc grc
+        || runuser -u postgres -- createdb -O grc -E UTF8 -T template0 --locale=C.UTF-8 grc
 fi
 if [[ ! -s tls/grc.crt ]]; then
     openssl req -x509 -newkey rsa:3072 -nodes -days 90 -subj "/CN=trident-grc" \

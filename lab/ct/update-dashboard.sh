@@ -20,11 +20,13 @@ echo "Previous dashboard saved in $backup"
 for f in "${files[@]}"; do
     if [[ -f blue/$f ]]; then cp -p "blue/$f" "$backup/"; fi
 done
+if [[ -f evaluation-v2.json ]]; then cp -p evaluation-v2.json "$backup/"; fi
 restore() {
     echo 'Dashboard verification failed, restoring previous files.' >&2
     for f in "${files[@]}"; do
         if [[ -f $backup/$f ]]; then cp -p "$backup/$f" "blue/$f"; else rm -f "blue/$f"; fi
     done
+    if [[ -f $backup/evaluation-v2.json ]]; then cp -p "$backup/evaluation-v2.json" evaluation-v2.json; fi
     systemctl restart trident-web
 }
 trap restore EXIT
@@ -32,6 +34,8 @@ for f in overview.py overview.html web.py; do
     install -m 0644 "$stage/$f" "blue/$f.new"
     mv "blue/$f.new" "blue/$f"
 done
+install -m 0644 "$stage/evaluation-v2.json" evaluation-v2.json.new
+mv evaluation-v2.json.new evaluation-v2.json
 set -a
 source config.env
 set +a
@@ -50,7 +54,7 @@ with httpx.Client(base_url="http://127.0.0.1:18041",trust_env=False,timeout=10) 
         time.sleep(1)
     else:
         raise SystemExit("Console not ready")
-    for view in ("overview","events","network","incidents","mitre","ai","response","sources","reports","settings"):
+    for view in ("overview","events","network","incidents","detection","mitre","ai","response","sources","reports","settings"):
         response=c.get("/telemetry",params={"view":view},auth=("analyst",password))
         response.raise_for_status()
         if 'aria-current="page"' not in response.text:

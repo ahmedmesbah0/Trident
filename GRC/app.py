@@ -8,6 +8,7 @@ from pathlib import Path
 import psycopg
 from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.responses import JSONResponse
+import console
 from jsonschema import Draft202012Validator
 from psycopg.types.json import Jsonb
 
@@ -37,10 +38,12 @@ async def lifespan(app):
         db.execute("""CREATE TABLE IF NOT EXISTS receipts (
             source text, event_id text, revision bigint, payload jsonb NOT NULL,
             received_at timestamptz DEFAULT now(), PRIMARY KEY(source,event_id,revision))""")
+    console.init(assets)
     yield
 
 
 app = FastAPI(title="TRIDENT GRC exchange pilot", version="1.0", lifespan=lifespan)
+app.include_router(console.router)
 
 
 @app.get("/health")
@@ -87,7 +90,7 @@ def validate(kind, payload):
         raise HTTPException(422, "Invalid timeline or metrics")
 
 
-def store(source, event, revision, payload):
+def _store(source, event, revision, payload):
     if not event.strip() or len(event.encode()) > 512 or revision > 2**63 - 1:
         raise HTTPException(422, "Invalid event key")
     key = (source, event, revision)
@@ -110,6 +113,16 @@ def store(source, event, revision, payload):
     except psycopg.OperationalError:
         raise HTTPException(503, "Storage unavailable")
     return JSONResponse({"status": "received"}, status_code=201)
+
+
+def store(source, event, revision, payload):
+    result = _store(source, event, revision, payload)
+    if getattr(result, "status_code", 0) == 201:
+        try:
+            console.recompute("integration:" + source.lower())
+        except psycopg.Error:
+            pass  # the receipt is the source of truth; scores are rebuilt on the next read
+    return result
 
 
 def contract(kind):

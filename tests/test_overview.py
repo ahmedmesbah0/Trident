@@ -72,11 +72,20 @@ class Dashboard(TestCase):
             "events",
             "reports",
             "mitre",
+            "detection",
             "ai",
             "response",
             "settings",
         ]:
             self.assertIn("TRIDENT", self.get(view=view))
+
+    def test_detection_quality_shows_confusion_matrix_and_drift(self):
+        html = self.get(view="detection")
+        for text in ("Held-out test set", "Sensitivity versus false alarms", "Concept drift", "hybrid-v2", "0.958"):
+            self.assertIn(text, html)
+
+    def test_response_policy_is_explained(self):
+        self.assertIn("Needs human approval", self.get(view="response"))
 
     def test_archive_vs_scoring_window(self):
         self.populate()

@@ -3,3 +3,6 @@
 !app.py
 !contracts/
 !assets.json
+!console.py
+!domain.py
+!ui.html

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRIDENT GRC</title>
+<style>
+:root{color-scheme:dark;--bg:#091119;--panel:#101c28;--line:#223342;--text:#edf4fa;--muted:#99afc2;--mint:#55dfc3;--blue:#87baff;--gold:#f3c075;--red:#ff9090;--violet:#b9a4ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--mint);text-decoration:none}button,input,select,textarea{font:inherit;background:#152434;border:1px solid #304657;border-radius:7px;padding:8px 13px;color:var(--text)}button{cursor:pointer}button:hover{border-color:var(--mint)}button:disabled{opacity:.45;cursor:not-allowed}
+.primary{color:#071c1b;background:var(--mint);font-weight:650;border-color:var(--mint)}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+aside{position:fixed;inset:0 auto 0 0;width:226px;background:#0c1621;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:25px 15px;overflow:auto}
+.logo{display:flex;gap:11px;align-items:center;padding:0 9px;font-size:18px;font-weight:750;letter-spacing:2px}.logo svg{height:36px;width:32px;color:var(--violet);stroke-width:2.1;flex:none}
+.logo small{display:block;font:500 10px/1.2 "Segoe UI",sans-serif;letter-spacing:1.6px;text-transform:uppercase;margin-top:3px;color:var(--muted)}
+nav{margin:26px 0;display:grid;gap:3px}nav a{display:flex;align-items:center;gap:12px;border-radius:7px;padding:9px 13px;font-weight:550;color:#aac0d3;cursor:pointer}nav a:hover,nav a.on{background:#241f3d;color:var(--violet)}
+aside footer{margin-top:auto;padding:17px 10px 0;border-top:1px solid var(--line)}
+main{margin-left:226px;padding:28px clamp(20px,3vw,54px) 50px;max-width:1700px}
+h1,h2,h3,p{margin:0}h1{font-size:28px;letter-spacing:-.8px}h2{font-size:16px}h3{font-size:14px}p,.muted,small{color:var(--muted)}small{font-size:12px}
+header,.row,.line,.actions,form{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.row,.line{justify-content:space-between}header{margin-bottom:22px}
+.label{font:600 11px/1.5 "Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:1.4px;color:var(--violet)}
+.cards,.split{display:grid;gap:16px;margin-bottom:16px}.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.split{grid-template-columns:1.5fr 1fr}
+section,.card{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:20px;min-width:0;margin-bottom:16px}.cards .card{margin:0}
+.card b{font-size:30px;letter-spacing:-1px;display:block;margin:6px 0 1px}
+.pill{font-size:12px;padding:3px 9px;border-radius:20px;background:#1d2b39;color:var(--muted);white-space:nowrap;display:inline-flex;gap:7px;align-items:center}.pill:before{content:"";height:6px;width:6px;background:currentColor;border-radius:50%}
+.Low,.ok,.approved,.Implemented{background:#103731;color:var(--mint)}.Medium,.pending,.suggested,.Partial,.Synthetic{background:#352e24;color:var(--gold)}.High,.rejected,.fail{background:#372432;color:var(--red)}.Critical{background:#4a1f2c;color:#ff6b86}.Notbuilt,.Pending{background:#1d2b39;color:var(--muted)}.peer{background:#1c2c4d;color:var(--blue)}
+.line{border-bottom:1px solid var(--line);padding:12px 0}.line:last-child{border:0}.line small{display:block}
+.table{overflow:auto;margin:10px -20px -12px}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-size:13px}td,th{padding:10px 20px;border-top:1px solid var(--line);vertical-align:top}th{background:#0e1924;color:var(--muted);font-size:11px;letter-spacing:.8px;text-transform:uppercase}tbody tr:hover{background:#192a39}
+td.wrap{white-space:normal;min-width:220px}.empty{padding:22px 0;color:var(--muted)}.empty b{display:block;color:var(--text);margin-bottom:4px}
+.note{margin-top:12px;padding:12px 14px;background:#0b1621;border-radius:7px;border-left:3px solid var(--violet)}
+pre{font:12px/1.6 Consolas,monospace;background:var(--bg);padding:12px;white-space:pre-wrap;border-radius:7px;overflow:auto;max-height:340px}
+input[type=number]{width:150px}textarea{width:100%;min-height:70px}
+#msg{position:fixed;right:20px;bottom:20px;background:#10261f;border:1px solid var(--mint);padding:10px 16px;border-radius:8px;display:none;max-width:420px;z-index:5}#msg.bad{background:#2d1720;border-color:var(--red)}
+@media(max-width:1100px){.cards{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}}
+@media(max-width:850px){aside{position:static;width:auto;padding:13px 15px 0}nav{display:flex;overflow:auto;margin:12px 0}nav a{white-space:nowrap}aside footer{display:none}main{margin:0;padding:18px 14px}}
+</style></head>
+<body>
+<aside><div class="logo"><svg viewBox="0 0 28 32"><path d="M14 29V3m-3 4 3-5 3 5M3 5v7q0 7 11 9 11-2 11-9V5M1 9l2-5 4 4m14 0 4-4 2 5"/></svg><div>TRIDENT<small>GRC &amp; resilience</small></div></div>
+<nav id="nav"></nav>
+<footer><b id="who"></b><p id="role"></p><small>Synthetic data only</small></footer></aside>
+<main><header><div><div class="label">Governance · Risk · Compliance</div><h1 id="title"></h1></div><div class="actions"><small id="stamp"></small><button id="refresh">Refresh</button></div></header><div id="view"></div></main>
+<div id="msg" role="status"></div>
+<script>
+const VIEWS={overview:"Overview",risks:"Risk register",bia:"BIA & recovery",optimizer:"Treatment optimizer",approvals:"Approvals",incidents:"Incidents & AAR",integration:"Red / Blue exchange",assets:"Assets",frameworks:"Frameworks & AI",audit:"Audit trail"};
+const ICON={overview:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",risks:"M12 3 2 21h20L12 3z M12 9v5 M12 17v.3",bia:"M4 20V4 M4 20h17 M8 16l4-5 3 3 5-7",optimizer:"M4 7h10 M18 7h2 M4 17h2 M10 17h10 M16 5v4 M8 15v4",approvals:"M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3z M9 12l2 2 4-4",incidents:"M2 12h5l3-9 4 18 3-9h5",integration:"M4 12h13 M12 7l5 5-5 5 M16 3h5v18h-5",assets:"M3 4h18v6H3z M3 14h18v6H3z M7 7h1 M7 17h1",frameworks:"M12 3v3 M12 18v3 M3 12h3 M18 12h3 M7 7h10v10H7z",audit:"M6 3h9l4 4v14H6z M9 12h7 M9 16h7"};
+let me=null,current="overview";
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pill=(t,c)=>`<span class="pill ${esc(c||t).replace(/\s/g,"")}">${esc(t)}</span>`;
+const when=t=>t?esc(String(t).replace("T"," ").slice(0,19)):"—";
+function toast(t,bad){const m=$("#msg");m.textContent=t;m.className=bad?"bad":"";m.style.display="block";setTimeout(()=>m.style.display="none",4500)}
+async function api(path,opt){const r=await fetch(path,opt);if(!r.ok){let d="";try{d=(await r.json()).detail}catch(e){}throw new Error(d||("HTTP "+r.status))}return r.json()}
+async function send(path,body){return api(path,{method:"POST",headers:{"Content-Type":"application/json","X-CSRF":me.csrf},body:JSON.stringify(body)})}
+function table(head,rows){return rows.length?`<div class="table"><table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.join("")}</tr>`).join("")}</tbody></table></div>`:`<div class="empty"><b>Nothing here yet</b>Records appear as data arrives.</div>`}
+const td=(v,w)=>`<td${w?' class="wrap"':""}>${v}</td>`;
+const R={
+async overview(){const o=await api("/ui/api/overview");const b=o.bands;
+return `<div class="cards">${[["Assets",o.assets,"Synthetic inventory"],["Risks",o.risks,"One scenario per asset"],["Pending approvals",o.pending,"Awaiting a human"],["BIA gaps",o.bia_unmet,"No strategy meets MTD and RPO"]].map(c=>`<div class="card"><span class="muted">${c[0]}</span><b>${c[1]}</b><small>${c[2]}</small></div>`).join("")}</div>
+<div class="split"><section><h2>Highest residual risk</h2>${table(["Risk","Asset","Residual","Band"],o.top.map(t=>[td(esc(t.id)),td(esc(t.host)),td(esc(t.residual)),td(pill(t.band))]))}
+<div class="note">Scores are reproducible: methodology PROJECT-NIST800-30-LITE v1, likelihood × impact, residual after reviewed control effectiveness. Not a probability.</div></section>
+<section><h2>Posture</h2>${["Critical","High","Medium","Low"].map(k=>`<div class="line"><span>${pill(k)}</span><b>${b[k]||0}</b></div>`).join("")}
+<div class="line"><div><b>Peer receipts</b><small>Red findings · Blue incidents</small></div><b>${o.receipts.RED||0} · ${o.receipts.BLUE||0}</b></div>
+<div class="line"><div><b>Audit chain</b><small>Hash-linked, append-only</small></div>${pill(o.audit_ok?"Intact":"BROKEN",o.audit_ok?"ok":"fail")}</div></section></div>
+<section><h2>Recent audit events</h2>${table(["When (UTC)","Actor","Action","Subject"],o.audit_last.map(a=>[td(when(a.at)),td(esc(a.actor)),td(esc(a.action)),td(esc(a.subject))]))}</section>`},
+async risks(){const d=await api("/ui/api/risks");
+return `<section><div class="row"><h2>Risk register</h2><small>Residual = inherent × (1 − control effectiveness)</small></div>${table(["Risk","Asset","Scenario","L","Eff.","Inherent","Residual","Band","Provenance","Cause","Action"],d.map(r=>[td(esc(r.id)),td(esc(r.host)),td(esc(r.scenario),1),td(r.likelihood),td(r.effectiveness),td(r.inherent),td("<b>"+r.residual+"</b>"),td(pill(r.assessment.residual_band)),td(pill(r.provenance,r.causes.length?"peer":"Synthetic")),td(esc((r.causes||[]).join(", ")||"Baseline"),1),
+td(`<button data-hist="${esc(r.id)}">History</button> ${me.can.request?`<button data-treat="${esc(r.id)}">Treat</button>`:""}`)]))}
+<div id="detail"></div><div class="note">Provenance: <b>Synthetic seed</b> is baseline data. <b>Reported by peer service</b> means a Red or Blue payload changed the score; the exercise is simulated and not independently verified.</div></section>`},
+async bia(){const d=await api("/ui/api/bia");
+return `<section><h2>Business impact analysis</h2><p>${esc(d.equation)}</p><div class="note">${esc(d.assumption)}</div>
+${d.rows.map(r=>`<div class="line" style="display:block"><div class="row"><div><b>${esc(r.asset)}</b> <small>tier ${r.tier} · MTD ${r.mtd} min · RPO tolerance ${r.rpo} min · WRT ${r.wrt} min</small></div>${r.cheapest?pill("Cheapest passing: "+r.cheapest,"ok"):pill("No strategy passes","fail")}</div>
+${table(["Strategy","RTO","RPO","Cost / yr","RTO + WRT ≤ MTD","RPO ≤ tolerance","Result"],r.options.map(o=>[td(esc(o.name)),td(o.rto),td(o.rpo),td(o.cost),td(pill(o.timeline_ok?"Pass":"Fail",o.timeline_ok?"ok":"fail")+" <small>"+esc(o.timeline)+"</small>"),td(pill(o.rpo_ok?"Pass":"Fail",o.rpo_ok?"ok":"fail")),td(pill(o.meets?"Meets":"Does not meet",o.meets?"ok":"fail"))]))}</div>`).join("")}</section>`},
+async optimizer(){const d=await api("/ui/api/optimizer");
+return `<section><h2>Budget-constrained optimizer</h2><p>Exact search over the safeguard catalog. It recommends only. A different human must approve.</p>
+${me.can.optimize?`<form id="opt"><input type="number" id="budget" min="0" step="1000" value="60000" aria-label="Budget"><span class="muted">${esc(d.currency)}</span><button class="primary">Run optimizer</button></form>`:'<p class="note">Your role is read-only.</p>'}<div id="optout"></div></section>
+<section><h2>Safeguard catalog</h2>${table(["ID","Safeguard","Cost","Effectiveness","Applies to","Requires","Excludes"],d.catalog.map(s=>[td(esc(s.id)),td(esc(s.name),1),td(s.cost),td(s.effectiveness),td(esc(s.roles==="*"?"all":s.roles.join(", ")),1),td(esc((s.requires||[]).join(", ")||"—")),td(esc((s.excludes||[]).join(", ")||"—"))]))}<div class="note">Costs and effectiveness are synthetic assumptions.</div></section>
+<section><h2>Recommendations</h2>${table(["When","By","Budget","Chosen","Reduction","Status","Action"],d.recommendations.map(r=>[td(when(r.created_at)),td(esc(r.created_by)),td(r.budget),td(esc(r.result.chosen.join(", ")||"none")),td(r.result.reduction),td(pill(r.status)),td(r.status==="suggested"&&me.can.decide&&r.created_by!==me.user?`<button data-rec="${esc(r.id)}:approve">Approve</button> <button data-rec="${esc(r.id)}:reject">Reject</button>`:"")]))}</section>`},
+async approvals(){const d=await api("/ui/api/treatments");
+return `<section><h2>Treatment decisions</h2><p>Mitigate, transfer or avoid needs a Risk Owner or CISO. Accepting a risk needs the CISO. Nobody decides their own request.</p>${table(["Requested","Risk","Strategy","Rationale","By","Status","Decided","Action"],d.map(t=>[td(when(t.created_at)),td(esc(t.risk_id)),td(pill(t.strategy,t.strategy==="accept"?"Medium":"peer")),td(esc(t.rationale),1),td(esc(t.requested_by)),td(pill(t.status)),td(t.decided_by?esc(t.decided_by)+" · "+when(t.decided_at):"—"),
+td(t.status==="pending"&&me.can.decide&&t.requested_by!==me.user&&(t.strategy!=="accept"||me.user==="ciso")?`<button data-dec="${esc(t.id)}:approve">Approve</button> <button data-dec="${esc(t.id)}:reject">Reject</button>`:"")]))}</section>`},
+async incidents(){const d=await api("/ui/api/incidents");
+return `<section><h2>Incidents and after-action review drafts</h2><p>Drafts copy facts from the Blue record. Lessons and policy changes stay open for a human.</p>${d.length?d.map(i=>`<div class="note"><div class="row"><b>${esc(i.host)} · ${esc(i.aar.technique)}</b>${pill(i.aar.status,"Medium")}</div>
+<small>Incident ${esc(i.aar.incident_id)} · revision ${esc(i.aar.revision)} · exercise ${esc(i.aar.exercise_run_id)}</small>
+<pre>${esc(i.aar.timeline.map(s=>s.step.padEnd(10)+(s.at||"—")).join("\n"))}\n\nMTTD ${esc(i.aar.metrics.mttd_sec)} s   MTTC ${esc(i.aar.metrics.mttc_sec)} s   MTTR ${esc(i.aar.metrics.mttr_sec)} s\nContainment: ${esc(i.aar.containment_action)}   Residual status: ${esc(i.aar.residual_status)}\nLinked finding: ${esc(i.aar.linked_finding)} (verified: ${i.aar.finding_verified?"yes":"no / not received"})\nOpen: ${esc(i.aar.open_items.join("; "))}</pre></div>`).join(""):'<div class="empty"><b>No Blue incidents received</b>They appear here after Blue posts to /api/v1/incidents.</div>'}</section>`},
+async integration(){const d=await api("/ui/api/integration");
+return `<section><h2>Red / Blue exchange</h2><p>${esc(d.contract)}</p>${table(["Received (UTC)","Source","Event","Rev.","Asset","Technique"],d.receipts.map(r=>[td(when(r.received_at)),td(pill(r.source==="RED"?"Red":"Blue","peer")),td(esc(r.event_id)),td(r.revision),td(esc(r.host)),td(esc(r.technique))]))}
+<div class="note">Endpoints: GET /api/v1/assets/profile · POST /api/v1/findings · POST /api/v1/incidents. Service tokens only; these human logins cannot post.</div></section>`},
+async assets(){const d=await api("/ui/api/assets");
+return `<section><h2>Asset profiles published to Red and Blue</h2>${table(["ID","Host","Role","Tier","MTD (min)","RPO (min)","Standards","Owner","Version"],d.map(a=>[td(esc(a.short)),td(esc(a.hostname)),td(esc(a.role)),td(a.criticality_tier),td(a.mtd_minutes),td(a.rpo_minutes),td(esc(a.applicable_standards.join(", "))),td(esc(a.owner)),td(esc(a.version))]))}<div class="note">Synthetic inventory. LIN01 is an explicit lab asset matching the Blue collector.</div></section>`},
+async frameworks(){const d=await api("/ui/api/status");const c={Implemented:"Implemented","Not built":"Notbuilt",Partial:"Partial"};
+return `<section><h2>Acceptance outcomes (PRD-01 to 08)</h2>${table(["ID","Outcome","State","Evidence"],d.outcomes.map(o=>[td(esc(o.id)),td(esc(o.title),1),td(pill(o.state,c[o.state])),td(esc(o.evidence),1)]))}</section>
+<section><h2>Waiting for a decision</h2><p>Nothing below is simulated. Pages that depend on these decisions stay empty.</p>${d.pending.map(p=>`<div class="line"><div><b>${esc(p.id)} · ${esc(p.title)}</b><small>Blocked by: ${esc(p.blocked_by)}</small><small>${esc(p.note)}</small></div>${pill("Pending")}</div>`).join("")}</section>
+<section><h2>AI model governance inventory</h2>${table(["Model","Owner","Provider","Purpose","Data","Oversight","Evaluation"],d.models.map(m=>[td(esc(m.name),1),td(esc(m.owner)),td(esc(m.provider)),td(esc(m.purpose),1),td(esc(m.data),1),td(esc(m.oversight),1),td(esc(m.eval))]))}</section>`},
+async audit(){const d=await api("/ui/api/audit");
+return `<section><div class="row"><h2>Audit trail</h2>${pill(d.chain_ok?"Hash chain intact":"CHAIN BROKEN",d.chain_ok?"ok":"fail")}</div><p>Append-only. The database rejects updates and deletes, and each entry hashes the one before it.</p>${table(["#","When (UTC)","Actor","Role","Action","Subject","Detail","Hash"],d.events.map(e=>[td(e.id),td(when(e.at)),td(esc(e.actor)),td(esc(e.role)),td(esc(e.action)),td(esc(e.subject)),td(esc(JSON.stringify(e.detail)).slice(0,160),1),td(`<code>${esc(e.hash)}</code>`)]))}</section>`}
+};
+async function show(name){current=name;history.replaceState(null,"","#"+name);$("#title").textContent=VIEWS[name];
+document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===name));
+try{$("#view").innerHTML=await R[name]();$("#stamp").textContent="Updated "+new Date().toISOString().slice(11,19)+" UTC";bind()}catch(e){$("#view").innerHTML=`<section><div class="empty"><b>Could not load</b>${esc(e.message)}</div></section>`}}
+function bind(){
+document.querySelectorAll("[data-hist]").forEach(b=>b.onclick=async()=>{const h=await api("/ui/api/risks/"+b.dataset.hist+"/history");$("#detail").innerHTML=`<div class="note"><b>${esc(b.dataset.hist)} history</b>${table(["When","Before","After","Likelihood","Causes"],h.map(x=>[td(when(x.at)),td(esc(x.residual_before)),td(esc(x.residual_after)),td(x.likelihood),td(esc((x.causes||[]).join(", ")||"Baseline"),1)]))}</div>`});
+document.querySelectorAll("[data-treat]").forEach(b=>b.onclick=()=>{$("#detail").innerHTML=`<div class="note"><b>Request treatment for ${esc(b.dataset.treat)}</b><form id="tf"><select id="st"><option>mitigate</option><option>transfer</option><option>avoid</option><option>accept</option></select><textarea id="why" maxlength="1000" placeholder="Rationale (required)"></textarea><button class="primary">Submit for decision</button></form></div>`;
+$("#tf").onsubmit=async e=>{e.preventDefault();try{await send("/ui/api/treatments",{risk_id:b.dataset.treat,strategy:$("#st").value,rationale:$("#why").value});toast("Request recorded. A different person must decide.");$("#detail").innerHTML=""}catch(x){toast(x.message,1)}}});
+document.querySelectorAll("[data-dec]").forEach(b=>b.onclick=async()=>{const[i,v]=b.dataset.dec.split(":");try{await send(`/ui/api/treatments/${i}/decision`,{decision:v});toast("Decision recorded in the audit trail.");show(current)}catch(x){toast(x.message,1)}});
+document.querySelectorAll("[data-rec]").forEach(b=>b.onclick=async()=>{const[i,v]=b.dataset.rec.split(":");try{await send(`/ui/api/recommendations/${i}/decision`,{decision:v});toast("Decision recorded. Nothing is applied automatically.");show(current)}catch(x){toast(x.message,1)}});
+const f=$("#opt");if(f)f.onsubmit=async e=>{e.preventDefault();try{const r=await send("/ui/api/optimizer/run",{budget:Number($("#budget").value)});
+$("#optout").innerHTML=`<div class="note"><b>${esc(r.status)}</b> · examined ${esc(r.examined)} combinations<br>Chosen: ${esc(r.chosen.map(c=>c+" "+(r.names[c]||"")).join(" · ")||"none within budget")}<br>Cost ${esc(r.cost)} of ${esc(r.budget)} · residual ${esc(r.residual_before)} → ${esc(r.residual_after)} (reduction ${esc(r.reduction)})<br><small>${esc(r.note)}</small></div>`;toast("Recommendation saved for approval.")}catch(x){toast(x.message,1)}}}
+(async()=>{try{me=await api("/ui/api/me")}catch(e){document.body.textContent="Sign in required";return}
+$("#who").textContent=me.user;$("#role").textContent=me.role;
+$("#nav").innerHTML=Object.keys(VIEWS).map(k=>`<a data-v="${k}"><svg viewBox="0 0 24 24"><path d="${ICON[k]}"/></svg>${VIEWS[k]}</a>`).join("");
+document.querySelectorAll("#nav a").forEach(a=>a.onclick=()=>show(a.dataset.v));
+$("#refresh").onclick=()=>show(current);
+const start=location.hash.slice(1);show(VIEWS[start]?start:"overview")})();
+</script></body></html>
