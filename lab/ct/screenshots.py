@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 EDGE = r"C:\Program Files (x86)\Microsoft\EdgeCore\159.0.4402.55\msedge.exe"
 out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
 BLUE = ["overview", "events", "network", "incidents", "detection", "mitre", "ai", "response", "sources", "reports", "settings"]
-GRC = ["overview", "risks", "bia", "optimizer", "approvals", "incidents", "integration", "assets", "frameworks", "audit"]
+GRC = ["overview", "risks", "bia", "optimizer", "approvals", "incidents", "integration", "assets", "knowledge", "mapping", "compliance", "policies", "frameworks", "audit"]
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=EDGE, headless=True)
     ctx = browser.new_context(viewport={"width": 1440, "height": 900}, ignore_https_errors=True,

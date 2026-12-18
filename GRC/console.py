@@ -170,7 +170,7 @@ def page(user=Depends(human())):
 @router.get("/ui/api/me")
 def me(user=Depends(human())):
     return dict(user=user, role=ROLES[user], csrf=csrf_for(user),
-                can=dict(request=user in ("analyst", "riskowner", "ciso"), optimize=user in ("analyst", "riskowner", "ciso"),
+                can=dict(upload=user in ("analyst", "ciso"), generate=user in ("analyst", "ciso"), approve_policy=user == "ciso", map=user in ("analyst", "riskowner", "ciso"), adjudicate=user == "ciso", request=user in ("analyst", "riskowner", "ciso"), optimize=user in ("analyst", "riskowner", "ciso"),
                          decide=user in ("riskowner", "ciso")))
 
 
@@ -256,25 +256,21 @@ def audit_list(user=Depends(human())):
 @router.get("/ui/api/status")
 def status(user=Depends(human())):
     return dict(pending=[
-        dict(id="PRD-01..03", title="Document upload, RAG extraction, cross-framework mapping, gaps and conflicts",
-             blocked_by="ADR-002 (LLM provider), ADR-003 (embeddings), pgvector not installed in this CT",
-             note="No requirements, mappings or conflicts are shown because none have been produced. Nothing is simulated."),
-        dict(id="ADR-004", title="Egypt PDPL source text", blocked_by="Official edition not confirmed", note="Source marked pending."),
-        dict(id="ADR-005", title="ISO/IEC 27001 and 42001 texts", blocked_by="Licensed edition access", note="Not ingested."),
+        dict(id="ADR-002/003", title="LLM provider and embeddings", blocked_by="Not selected",
+             note="Not needed for M08/M09. Mapping, retrieval and policies are deterministic code (BM25 and rules). A model could later rank candidates but is never the justification."),
+        dict(id="ADR-004", title="Egypt PDPL source text", blocked_by="Official Gazette edition not confirmed", note="PDPL clauses are marked: article number not yet verified."),
+        dict(id="ADR-005", title="ISO/IEC 27001 and 42001 licensed texts", blocked_by="Licensed edition access", note="Seed clauses are project paraphrases with citations, not the standard text."),
         dict(id="GRC-0201", title="SSO / external identity", blocked_by="ADR-008", note="Local development logins are used."),
+        dict(id="M09-02", title="PDF with compressed object streams or scanned pages", blocked_by="No OCR and no pypdf in the CT", note="Upload the text version. The parser says so instead of guessing."),
     ], outcomes=[
         dict(id="PRD-04", title="Configurable risk register", state="Implemented", evidence="domain.py scoring, 13 unit tests, runtime recalculation from receipts"),
         dict(id="PRD-05", title="Budget optimizer", state="Implemented", evidence="Exhaustive solver with known-optimum, dependency and exclusion tests"),
         dict(id="PRD-06", title="BIA validation", state="Implemented", evidence="Boundary tests: equality passes, one-unit violation fails, RPO independent"),
-        dict(id="PRD-07", title="Red/Blue exchange", state="Implemented", evidence="Contract schemas, idempotency and rejection tests in smoke.ps1; native delivery from blue-soc"),
-        dict(id="PRD-08", title="Audit-ready evidence", state="Partial", evidence="Hash-chained append-only audit and provenance labels. No AI output exists yet to attribute."),
-        dict(id="PRD-01", title="Upload and extract requirements", state="Not built", evidence="Pending ADR-002/003"),
-        dict(id="PRD-02", title="Cross-framework mapping", state="Not built", evidence="Pending ADR-002/003"),
-        dict(id="PRD-03", title="Gaps and conflicts", state="Not built", evidence="Pending ADR-002/003"),
-    ], models=[
-        dict(name="Local kNN anomaly scorer", owner="Blue", provider="none (in-process)", purpose="Score telemetry windows", data="Counts only", oversight="Analyst review", eval="Lab only"),
-        dict(name="External LLM summary router", owner="Blue", provider="disabled", purpose="Counts-only explanation", data="Anonymised counts", oversight="Human review", eval="Not enabled"),
-        dict(name="GRC mapping assistant", owner="GRC", provider="not selected", purpose="Requirement mapping proposals", data="Public frameworks", oversight="Mandatory review", eval="Not built"),
+        dict(id="PRD-07", title="Red/Blue exchange", state="Implemented", evidence="JSON and SARIF 2.1.0 intake, idempotency and rejection tests, native delivery from blue-soc"),
+        dict(id="PRD-08", title="Audit-ready evidence", state="Implemented", evidence="Hash-chained append-only audit, provenance labels, every decision recorded"),
+        dict(id="PRD-01", title="Upload and extract requirements", state="Partial", evidence="Text and simple PDF upload, page-cited clauses, immediate index. Scanned or compressed PDFs unsupported"),
+        dict(id="PRD-02", title="Cross-framework mapping", state="Partial", evidence="28 curated mappings with rationale, proposals for uploads, human confirm/reject. Not validated by a legal reviewer"),
+        dict(id="PRD-03", title="Gaps and conflicts", state="Partial", evidence="Numeric gap analysis, drift from verified Red findings, retention conflicts with CISO adjudication"),
     ])
 
 

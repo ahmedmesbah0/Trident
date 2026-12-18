@@ -1,9 +1,9 @@
-# SRS coverage — Blue Team + GRC (verified 2026-12-18)
+# SRS coverage — Blue Team + GRC (verified 2026-12-18, updated after M08/M09)
 
 Scope: only the Blue (CNC 411) and GRC (CNC 419) parts of `Requirments_Docs/CNC_418_411_419_Enterprise_SRS.docx`.
 Status words: **PASS** = verified live in the lab CTs; **OFFLINE** = verified by unit tests/fixtures only; **PARTIAL**; **NOT MET** = not built or needs hardware/keys we do not have. Nothing here is marked done without evidence.
 
-Live evidence: `lab/ct/grc-probes.py` (21 PASS, ran in CT 4114), `lab/ct/grc-e2e.py` (22 PASS), `lab/ct/grc-update.sh` (50 PASS), unit tests (49 Blue + 13 GRC), screenshots in `evidence/screens/` (`lab/ct/screenshots.py`).
+Live evidence: `lab/ct/grc-m08m09.py` (39 PASS: SARIF, M08, M09),  `lab/ct/grc-probes.py` (21 PASS, ran in CT 4114), `lab/ct/grc-e2e.py` (22 PASS), `lab/ct/grc-update.sh` (50 PASS), unit tests (49 Blue + 13 GRC), screenshots in `evidence/screens/` (`lab/ct/screenshots.py`).
 
 ## Blue ↔ GRC integration
 | Check | Result | Evidence |
@@ -18,7 +18,7 @@ Live evidence: `lab/ct/grc-probes.py` (21 PASS, ran in CT 4114), `lab/ct/grc-e2e
 | ID | Status | Notes |
 |---|---|---|
 | M01-01/02 asset profile API, token identity, p95 < 500 ms | PASS | p95 17.8 ms over 100 calls |
-| M01-04 findings intake | PARTIAL | custom JSON schema works; **SARIF 2.1.0 not supported** (rejected 422) |
+| M01-04 findings intake | PASS | JSON and SARIF 2.1.0 accepted; SARIF without proof, wrong version or wrong token rejected (`lab/ct/grc-m08m09.py`). Profile: every result needs the contract's evidence fields in `properties` |
 | M01-05 incident intake, idempotency (E08) | PASS | dup 200, conflict 409, stale revision / bad timeline / bad MTTD 422 |
 | M01-06 | PARTIAL | |
 | M10-01 risk methodology | PARTIAL | one methodology (NIST 800-30-lite) |
@@ -28,11 +28,17 @@ Live evidence: `lab/ct/grc-probes.py` (21 PASS, ran in CT 4114), `lab/ct/grc-e2e
 | M12-02 SLA auditor | NOT MET | |
 | M12-03 breach clock | NOT MET | |
 | M12-04 AAR | PARTIAL | draft only |
-| M08-01..03 document upload / RAG / mapping / conflicts | NOT MET | blocked on ADR decisions |
-| M08-04 asset inventory | PARTIAL | static `assets.json` |
-| M09-01..04 | NOT MET | |
+| M08-01 core knowledge base | PARTIAL | all 7 frameworks loaded (55 seed clauses, project paraphrases with citations, not licensed text); PDPL article numbers marked unverified |
+| M08-02 unseen PDF ingestion | PARTIAL | text and simple PDF, page-cited clauses, instant BM25 index, proposals; scanned/compressed PDFs refused with a clear message |
+| M08-03 policy hierarchy | PASS | Executive → Standard → SOP, clause-cited, deterministic template, CISO approval |
+| M08-04 AI model registry | PASS | Red and Blue models, derived ISO 42001/PDPL/GDPR gaps. Asset inventory itself stays static `assets.json` |
+| M09-01 many-to-many mapping | PASS | 28 curated mappings, all four relation types, human confirm/reject; Equivalent never auto-proposed |
+| M09-02 rationale | PASS | each mapping has written rationale; upload proposals justified by shared obligations and numeric differences, BM25 only orders |
+| M09-03 gap and drift | PASS | numeric gaps incl. inherited through mappings, drift from verified Red findings (control parameters are synthetic) |
+| M09-04 traceability | PASS | clause → control → policy → Red/Blue receipts → risk items |
 | M10-02 | NOT MET | |
-| E03-01, E07-01 (STRIDE/SPOF, trace timeline) | NOT MET | |
+| E03 conflict adjudication (OQ-04) | PASS | retention conflicts show both citations, CISO decides with reason |
+| E03-01 STRIDE/SPOF, E07-01 trace timeline | NOT MET | |
 | E04-01 audit trail | PASS | hash chain intact, DB trigger blocks update/delete |
 | Roles / CSRF / least privilege | PASS | 50 checks in grc-update.sh |
 
@@ -53,4 +59,4 @@ Live evidence: `lab/ct/grc-probes.py` (21 PASS, ran in CT 4114), `lab/ct/grc-e2e
 | E02-01 drift | PARTIAL | measured offline |
 
 ## Known gaps to close next
-SARIF intake, M08/M09 (needs ADR decisions), M12-03 breach clock, FortiGate/OPNsense + AD connectivity, LLM key.
+M12-03 breach clock, FortiGate/OPNsense + AD connectivity, LLM key.

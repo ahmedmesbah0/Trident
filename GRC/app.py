@@ -9,6 +9,8 @@ import psycopg
 from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.responses import JSONResponse
 import console
+import sarif
+import compliance
 from jsonschema import Draft202012Validator
 from psycopg.types.json import Jsonb
 
@@ -39,11 +41,13 @@ async def lifespan(app):
             source text, event_id text, revision bigint, payload jsonb NOT NULL,
             received_at timestamptz DEFAULT now(), PRIMARY KEY(source,event_id,revision))""")
     console.init(assets)
+    compliance.init()
     yield
 
 
 app = FastAPI(title="TRIDENT GRC exchange pilot", version="1.0", lifespan=lifespan)
 app.include_router(console.router)
+app.include_router(compliance.router)
 
 
 @app.get("/health")
@@ -131,6 +135,17 @@ def contract(kind):
 
 @app.post("/api/v1/findings", openapi_extra=contract("finding"), responses={201: {"description": "Received"}})
 def findings(payload: dict, role=Depends(require("RED"))):
+    if sarif.is_sarif(payload):
+        try:
+            items = sarif.convert(payload)
+        except ValueError as e:
+            raise HTTPException(422, "Invalid SARIF: " + str(e))
+        for item in items:
+            validate("finding", item)
+        results = [store(role, item["finding_id"], 1, item) for item in items]
+        new = sum(getattr(r, "status_code", 0) == 201 for r in results)
+        return JSONResponse({"status": "received" if new else "duplicate", "format": "sarif-2.1.0", "results": len(items), "new": new},
+                            status_code=201 if new else 200)
     validate("finding", payload)
     return store(role, payload["finding_id"], 1, payload)
 
