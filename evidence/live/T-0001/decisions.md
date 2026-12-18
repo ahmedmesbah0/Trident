@@ -11,3 +11,7 @@ Protect DC01, blue-soc (SIEM), grc, FortiGate, OPNsense, Proxmox, all gateways, 
 ## User-supplied console capture · 2026-12-18 · M05-01, NFR-1
 
 Details of the production firewall are not kept in this repo.
+
+## Remote cabling constraint · T-0002–0004, NFR-1, M05-01
+
+Details of the production firewall are not kept in this repo.
