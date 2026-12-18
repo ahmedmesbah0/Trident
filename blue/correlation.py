@@ -1,0 +1,91 @@
+"""TDR 5.5. No default thresholds or implicit admin classifications."""
+
+from .events import instant
+
+
+def matches(rows, limits, admins):
+    ordered = sorted(rows, key=lambda e: instant(e["timestamp_utc"]))
+    for i, end in enumerate(ordered):
+        t = instant(end["timestamp_utc"])
+
+        def prior(vendor, seconds, same="src_ip", i=i, end=end, t=t):
+            return [
+                x
+                for x in ordered[:i]
+                if x["vendor"] == vendor
+                and end.get(same)
+                and x.get(same) == end[same]
+                and 0 < (t - instant(x["timestamp_utc"])).total_seconds() <= seconds
+            ]
+
+        if (
+            end["vendor"] == "Windows Security"
+            and end["code"] == 4624
+            and end["user"]
+            and limits.get("U", 0) > 0
+        ):
+            fails = [
+                e
+                for e in prior("Windows Security", 600)
+                if e["code"] == 4625 and e["user"]
+            ]
+            for last in reversed(fails):
+                delta = t - instant(last["timestamp_utc"])
+                group = [
+                    e
+                    for e in prior("Windows Security", 60 + delta.total_seconds())
+                    if e["code"] == 4625
+                    and e["user"]
+                    and 0
+                    <= (
+                        instant(last["timestamp_utc"]) - instant(e["timestamp_utc"])
+                    ).total_seconds()
+                    <= 60
+                ]
+                users = {e["user"].casefold() for e in group}
+                if len(users) >= limits["U"] and end["user"].casefold() in users:
+                    yield "R-WIN-1", "T1110.003", group + [end]
+                    break
+        if end["vendor"] == "Linux auditd" and end["user"] not in (
+            None,
+            "",
+            "unset",
+            "4294967295",
+            "-1",
+        ):
+            if end["kind"] == "process" and end["process"]:
+                changes = [
+                    e
+                    for e in prior("Linux auditd", 600, "device")
+                    if e["user"] == end["user"]
+                    and e["audit_key"] in ("cron", "systemd")
+                    and e["process"] != end["process"]
+                ]
+                if changes:
+                    yield "R-LIN-1", "T1053.003", [changes[-1], end]
+            if end["audit_key"] == "sudoers" or (
+                end["audit_key"] == "rootcmd" and admins and end["user"] not in admins
+            ):
+                yield "R-LIN-2", "T1548.003", [end]
+        if (
+            end["vendor"] == "OPNsense"
+            and end["kind"] == "connection"
+            and str(end["dstport"]) == "53"
+            and end["dst_ip"]
+            and limits.get("N", 0) > 0
+            and "E" in limits
+        ):
+            groups = {}
+            for e in prior("FortiGate", 60):
+                if (
+                    e["dst_ip"] == end["dst_ip"]
+                    and e["qname"]
+                    and str(e.get("dstport") or "53") == "53"
+                    and e["dns_entropy"] > limits["E"]
+                ):
+                    parts = e["qname"].lower().rstrip(".").split(".", 1)
+                    if len(parts) == 2:
+                        groups.setdefault(parts[1], []).append(e)
+            for group in groups.values():
+                if len(group) >= limits["N"]:
+                    yield "R-NET-1", "T1071.004", group + [end]

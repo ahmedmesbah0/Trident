@@ -1,0 +1,13 @@
+# WF 4.2 example SOC IP. Replace before installation.
+table inet blue_isolate {
+ chain input {
+  type filter hook input priority -10; policy drop;
+  iifname "lo" accept
+  ip saddr 10.41.20.20 tcp dport 22 accept
+ }
+ chain output {
+  type filter hook output priority -10; policy drop;
+  oifname "lo" accept
+  ip daddr 10.41.20.20 tcp sport 22 ct state established accept
+ }
+}

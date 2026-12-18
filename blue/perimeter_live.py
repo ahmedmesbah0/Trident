@@ -1,0 +1,116 @@
+"""Strict lab adapters. Raw input remains inside the isolated deployment."""
+
+import ipaddress
+import json
+import re
+import shlex
+from datetime import datetime, timezone
+
+from .events import entropy, instant
+
+
+def fields(line):
+    return dict(t.split("=", 1) for t in shlex.split(line) if "=" in t)
+
+
+def address(value):
+    return str(ipaddress.ip_address(value)) if value else None
+
+
+def fortigate(line):
+    f = fields(re.sub(r"^<\d+>", "", line))
+    if not f["devid"]:
+        raise ValueError("device")
+    if "eventtime" in f:
+        raw = f["eventtime"]
+        if not raw.isdigit() or len(raw) not in (10, 13, 16, 19):
+            raise ValueError("eventtime")
+        stamp = datetime.fromtimestamp(int(raw[:10]), timezone.utc).replace(
+            microsecond=int(raw[10:16].ljust(6, "0"))
+        )
+    else:
+        stamp = instant(f["date"] + "T" + f["time"] + f["tz"])
+    q = f.get("qname", "")
+    kind = (
+        "dns"
+        if q
+        else "denied"
+        if f.get("action") in ("deny", "block")
+        else "connection"
+        if f.get("type") == "traffic"
+        else "event"
+    )
+    return dict(
+        vendor="FortiGate",
+        device=f["devid"],
+        code=int(f["logid"]),
+        timestamp_utc=stamp.isoformat(),
+        raw_log=line,
+        user=f.get("user"),
+        src_ip=address(f.get("srcip")),
+        dst_ip=address(f.get("dstip")),
+        kind=kind,
+        dns_entropy=entropy(q),
+        **{
+            k: f.get(k)
+            for k in (
+                "srcport",
+                "dstport",
+                "proto",
+                "action",
+                "policyid",
+                "qname",
+                "qtype",
+                "logid",
+                "type",
+                "subtype",
+                "level",
+                "tz",
+            )
+        },
+    )
+
+
+def opnsense(line):
+    # RFC5424 with explicit time zone. Never infer a missing year.
+    header = re.match(
+        r"^<\d+>1 (\S+) (\S+) (\S+) \S+ \S+ (?:-|(?:\[[^\]]*\])+)\s+", line
+    )
+    body = line[header.end() :] if header else line
+    device = header[2] if header else "OPNsense"
+    if "{" in body:
+        e = json.loads(body[body.index("{") :])
+        if e["event_type"] not in ("alert", "flow", "dns"):
+            raise ValueError("EVE type")
+        return dict(
+            vendor="OPNsense",
+            device=device,
+            timestamp_utc=instant(e["timestamp"]).isoformat(),
+            src_ip=address(e["src_ip"]),
+            dst_ip=address(e["dest_ip"]),
+            srcport=e.get("src_port"),
+            dstport=e.get("dest_port"),
+            proto=e.get("proto"),
+            code=int(e.get("alert", {}).get("signature_id", 0)),
+            raw_log=line,
+            kind="connection" if e["event_type"] == "flow" else "event",
+        )
+    if not header or header[3] not in ("filterlog", "filter"):
+        raise ValueError("need timestamped filterlog")
+    v = body.split(",")
+    if v[8] != "4" or v[6] not in ("pass", "block"):
+        raise ValueError("unsupported filterlog")
+    return dict(
+        vendor="OPNsense",
+        device=device,
+        timestamp_utc=instant(header[1]).isoformat(),
+        code=int(v[0]),
+        raw_log=line,
+        action=v[6],
+        proto=v[16],
+        src_ip=address(v[18]),
+        dst_ip=address(v[19]),
+        srcport=v[20] if len(v) > 20 else None,
+        dstport=v[21] if len(v) > 21 else None,
+        kind="denied" if v[6] == "block" else "connection",
+    )

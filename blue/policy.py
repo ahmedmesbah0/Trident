@@ -11,12 +11,19 @@ actions = {
     "windows": "isolate",
     "fortigate": "restrict",
     "cisco": "restrict",
+    "opnsense": "restrict",
+    "proxmox": "isolate",
 }
 
 
-def decide(a, threshold=None):
-    p = assets.get(a["target"])
-    if not p or p["role"] in protected:
+def decide(a, threshold=None, *, inventory=None):
+    p = (assets if inventory is None else inventory).get(a["target"])
+    if not p or str(p.get("role", "")).lower() in protected or p.get("protected"):
+        return "deny", "Protected or outside lab"
+    if inventory is not None and (
+        p.get("role") not in {"linux", "client", "test_user", "red"}
+        or p.get("criticality_tier") not in (1, 2, 3, 4)
+    ):
         return "deny", "Protected or outside lab"
     if a.get("driver") not in actions or actions[a["driver"]] != a["action"]:
         return "hold", "Unknown intent"
@@ -37,7 +44,7 @@ def decide(a, threshold=None):
         return "hold", "Insufficient corroboration or no validated response threshold"
     if p["criticality_tier"] <= 2 or a["action"] != "restrict":
         return "approval", "Human confirmation required"
-    return "auto", "Reversible fixture restriction"
+    return "auto", "Reversible restriction"
 
 
 def sign(a, actor, secret, lifetime=120):

@@ -138,6 +138,10 @@ def assess(source, rows, history):
         advice=advice,
         metrics=dict(zip(NAMES, x)),
         baseline=len(prior),
+        reference=dict(zip(NAMES, reference)),
+        contributing=NAMES[idx],
+        uncertain=True,
+        prompt="aggregate-1",
         model="live-knn-1",
         cutoff=CUTOFF,
     )
@@ -211,6 +215,9 @@ def analyze(db, rows, changed=None):
                 latest=batch[-1]["timestamp_utc"],
                 count=len(batch),
                 evidence=evidence,
+                brief_local=report["explanation"]
+                + " Evidence "
+                + ", ".join(r.get("event_id", r["fingerprint"]) for r in evidence),
                 opened=old["opened"] if old else now(),
                 state="open",
                 revision=old["revision"] + 1 if old else 1,

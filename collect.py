@@ -1,4 +1,4 @@
-"""Run on the Windows host. Only allowlisted metadata goes to the local console."""
+"""Default local redaction or explicit synthetic-lab HTTPS collection."""
 
 import argparse
 import hashlib
@@ -17,10 +17,11 @@ from pathlib import Path
 import httpx
 
 from blue.events import entropy
-from blue.telemetry import Observation
 
 
 def record(source, stamp, serial, code, kind="event", dns=0):
+    from blue.telemetry import Observation
+
     fingerprint = hashlib.sha256(f"{source}|{stamp}|{serial}".encode()).hexdigest()
     return Observation(
         source=source,
@@ -178,15 +179,24 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--limit", type=int, default=50)
     p.add_argument("--interval", type=int, default=0)
-    p.add_argument("--vendor", choices=["FortiGate", "Cisco"])
+    p.add_argument("--vendor", choices=["FortiGate", "Cisco", "OPNsense"])
     p.add_argument("--bind")
     p.add_argument("--sender")
     p.add_argument("--port", type=int, default=5514)
+    p.add_argument("--server")
+    p.add_argument("--linux-native", action="store_true")
+    p.add_argument("--no-windows", action="store_true")
     args = p.parse_args()
     if not 1 <= args.limit <= 500 or args.interval and args.interval < 10:
         p.error("limit 1-500, interval 0 or >=10")
     if args.vendor and not (args.bind and args.sender):
         p.error("Specify --bind and --sender")
+    if args.server:
+        from blue.agents import run
+
+        return run(args)
+    if args.vendor == "OPNsense" or args.linux_native or args.no_windows:
+        p.error("Lab collectors require --server")
     key = dict(
         l.split("=", 1) for l in Path(".env").read_text().splitlines() if "=" in l
     )["BLUE_SECRET"]

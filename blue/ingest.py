@@ -1,0 +1,181 @@
+"""Collector-only lab endpoint. Synthetic retention requires explicit consent."""
+
+import hashlib
+import hmac
+import ipaddress
+import json
+import os
+from datetime import timedelta
+from uuid import NAMESPACE_URL, uuid5
+
+import httpx
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi.security import HTTPBasic
+
+from .events import instant
+from .profiles import fresh, lookup
+from .store import Store, encode, now
+
+app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
+db = Store()
+sources = {
+    "FortiGate": {"FortiGate"},
+    "OPNsense": {"OPNsense"},
+    "WS01": {"Windows Security", "Sysmon"},
+    "DC01": {"Windows Security", "Sysmon"},
+    "LIN01": {"Linux auditd", "Linux auth"},
+    "LIN02": {"Linux auditd", "Linux auth"},
+}
+
+
+def authenticate(c=Depends(HTTPBasic())):
+    if os.getenv("SYNTHETIC_LAB") != "yes":
+        raise HTTPException(403)
+    expected = hmac.digest(
+        os.environ["BLUE_SECRET"].encode(), c.username.encode(), "sha256"
+    ).hex()[:24]
+    if c.username not in sources or not hmac.compare_digest(expected, c.password):
+        raise HTTPException(401)
+    return c.username
+
+
+def canonical(row, actor):
+    if row["vendor"] not in sources[actor] or not row["device"] or not row["raw_log"]:
+        raise ValueError
+    if actor not in ("FortiGate", "OPNsense") and row["device"] != actor:
+        raise ValueError
+    for key in ("device", "raw_log", "kind", "timestamp_utc"):
+        if not isinstance(row[key], str):
+            raise ValueError
+    stamp = instant(row["timestamp_utc"])
+    if stamp > instant(now()) + timedelta(minutes=5):
+        raise ValueError
+    event = {
+        k: row.get(k)
+        for k in (
+            "vendor",
+            "device",
+            "raw_log",
+            "user",
+            "process",
+            "mitre_hint",
+            "audit_key",
+            "action",
+            "srcport",
+            "dstport",
+            "proto",
+            "policyid",
+            "qname",
+            "qtype",
+            "logid",
+            "type",
+            "subtype",
+            "level",
+            "tz",
+        )
+    }
+    if any(
+        event[k] is not None and not isinstance(event[k], str)
+        for k in ("user", "qname", "process", "audit_key")
+    ):
+        raise ValueError
+    if any(v is not None and type(v) not in (int, str) for v in event.values()):
+        raise ValueError
+    for key in ("src_ip", "dst_ip"):
+        event[key] = str(ipaddress.ip_address(row[key])) if row.get(key) else None
+    event.update(
+        timestamp_utc=stamp.isoformat().replace("+00:00", "Z"),
+        kind=row["kind"],
+        code=int(row["code"]),
+        dns_entropy=float(row.get("dns_entropy", 0)),
+        source=row["vendor"],
+    )
+    if not 0 <= event["dns_entropy"] <= 8:
+        raise ValueError
+    digest = hashlib.sha256(encode(event).encode()).hexdigest()
+    event.update(
+        event_id=str(uuid5(NAMESPACE_URL, digest)),
+        fingerprint=digest,
+        received_utc=now(),
+        host_id=None,
+        criticality_tier=None,
+        profile_stale=True,
+    )
+    return event
+
+
+def enrich(event):
+    address = (
+        event["src_ip"]
+        if event["vendor"] in ("FortiGate", "OPNsense")
+        else event["device"]
+    )
+    key = json.loads(os.getenv("ASSET_MAP") or "{}").get(address)
+    url = os.getenv("GRC_URL", "")
+    if not key or not url.startswith("https://") or not os.getenv("GRC_TOKEN"):
+        return
+    with httpx.Client(
+        base_url=url,
+        headers={"Authorization": "Bearer " + os.environ["GRC_TOKEN"]},
+        trust_env=False,
+    ) as client:
+        ctx = lookup(key, client)
+    if fresh(ctx) and ctx["ms"] < 500:
+        p = ctx["profile"]
+        match = (
+            p["ip_or_url"]
+            if event["vendor"] in ("FortiGate", "OPNsense")
+            else p["hostname"]
+        )
+        if match.casefold() == address.casefold():
+            event.update(
+                host_id=key,
+                criticality_tier=p["criticality_tier"],
+                profile_stale=False,
+                profile_fetched=ctx["fetched"],
+            )
+
+
+@app.post("/api/v1/telemetry")
+def ingest(request: Request, row: dict, actor=Depends(authenticate)):
+    try:
+        event = canonical(row, actor)
+    except (KeyError, ValueError, TypeError, OverflowError):
+        with db.transaction():
+            db.put(
+                "quarantine",
+                hashlib.sha256(encode(row).encode()).hexdigest(),
+                dict(actor=actor, at=now(), payload=row),
+            )
+        return Response(status_code=422)
+    tags = {
+        k: request.headers[k]
+        for k in ("X-Exercise-Run-ID", "X-Attack-Stage")
+        if k in request.headers
+    }
+    if tags and (len(tags) != 2 or not all(0 < len(v) <= 128 for v in tags.values())):
+        raise HTTPException(422)
+    key = event["event_id"]
+    with db.transaction():
+        if db.get("events", key):
+            if tags and db.get("tags", key) != tags:
+                raise HTTPException(409)
+            return {"event_id": key}
+    enrich(event)
+    with db.transaction():
+        if db.get("events", key):
+            if tags and db.get("tags", key) != tags:
+                raise HTTPException(409)
+            return {"event_id": key}
+        db.put("events", key, event)
+        if tags:
+            db.put("tags", key, tags)
+        from .lab_detection import detect
+
+        detect(db, event)
+        db.put("feed_contact", event["source"], {"at": now()}, True)
+        return Response(
+            content=encode({"event_id": key}),
+            status_code=201,
+            media_type="application/json",
+        )

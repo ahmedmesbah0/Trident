@@ -17,7 +17,17 @@ roles = [
     "management",
     "gateway",
 ]
-protected = {"dc", "siem", "grc", "management", "gateway", "fortigate", "cisco"}
+protected = {
+    "dc",
+    "siem",
+    "grc",
+    "management",
+    "gateway",
+    "fortigate",
+    "cisco",
+    "proxmox",
+    "opnsense",
+}
 assets = {}
 for i, role in enumerate(roles):
     p = sample["profile"].copy()

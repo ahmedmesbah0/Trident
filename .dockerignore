@@ -4,6 +4,8 @@
 !tests
 !tests/blue.json
 !requirements.txt
+!evaluate_lab.py
+!grc_delivery.py
 !contracts
 !contracts/**
 **/__pycache__

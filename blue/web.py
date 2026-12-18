@@ -22,7 +22,8 @@ from .profiles import lookup
 from .store import Store, now
 from .telemetry import Observation, save
 
-if os.getenv("MODE", "fixture") != "fixture":
+LAB = os.getenv("MODE") == "lab"
+if not LAB and os.getenv("MODE", "fixture") != "fixture":
     raise RuntimeError("Only fixture drivers enabled")
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 db = Store()
@@ -30,6 +31,23 @@ secret = os.environ.get("BLUE_SECRET") or secrets.token_hex(32)
 page = Environment(loader=FileSystemLoader("blue"), autoescape=True).get_template(
     "index.html"
 )
+
+
+@app.middleware("http")
+async def separate_modes(request, call_next):
+    if LAB:
+        path = request.url.path
+        if path == "/":
+            return RedirectResponse("/telemetry", 303)
+        if path not in (
+            "/admin",
+            "/telemetry",
+            "/api/v1/findings",
+        ) and not path.startswith("/incident/"):
+            from fastapi.responses import Response
+
+            return Response(status_code=404)
+    return await call_next(request)
 
 
 def password(role):
@@ -98,6 +116,9 @@ async def worker():
 
 @asynccontextmanager
 async def lifespan(app):
+    if LAB:
+        yield
+        return
     with db.transaction():
         demo(db)
         analyze(db, db.all("observations"))
@@ -121,7 +142,7 @@ def profile(asset_id: str, actor=Depends(allow("grc"))):
 @app.post("/api/v1/findings")
 def findings(data: dict = Body(), actor=Depends(allow("red"))):
     with db.transaction():
-        return JSONResponse({}, status_code=receive(db, data))
+        return JSONResponse({}, status_code=receive(db, data, lab=LAB))
 
 
 @app.post("/api/v1/incidents")
@@ -200,11 +221,27 @@ def live(key: str = "", actor=Depends(allow("analyst", "approver"))):
     from .events import instant
 
     with db.transaction():
-        rows = db.all("observations")
+        rows = db.all("events" if LAB else "observations")
         case = db.get("live_cases", key) if key else None
         if key and not case:
             raise HTTPException(404)
         feeds = db.all("feed_scores")
+        if LAB:
+            for vendor in ("FortiGate", "OPNsense"):
+                if not any(f["source"] == vendor for f in feeds):
+                    feeds.append(
+                        dict(
+                            source=vendor,
+                            total=0,
+                            latest="—",
+                            count=0,
+                            failures=0,
+                            score=0,
+                            state="Missing",
+                            title="No valid data",
+                            explanation="Degraded visibility",
+                        )
+                    )
         for feed in feeds:
             contact = db.get("feed_contact", feed["source"])
             feed["contact"] = (
@@ -213,12 +250,15 @@ def live(key: str = "", actor=Depends(allow("analyst", "approver"))):
                 else (
                     "Recent upload"
                     if (instant(now()) - instant(contact["at"])).total_seconds() < 150
+                    else "Degraded visibility"
+                    if LAB
                     else "No recent upload"
                 )
             )
         return page.render(
             actor=actor,
             live=True,
+            lab_mode=LAB,
             feeds=feeds,
             cases=cases(),
             case=case,
@@ -297,13 +337,13 @@ def router_note(payload):
             answer = client.post("http://router:8000/summary", json=payload, timeout=25)
             if answer.status_code == 503:
                 result = {
-                    "error": "OpenRouter key missing. Configure OPENROUTER_API_KEY in .env and recreate the router."
+                    "error": "No validated provider response. Using the local explanation."
                 }
             else:
                 result = answer.raise_for_status().json()
     except (httpx.HTTPError, ValueError):
         result = {
-            "error": "OpenRouter unavailable or citations incomplete. Local evidence retained."
+            "error": "AI broker unavailable or citations incomplete. Local evidence retained."
         }
     return result
 

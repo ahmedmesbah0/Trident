@@ -14,7 +14,7 @@ def joined(db, f):
     return True
 
 
-def receive(db, data):
+def receive(db, data, *, lab=False):
     try:
         if "runs" in data:
             if data["version"] != "2.1.0":
@@ -28,7 +28,10 @@ def receive(db, data):
             data = result["properties"]
         validate(data, contract("finding"))
         # Only the supplied lab attestation is trusted. Never dereference peer URLs.
-        if data != sample["finding"]:
+        if lab:
+            if not joined(db, data):
+                return 422
+        elif data != sample["finding"]:
             return 422
         code = db.put("findings", data["finding_id"], data)
         if code == 201:

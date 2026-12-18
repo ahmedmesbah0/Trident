@@ -1,4 +1,4 @@
-"""Fixed-destination OpenRouter broker. Accepts only validated metrics or synthetic observations."""
+"""Fixed-destination counts broker. Accepts only validated metrics or synthetic observations."""
 
 import os
 import re
@@ -28,7 +28,13 @@ descriptions = {
 }
 
 
-def complete(data, client, key, model):
+ENDPOINTS = {
+    "openrouter": "https://openrouter.ai/api/v1/chat/completions",
+    "gemini": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+}
+
+
+def complete(data, client, key, model, provider="openrouter"):
     if not key:
         raise HTTPException(503, "API key missing")
     start = time.perf_counter()
@@ -49,12 +55,12 @@ def complete(data, client, key, model):
         ):
             raise ValueError
         prompt = (
-            "Give one brief explanation for a SOC reviewer. The following are anonymized counts from one minute, not proof of compromise. Cite the aggregate as [E1]. Do not infer identities or the specific trigger. Include a limitation and a read-only check. "
+            "Give one brief explanation for a SOC reviewer. The following are anonymized counts from one observation window, not proof of compromise. Cite the aggregate as [E1]. Do not infer identities or the specific trigger. Include a limitation and a read-only check. "
             + f"Events, authentication failures, traffic denials and sessions respectively: {data.features}."
         )
     r = (
         client.post(
-            "https://openrouter.ai/api/v1/chat/completions",
+            ENDPOINTS[provider],
             headers={"Authorization": "Bearer " + key},
             json={
                 "model": model,
@@ -62,7 +68,7 @@ def complete(data, client, key, model):
                 "max_tokens": 300,
                 "temperature": 0,
             },
-            timeout=22,
+            timeout=5,
         )
         .raise_for_status()
         .json()
@@ -71,6 +77,7 @@ def complete(data, client, key, model):
     usage = r["usage"]
     if (
         not isinstance(candidate, str)
+        or not candidate.strip()
         or len(candidate) > 4000
         or set(re.findall(r"\[E\d+\]", candidate)) != set(refs)
         or not 0 <= usage["prompt_tokens"] <= 2000
@@ -78,6 +85,7 @@ def complete(data, client, key, model):
     ):
         raise ValueError
     return dict(
+        provider=provider,
         suggestion=candidate,
         model=r.get("model", model),
         tokens=[usage["prompt_tokens"], usage["completion_tokens"]],
@@ -86,15 +94,32 @@ def complete(data, client, key, model):
     )
 
 
+def route(data, client):
+    first = os.getenv("AI_PROVIDER", "openrouter").lower()
+    if first not in ENDPOINTS:
+        raise HTTPException(503, "External AI disabled")
+    for provider in (first, "gemini" if first == "openrouter" else "openrouter"):
+        key = os.getenv(provider.upper() + "_API_KEY")
+        model = os.getenv(provider.upper() + "_MODEL") or (
+            "openrouter/free" if provider == "openrouter" else None
+        )
+        if not key or not model:
+            continue
+        try:
+            return complete(data, client, key, model, provider)
+        except (
+            ValueError,
+            TypeError,
+            IndexError,
+            KeyError,
+            AttributeError,
+            httpx.HTTPError,
+        ):
+            continue
+    raise HTTPException(503, "No validated provider response")
+
+
 @app.post("/summary")
 def summary(data: Summary):
-    try:
-        with httpx.Client(trust_env=False) as client:
-            return complete(
-                data,
-                client,
-                os.getenv("OPENROUTER_API_KEY"),
-                os.getenv("OPENROUTER_MODEL") or "openrouter/free",
-            )
-    except (ValueError, TypeError, IndexError, KeyError, httpx.HTTPError):
-        raise HTTPException(502, "No validated summary") from None
+    with httpx.Client(trust_env=False) as client:
+        return route(data, client)

@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+PATH=/usr/sbin:/usr/bin
+case "$1" in
+ status)
+    tables=$(nft list tables)
+    if printf '%s\n' "$tables" | grep -Fxq 'table inet blue_isolate'; then
+        nft list table inet blue_isolate >/dev/null
+        echo active
+    else echo clear
+    fi ;;
+ apply)
+    test "$("$0" status)" = clear
+    test -r /etc/blue-isolate.nft
+    systemd-run --collect --unit=blue-isolate-failsafe --on-active=60s /usr/sbin/nft delete table inet blue_isolate
+    nft -f /etc/blue-isolate.nft ;;
+ release)
+    if test "$("$0" status)" = active; then nft delete table inet blue_isolate; fi
+    systemctl stop blue-isolate-failsafe.timer ;;
+ *) exit 2 ;;
+esac
