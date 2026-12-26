@@ -1,6 +1,7 @@
 """On blue-soc, against the dataset store: joins the plan with what the SOC really stored.
 
-build.py PLAN START LOG... prints the manifest for evaluate_lab.py. START is the epoch of minute 0, LOG holds the step times of the machines.
+build.py PLAN FOLDER prints the manifest for evaluate_lab.py. FOLDER has, for each platform, PLATFORM.json (what the machine received,
+with the epoch of its minute 0) and PLATFORM.log (when each step really ran).
 A window is one feed of one device in one UTC minute, and it takes every record of that minute, background included.
 A run is left out, and reported, when a step ran in another minute, was not run, or left no record."""
 import json
@@ -8,6 +9,7 @@ import os
 import sys
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
+from pathlib import Path
 
 from blue.live import minute
 from blue.store import Store
@@ -15,10 +17,11 @@ from blue.store import Store
 DEVICE = {"Windows Security": "DC01", "Linux auditd": "LIN02"}
 
 
-def main(plan, start, logs):
-    done = defaultdict(list)
-    for path in logs:
-        for line in open(path, encoding="utf-8-sig"):
+def main(plan, folder):
+    done, start = defaultdict(list), {}
+    for p in {r["platform"] for r in plan["runs"]}:
+        start[p] = json.loads((folder / f"{p}.json").read_text())["start"]
+        for line in (folder / f"{p}.log").read_text(encoding="utf-8-sig").splitlines():
             if line.startswith("{"):
                 s = json.loads(line)
                 done[s["run"], s["minute"]].append(s)
@@ -34,7 +37,7 @@ def main(plan, start, logs):
             windows, why = [], None
             for i, steps in enumerate(r["steps"]):
                 m = r["start"] + i
-                begin = start + 60 * m
+                begin = start[r["platform"]] + 60 * m
                 ran = done[r["run"], m]
                 found = rows[r["source"], datetime.fromtimestamp(begin, timezone.utc).isoformat()]
                 if len(ran) != len(steps):
@@ -57,4 +60,4 @@ def main(plan, start, logs):
 
 
 if __name__ == "__main__":
-    main(json.load(open(sys.argv[1])), int(sys.argv[2]), sys.argv[3:])
+    main(json.load(open(sys.argv[1])), Path(sys.argv[2]))

@@ -84,7 +84,7 @@ def detect(db, event):
     )
     limits = json.loads(os.getenv("RULE_LIMITS") or "{}")
     admins = set(filter(None, os.getenv("ADMIN_AUIDS", "").split(",")))
-    for rule, technique, group in matches(rows, limits, admins):
+    for rule, technique, group in matches(rows, limits, admins, event):
         if event not in group:
             continue
         last = group[-1]

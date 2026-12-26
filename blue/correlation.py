@@ -1,21 +1,35 @@
 """TDR 5.5. No default thresholds or implicit admin classifications."""
 
+from bisect import bisect_left
+from datetime import timedelta
+
 from .events import instant
 
 
-def matches(rows, limits, admins):
-    ordered = sorted(rows, key=lambda e: instant(e["timestamp_utc"]))
-    for i, end in enumerate(ordered):
-        t = instant(end["timestamp_utc"])
+def matches(rows, limits, admins, new=None):
+    """Every rule completion in these rows. With `new`, only those that this record can be part of.
+
+    A match never holds a record later than its last one or of another vendor (the two firewalls count as one), so
+    other endings are skipped. A burst then costs one arriving record a pass over the window, not over its square."""
+    timed = sorted(((instant(e["timestamp_utc"]), e) for e in rows), key=lambda p: p[0])
+    times = [t for t, _ in timed]
+    ordered = [e for _, e in timed]
+    first = bisect_left(times, instant(new["timestamp_utc"])) if new else 0
+    family = "OPNsense" if new and new["vendor"] == "FortiGate" else new and new["vendor"]
+    for i in range(first, len(ordered)):
+        t, end = timed[i]
+        if family and end["vendor"] != family:
+            continue
 
         def prior(vendor, seconds, same="src_ip", i=i, end=end, t=t):
             return [
                 x
-                for x in ordered[:i]
+                for x in ordered[
+                    bisect_left(times, t - timedelta(seconds=seconds)) : bisect_left(times, t)
+                ]
                 if x["vendor"] == vendor
                 and end.get(same)
                 and x.get(same) == end[same]
-                and 0 < (t - instant(x["timestamp_utc"])).total_seconds() <= seconds
             ]
 
         if (

@@ -149,11 +149,13 @@ def dashboard(db, actor, rows, cases, view, q, source, kind, span, offset, csrf=
         params.update(changes)
         return "/telemetry?" + urlencode({k: v for k, v in params.items() if v})
 
-    evaluation = None
-    try:
-        evaluation = json.loads((Path(__file__).parent.parent / "evaluation-v2.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        pass
+    def results(name):
+        try:
+            return json.loads((Path(__file__).parent.parent / name).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+
+    evaluation, labelled = results("evaluation-v2.json"), results("evaluation-lab.json")
     ai = [
         dict(name=n, key=n.upper() + "_API_KEY", ready=bool(os.getenv(n.upper() + "_API_KEY")),
              model=os.getenv(n.upper() + "_MODEL") or "Provider default")
@@ -164,7 +166,7 @@ def dashboard(db, actor, rows, cases, view, q, source, kind, span, offset, csrf=
         mitre.setdefault(c.get("technique") or "Unmapped", []).append(c)
     hints = Counter(r["mitre_hint"] for r in rows if r.get("mitre_hint"))
     return template.render(
-        ai=ai, evaluation=evaluation, mitre=mitre, hints=hints, provider=(os.getenv("AI_PROVIDER") or "openrouter").lower(),
+        ai=ai, evaluation=evaluation, labelled=labelled, mitre=mitre, hints=hints, provider=(os.getenv("AI_PROVIDER") or "openrouter").lower(),
         actor=actor,
         csrf=csrf,
         containable=[t["device"] for t in inventory().values() if not t["protected"]],

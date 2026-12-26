@@ -64,6 +64,29 @@ class Sensor(unittest.TestCase):
         twice = half + [dict(e, vendor="FortiGate") for e in half]
         self.assertFalse(list(matches(twice + [flow(40)], LIMITS, set())))
 
+    def test_one_new_record_costs_less_and_finds_the_same(self):
+        import random
+
+        rng = random.Random(7)
+        base = datetime(2026, 12, 26, tzinfo=timezone.utc)
+        rows = []
+        for i in range(260):
+            kind = rng.randrange(4)
+            common = dict(event_id=str(i), timestamp_utc=(base + timedelta(seconds=rng.randrange(700))).isoformat(), src_ip="10.41.20.41", dst_ip="10.41.20.1",
+                          user=f"u{rng.randrange(8)}", device="d", audit_key=None, process=None, qname=None, dns_entropy=0, dstport="53")
+            rows.append(dict(common, **[
+                dict(vendor="Windows Security", kind="failure", code=4625),
+                dict(vendor="Windows Security", kind="session", code=4624),
+                dict(vendor="Linux auditd", kind="process", code=0, process=rng.choice("ab"), audit_key=rng.choice(["cron", "sudoers", "rootcmd"])),
+                dict(vendor="OPNsense", kind=rng.choice(["dns", "connection"]), code=0, qname="x.exfil.test", dns_entropy=4),
+            ][kind]))
+        limits = {"U": 3, "N": 4, "E": 3.5}
+        flat = lambda found: sorted((r, [e["event_id"] for e in g]) for r, _, g in found)
+        everything = list(matches(rows, limits, {"u1"}))
+        self.assertEqual({r for r, _, _ in everything}, {"R-WIN-1", "R-LIN-1", "R-LIN-2", "R-NET-1"})
+        for new in rng.sample(rows, 25):
+            self.assertEqual(flat(m for m in everything if new in m[2]), flat(m for m in matches(rows, limits, {"u1"}, new) if new in m[2]))
+
 
 class Dataset(unittest.TestCase):
     def test_plan(self):

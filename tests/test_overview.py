@@ -81,7 +81,7 @@ class Dashboard(TestCase):
 
     def test_detection_quality_shows_confusion_matrix_and_drift(self):
         html = self.get(view="detection")
-        for text in ("Held-out test set", "Sensitivity versus false alarms", "Concept drift", "hybrid-v2", "0.958"):
+        for text in ("Synthetic test set", "Sensitivity versus false alarms", "Concept drift", "hybrid-v2", "0.958"):
             self.assertIn(text, html)
 
     def test_response_policy_is_explained(self):
