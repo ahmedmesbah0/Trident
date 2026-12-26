@@ -121,3 +121,14 @@ Verified: a new LIN01 event carries `host_id` and `criticality_tier` from GRC, a
 - blue-soc: gateway 10.41.20.1. `trident-syslog` (`lab/ct/syslog-collector.py`) parses FortiGate/OPNsense by sender IP, rate-capped, and posts to the ingest API. It keeps only events that touch 10.41.0.0/16 or 172.16.1.4. `trident-router` (`lab/ct/ai-enable.sh`) runs the counts-only broker on 127.0.0.1:18043; key in `/opt/trident/ai.env` (root only), model `nvidia/nemotron-3.5-super-vl:free`, reasoning disabled so the answer fits the 300-token cap.
 - Response driver check: `OPNsenseBlock` applied, read back and rolled back a block of 10.41.20.99 with the OPNsense certificate pinned (`OPN_CA=/opt/trident/opnsense.crt`).
 - Snapshots: VM 4111 `baseline-trident`, `pre-dns-sensor`, CT 4110 `opnsense-ai`.
+
+## LLM and RAG for GRC
+
+GRC (CT 4114) has no internet. It searches with a local embedding model and asks the broker on blue-soc for text.
+
+1. Make a temporary Ubuntu 24.04 CT 4199 on vmbr0 and run `grc-embed-build.sh` in it. It collects the model, its runtime and pgvector.
+2. `bash lab/ct/grc-ai-link.sh model` copies the bundle to CT 4114. Delete CT 4199 afterwards.
+3. `bash lab/ct/response-deploy.sh` installs the broker code, then `bash lab/ct/grc-ai-link.sh broker` starts `trident-grc-ai` on 10.41.20.20:18044. Only 10.41.20.30 may connect.
+4. `bash lab/ct/grc-deploy.sh`, then `--ai` for the LLM checks.
+
+CT 4114 needs 2.5 GB of memory, because each copy of the app loads the model (about 300 MB) and the checks start two more copies. With 1 GB the machine stopped answering. A free OpenRouter account allows 50 requests a day, and one `--ai` run uses 6.

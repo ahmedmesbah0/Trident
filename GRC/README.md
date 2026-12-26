@@ -7,15 +7,19 @@ GRC keeps the asset list, receives Red findings and Blue incidents, recalculates
 | `app.py`, `sarif.py` | Exchange API for Red and Blue |
 | `console.py`, `domain.py` | Logins, risk register, optimizer, approvals, audit log |
 | `compliance.py`, `knowledge.py` | Standards, uploads, mappings, gaps, conflicts, policies, AI registry |
+| `rag.py` | Search by words and by meaning, embeddings on this machine |
+| `advisor.py`, `assist.py` | LLM drafts and suggestions, and the checks they must pass |
 | `operations.py`, `resilience.py` | Risk methods, STRIDE and SPOF, SLA audit, breach clock, after-action review, trace |
 | `ui.html` | The console |
 | `samples/` | Synthetic regulation, SLA and test payloads |
 
-Sign in as `analyst`, `riskowner`, `ciso` or `auditor`. Passwords are in `config.env` on CT 4114. Human logins cannot call `/api/v1`, and service tokens cannot open the console. No number or decision comes from an LLM.
+Sign in as `analyst`, `riskowner`, `ciso` or `auditor`. Passwords are in `config.env` on CT 4114. Human logins cannot call `/api/v1`, and service tokens cannot open the console. An LLM reads clauses and writes drafts, all marked as AI. No score, coverage number or decision comes from it.
 
-Install and check with `bash lab/ct/grc-deploy.sh` from the repo root. Results: [live checks](Docs/test-evidence/live-20261226.txt).
+Install and check with `bash lab/ct/grc-deploy.sh` from the repo root, and test the LLM functions with `--ai`. Results: [live checks](Docs/test-evidence/live-20261226.txt).
 
 # Local copy in Docker
+
+The Docker copy has no embedding model and no AI broker, so it searches by words only and shows the rule results.
 
 GRC runs independently. The optional overlay joins the existing HatabaV2 lab network. Only synthetic fixtures are configured. No Blue database credentials or lab data are copied.
 

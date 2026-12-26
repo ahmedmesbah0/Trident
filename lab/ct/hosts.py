@@ -21,7 +21,7 @@ AUTO = {"hosts": ["LIN01", "LIN02"], "ttl": 60, "per_hour": 6}
 LIMITS = {"U": 5, "N": 20, "E": 3.5, "K": 3}
 # The lab uses a free model. This public price of the paid variant shows what the same work would cost (openrouter.ai, 2026-12-26).
 PRICE = {"name": "nvidia/nemotron-3.5-super-vl", "in": 0.15, "out": 0.47}  # USD per million tokens
-TOKENS = 20000  # external AI tokens per UTC day, until the administrator sets another limit in the console
+TOKENS = 100000  # external AI tokens per UTC day for Blue and GRC together, until the administrator sets another limit in the console
 
 
 def asset(name):

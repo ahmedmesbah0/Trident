@@ -1,7 +1,8 @@
 """Regulatory knowledge, document parsing, mapping, gap analysis and policy generation (SRS M08, M09).
 
-Pure functions plus seed data, no database and no network. Everything here is deterministic custom code:
-retrieval is BM25, mappings are derived from tagged obligations and numeric parameters, never from similarity alone.
+Pure functions plus seed data, no database and no network. Everything here is deterministic custom code: BM25, and
+mappings derived from tagged obligations and numeric parameters, never from similarity alone. rag.py adds the search by
+meaning, advisor.py and assist.py add the LLM on top.
 
 Seed clauses are short paraphrases written for this project, not the licensed text of the standards. They carry
 `citation` so a reviewer can check the original. Egypt PDPL article numbers are not verified yet and are marked so.
@@ -43,8 +44,11 @@ FACETS = {
     "secure_development": ["secure development", "code review", "software development"],
     "testing": ["penetration test", "pentest", "security testing"],
 }
+AI_ORIGIN = "AI suggestion"  # counts for coverage, gaps and traces only after a person confirmed it
 RELATIONS = ("Equivalent", "Overlapping", "Partially Overlapping", "Framework-Specific")
-STOP = set("the a an of to and or in for on be is are shall must that with by as at from this it its any all".split())
+STOP = set("""the a an of to and or in for on be is are shall must that with by as at from this it its any all
+am was were been do does did have has had can could may might should will would i we us our you your they them their he she his her
+who whom whose what which when where why how if then than so not no there here these those into about once out up under need""".split())
 
 
 def tokens(text):
@@ -447,7 +451,7 @@ def conflicts(clauses):
 def related(clause_id, mappings):
     out = set()
     for m in mappings:
-        if m["status"] == "rejected" or m["relation"] == "Framework-Specific" or not m["b"]:
+        if m["status"] == "rejected" or m["relation"] == "Framework-Specific" or not m["b"] or (m.get("origin") == AI_ORIGIN and m["status"] != "confirmed"):
             continue
         if m["a"] == clause_id:
             out.add(m["b"])

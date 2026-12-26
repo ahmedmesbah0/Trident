@@ -5,7 +5,7 @@ set -euo pipefail
 umask 077
 cd /opt/grc
 [[ $(hostname -s) == trident-grc && -d stage ]]
-files=(app.py console.py domain.py sarif.py knowledge.py compliance.py resilience.py operations.py ui.html assets.json)
+files=(app.py console.py domain.py sarif.py knowledge.py rag.py advisor.py assist.py compliance.py resilience.py operations.py ui.html assets.json)
 backup=$(mktemp -d /opt/grc/backup.XXXXXX)
 for f in "${files[@]}" contracts; do [[ -e $f ]] && cp -a "$f" "$backup/"; done
 echo "Previous version saved in $backup"

@@ -1,7 +1,7 @@
 """Risk methodology choice, threat model, SLA audit, breach clock, after-action review and trace routes.
 
-SRS M10-01/02, M12-01/02/03/04 and E07-01. All rules live in resilience.py and domain.py. No LLM is called and
-nothing on this page sends a message to anyone outside.
+SRS M10-01/02, M12-01/02/03/04 and E07-01. All rules live in resilience.py and domain.py. AI suggestions are made in
+assist.py and only shown here. Nothing on this page sends a message to anyone outside.
 """
 
 import uuid
@@ -116,13 +116,14 @@ def threat_model(user=Depends(human())):
     with psycopg.connect() as db:
         findings, _, _ = receipts(db)
         reviews = {r["threat_id"]: r for r in rows(db, "SELECT * FROM threat_reviews")}
+        ideas = rows(db, "SELECT * FROM ai_suggestions WHERE kind IN ('threat','single point') AND status<>'superseded' ORDER BY created_at DESC, kind DESC, id")
     edges = rs.graph(assets)
     items = rs.threats(assets, [f["payload"] for f in findings.values()])
     for t in items:
         t["review"] = reviews.get(t["id"])
     name = lambda k: assets[k]["hostname"]
     return dict(edges=[dict(e, source=name(e["source"]), target=name(e["target"])) for e in edges], cycles=[name(c) for c in rs.cycles(edges)],
-                spof=rs.single_points(assets, edges), threats=sorted(items, key=lambda t: (not t["evidence"], t["host"], t["category"])),
+                spof=rs.single_points(assets, edges), ideas=ideas, threats=sorted(items, key=lambda t: (not t["evidence"], t["host"], t["category"])),
                 note="Rules propose, an analyst decides. A threat without a verified Red finding is a hypothesis. The network path edges are an assumption: "
                      "every lab host needs the gateway to be reachable.")
 
@@ -301,6 +302,7 @@ def aar_list(user=Depends(human())):
         findings, _, latest = receipts(db)
         signed = {(r["incident_id"], r["revision"]): r for r in rows(db, "SELECT * FROM aar_signoffs")}
         names = {r["id"]: r["name"] for r in rows(db, "SELECT id,name FROM org_controls")}
+        drafts = {r["subject"]: r for r in rows(db, "SELECT * FROM ai_suggestions WHERE kind='aar' AND status<>'superseded' ORDER BY created_at")}
     out = []
     for key, r in latest.items():
         incident, asset = r["payload"], assets[r["payload"]["target_asset"]]
@@ -309,7 +311,7 @@ def aar_list(user=Depends(human())):
         for a in review["recommendations"]:
             a["control_name"] = names.get(a["control"])
         out.append(dict(host=asset["hostname"], tier=asset["criticality_tier"], aar=domain.aar_draft(incident, finding), received_at=r["received_at"],
-                        signoff=signed.get((key, r["revision"])), **review))
+                        signoff=signed.get((key, r["revision"])), draft=drafts.get(f"{key}:{r['revision']}"), **review))
     return sorted(out, key=lambda x: x["received_at"], reverse=True)
 
 

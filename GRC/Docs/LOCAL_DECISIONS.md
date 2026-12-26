@@ -14,10 +14,24 @@ The exchange pilot tests compatibility before formal phase approval. It does not
 
 | Topic | Decision | Reason |
 |---|---|---|
-| ADR-002, ADR-003 | No LLM and no embeddings in GRC. Retrieval is BM25, mapping reasons come from rules | Repeatable, needs no provider, and SRS M09-02 forbids relying on similarity |
+| ADR-002, ADR-003 | Changed on 2026-12-27, see below. Before: no LLM and no embeddings | The capstone handout names LLM and RAG for GRC and grades them |
 | ADR-006 | Six risk methods as simplified project profiles. The register and optimizer always use the NIST style score | Past decisions stay comparable |
 | ADR-007 | PDF, DOCX and UTF-8 text, 5 MB | Enough for circulars. No OCR |
 | ADR-008 | Local logins with four roles | No identity provider was asked for |
 | ADR-010 | Synthetic currency, objective is total residual risk reduction | No approved budget data |
 | Schema changes | SQL at start-up, additive only. No Alembic | Small schema. This differs from GRC-0104 |
 | Original files | Only the SHA-256 and the clauses are kept, not the uploaded file | Less data to protect. This differs from GRC-0303 |
+
+## LLM and RAG in GRC, 2026-12-27
+
+Decided by the project owner, because the capstone handout asks for "an LLM + Retrieval-Augmented Generation (RAG) architecture".
+
+| Question | Decision |
+|---|---|
+| Which provider | OpenRouter, through a broker on blue-soc. GRC has no internet and no provider key |
+| What may leave the lab | Text that the user marked as public or synthetic, control names, roles, tiers, response times. No host name, user, address or log text. An incident whose evidence includes the production firewall is refused |
+| Embeddings | BAAI/bge-small-en-v1.5 on the GRC machine, vectors in pgvector |
+| Which search | Clause against clause: BM25 and embeddings joined by rank. Questions of a person: embeddings first. Both measured with `lab/ct/grc-rag-eval.py` |
+| What the model may do | Read, propose, draft. Code checks every citation, quote, number and dependency path. A person confirms |
+| What it may not do | Change a score, coverage, an approval or an optimizer result |
+| Without the broker | Rules, templates and search keep working |

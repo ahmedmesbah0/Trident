@@ -29,7 +29,7 @@ Both installers keep the previous files and restore them if a check fails.
 
 ## Rules
 
-Synthetic data only. Never commit `.env`, tokens or passwords. The lab hosts have no internet access except the SOC, which may reach OpenRouter and sends counts only.
+Synthetic data only. Never commit `.env`, tokens or passwords. The lab hosts have no internet access except the SOC, which may reach OpenRouter. For Blue it sends counts only, for GRC public or synthetic regulation text and roles without host names.
 
 ---
 

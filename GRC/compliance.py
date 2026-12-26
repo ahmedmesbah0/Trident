@@ -1,5 +1,6 @@
 """Compliance intelligence routes (SRS M08, M09): knowledge base, upload, mappings, gaps, drift, conflicts,
-traceability, policy hierarchy and the AI model registry. All logic lives in knowledge.py. No LLM is called."""
+traceability, policy hierarchy and the AI model registry. The logic lives in knowledge.py and the search in rag.py. The
+routes here never call an LLM, see assist.py."""
 
 import base64
 import hashlib
@@ -10,6 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from psycopg.types.json import Jsonb
 
 import knowledge as kb
+import rag
 from console import audit, human, rows, write
 
 router = APIRouter()
@@ -21,8 +23,10 @@ CREATE TABLE IF NOT EXISTS kb_clauses (id text PRIMARY KEY, fw text, ref text, t
 ALTER TABLE kb_documents ADD COLUMN IF NOT EXISTS sha256 text;
 ALTER TABLE kb_clauses ADD COLUMN IF NOT EXISTS review text;
 ALTER TABLE kb_clauses ADD COLUMN IF NOT EXISTS reviewed_by text;
+ALTER TABLE kb_clauses ADD COLUMN IF NOT EXISTS ai jsonb;
 CREATE TABLE IF NOT EXISTS kb_mappings (id bigserial PRIMARY KEY, a text NOT NULL, b text, relation text NOT NULL, rationale text NOT NULL,
   origin text, status text DEFAULT 'proposed', decided_by text, decided_at timestamptz, note text, UNIQUE(a,b));
+ALTER TABLE kb_mappings ADD COLUMN IF NOT EXISTS ai jsonb;
 CREATE TABLE IF NOT EXISTS org_controls (id text PRIMARY KEY, name text, owner text, implements jsonb, params jsonb, evidence jsonb, provenance text);
 CREATE TABLE IF NOT EXISTS kb_conflicts (id bigserial PRIMARY KEY, a text, b text, topic text, status text DEFAULT 'open',
   decision text, note text, decided_by text, decided_at timestamptz, UNIQUE(a,b));
@@ -38,14 +42,25 @@ MODELS = [
          autonomy="advisory", autonomy_limit="Scores only. Containment goes through response policy", untrusted_input=False,
          prompt_injection_controls="", pii_leaves_boundary=False, last_evaluation="evaluation-v2.json confusion matrices", status="active"),
     dict(name="Blue external LLM summary router", owner="Blue", provider="OpenRouter, free Nemotron model", purpose="Counts-only explanation of an alert",
-         data_categories="Anonymised counts", data_minimization="Counts only, no hostnames or users", autonomy="advisory",
+         data_categories="Technique ID, public ATT&CK notes, asset tier and four counts", data_minimization="No host name, user, address or log text", autonomy="advisory",
          autonomy_limit="Text only, cannot trigger actions", untrusted_input=True, prompt_injection_controls="Log text is never sent. Only counts",
          pii_leaves_boundary=False, last_evaluation="Live check in evidence/live", status="active"),
-    dict(name="GRC deterministic mapper", owner="GRC", provider="none (BM25 and rules)", purpose="Propose clause mappings, gaps and policies",
+    dict(name="GRC deterministic mapper", owner="GRC", provider="none (rules)", purpose="Propose clause mappings, gaps and policy templates",
          data_categories="Public regulatory text, synthetic controls", data_minimization="No personal data", autonomy="advisory",
          autonomy_limit="Proposals only. A human confirms every mapping", untrusted_input=True,
-         prompt_injection_controls="Uploaded text is parsed by rules and never executed or sent to a model", pii_leaves_boundary=False,
+         prompt_injection_controls="Uploaded text is parsed by rules and never executed", pii_leaves_boundary=False,
          last_evaluation="tests/test_knowledge.py", status="active"),
+    dict(name="GRC clause embedder", owner="GRC", provider="none (local BAAI/bge-small-en-v1.5)", purpose="Search clauses by meaning (RAG retrieval)",
+         data_categories="Regulation text and search questions", data_minimization="Runs on the GRC machine, nothing leaves it", autonomy="advisory",
+         autonomy_limit="Orders search results only", untrusted_input=True, prompt_injection_controls="An embedding model cannot follow instructions",
+         pii_leaves_boundary=False, last_evaluation="lab/ct/grc-rag-eval.py, recall on the curated mappings", status="active"),
+    dict(name="GRC regulatory assistant (LLM)", owner="GRC", provider="OpenRouter, free Nemotron model, through the broker of blue-soc",
+         purpose="Read clauses, suggest mappings and threats, draft policies and after-action reviews, answer questions with citations",
+         data_categories="Public or synthetic regulation text, control names, roles and tiers, response times",
+         data_minimization="No host name, user, address or log text. The broker removes addresses and long numbers", autonomy="advisory",
+         autonomy_limit="Drafts and suggestions only. They change no score and no coverage before a person accepts them", untrusted_input=True,
+         prompt_injection_controls="Fixed tasks and answer forms, text is passed as data, every quote, citation and number is checked against the source by code",
+         pii_leaves_boundary=False, last_evaluation="lab/ct/grc-llm-e2e.py on the live system", status="active"),
     dict(name="Red autonomous attack agent", owner="Red", provider="not selected", purpose="Plan and verify multi-step attacks",
          data_categories="Synthetic lab targets only", data_minimization="Lab data only", autonomy="autonomous", autonomy_limit="",
          untrusted_input=True, prompt_injection_controls="", pii_leaves_boundary=False, last_evaluation="", status="planned"),
@@ -101,17 +116,14 @@ def mappings(db):
 def kb_summary(q: str = "", fw: str = "", user=Depends(human())):
     with psycopg.connect() as db:
         clauses = all_clauses(db)
-        docs = rows(db, "SELECT * FROM kb_documents ORDER BY created_at DESC")
+        docs = rows(db, "SELECT d.*, (SELECT count(*) FROM kb_clauses c WHERE c.doc_id=d.id AND c.obligation AND c.ai IS NULL AND c.review IS DISTINCT FROM 'rejected') AS unread FROM kb_documents d ORDER BY created_at DESC")
+        pool = [c for c in clauses if not fw or c["fw"] == fw]
+        found = rag.search(db, q[:300], pool, 25) if q.strip() else None
+        engine = "BM25 and " + rag.MODEL if rag.ready(db) else "BM25 only"
     frameworks = [dict(id=k, name=v, clauses=sum(c["fw"] == k for c in clauses), seed=sum(c["fw"] == k and c["source"] == "seed" for c in clauses),
                        uploaded=sum(c["fw"] == k and c["source"] != "seed" for c in clauses)) for k, v in kb.FRAMEWORKS.items()]
-    pool = [c for c in clauses if not fw or c["fw"] == fw]
-    if q.strip():
-        ranked = kb.bm25(q[:300], {c["id"]: c["title"] + " " + c["text"] for c in pool})
-        by = {c["id"]: c for c in pool}
-        hits = [dict(by[i], score=s) for i, s in ranked[:25]]
-    else:
-        hits = pool[:60]
-    return dict(frameworks=frameworks, documents=docs, hits=hits, total=len(clauses),
+    hits = pool[:60] if found is None else [dict(c, found=how) for c, how in found]
+    return dict(engine=engine, frameworks=frameworks, documents=docs, hits=hits, total=len(clauses),
                 note="Seed clauses are project paraphrases for traceability, not the licensed text. Check the citation against the original.")
 
 
@@ -168,7 +180,7 @@ def clause_review(body: dict, user=Depends(write("analyst", "ciso"))):
         if not row:
             raise HTTPException(404, "Unknown uploaded clause")
         if decision == "correct":
-            db.execute("UPDATE kb_clauses SET text=%s, facets=%s, params=%s, direction=%s WHERE id=%s",
+            db.execute("UPDATE kb_clauses SET text=%s, facets=%s, params=%s, direction=%s, ai=NULL WHERE id=%s",
                        (new, Jsonb(kb.tag_facets(row[1] + " " + new)), Jsonb(kb.extract_params(new)), kb.direction_of(new), cid))
         state = dict(confirm="confirmed", correct="corrected", reject="rejected")[decision]
         db.execute("UPDATE kb_clauses SET review=%s, reviewed_by=%s WHERE id=%s", (state, user, cid))
@@ -180,7 +192,7 @@ def clause_review(body: dict, user=Depends(write("analyst", "ciso"))):
             fixed = next(c for c in others if c["id"] == cid)
             for p in kb.propose(fixed, [c for c in others if c["fw"] != fixed["fw"]]):
                 db.execute("""INSERT INTO kb_mappings(a,b,relation,rationale,origin) VALUES (%s,%s,%s,%s,'proposed from corrected clause') ON CONFLICT (a,b) DO UPDATE
-                              SET relation=EXCLUDED.relation, rationale=EXCLUDED.rationale, origin=EXCLUDED.origin, status='proposed', decided_by=NULL, decided_at=NULL, note=NULL
+                              SET relation=EXCLUDED.relation, rationale=EXCLUDED.rationale, origin=EXCLUDED.origin, status='proposed', decided_by=NULL, decided_at=NULL, note=NULL, ai=NULL
                               WHERE kb_mappings.status='rejected'""", (p["a"], p["b"], p["relation"], p["rationale"]))
             sync_conflicts(db)
         audit(db, user, user, "clause." + state, cid, dict(before=row[0][:500], after=new[:500]) if decision == "correct" else {})
@@ -247,7 +259,7 @@ def gap_report(user=Depends(human())):
         findings = red_findings(db)
     g = kb.gaps(ct, cl, mp)
     g["drift"] = kb.drift(findings, ct, cl)
-    g["method"] = ("A control claims clauses. Confirmed or proposed mappings extend the claim to equivalent clauses in other frameworks. "
+    g["method"] = ("A control claims clauses. Confirmed mappings and rule proposals extend the claim to equivalent clauses in other frameworks, AI suggestions only after a person confirmed them. "
                    "Numeric obligations on those clauses are compared with the control's stated parameters. Control parameters are synthetic seed values.")
     return g
 

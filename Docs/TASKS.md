@@ -69,6 +69,7 @@ T-0002–0006 · NFR-1, M01-01, M05-01..03. Local template in [pve-bridge.sh](..
 | T-0037 | Narrated demo video (3–5 min) | 11 Deliver | All | ⛔ | T-0030..32 |
 | T-0038 | Presentation and defense rehearsal | 11 Deliver | All | 🟨 | T-0036 |
 | T-0039 | Release and repository cleanup | 11 Deliver | Ahmed | 🟨 | T-0036, T-0037 |
+| T-0040 | LLM and RAG for GRC | 5 AI | Ahmed | 🟨 | T-0021 |
 
 Execution notes supersede earlier branch claims. See [decisions](../evidence/live/T-0001/decisions.md) and [runbook](RUNBOOK.md). Commands in notes are pending unless a result is recorded. Local checks never certify the lab.
 
@@ -413,3 +414,8 @@ Each scenario follows WF Phase 7 (snapshot → tag → attack + benign control �
 - **Status:** 🟨 · **Owner:** Ahmed · **Ref:** `B§7C`, `CONTRACT §4`
 - **Execution** B§7C, CONTRACT §4, NFR-6. Gitleaks found no leaks through 332ae1b (28 commits). Local branch only. No release tag until live gates, report and video exist.
 - **Do:** [x] README for Linux + Windows [x] sanitized `.env.example` (add `FGT_TOKEN`, `PVE_TOKEN`, `OPN_KEY`) [x] gitleaks clean (local Git history) [ ] release tag.
+
+### T-0040 · LLM and RAG for GRC
+- **Status:** 🟨 · **Owner:** Ahmed · **Ref:** `SRS M08-02, M08-03, M09-02, M10-02, M12-04`, capstone handout CNC 419 Pillar I
+- **Do:** [x] hybrid search with local embeddings and pgvector [x] LLM through the broker of blue-soc [x] checks for quotes, citations, numbers and paths [x] a person confirms every result [x] shared token limit and audit trail [ ] run on the live system
+- **Done when:** an unseen circular is read, mapped and questioned on the server, a planted instruction has no effect, and the retrieval is measured.

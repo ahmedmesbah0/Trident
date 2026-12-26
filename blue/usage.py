@@ -23,8 +23,8 @@ def spent(db, day=None):
     return sum(sum(r["tokens"]) for r in db.all(KIND) if r["at"].startswith(day or now()[:10]))
 
 
-def allowed(db):
-    return spent(db) + LARGEST <= limit(db)
+def allowed(db, need=LARGEST):
+    return spent(db) + need <= limit(db)
 
 
 def add(db, module, result, case):

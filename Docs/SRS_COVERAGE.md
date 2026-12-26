@@ -15,9 +15,11 @@ Of the 38 Blue, GRC and shared features below, 34 are live, 3 are partial, 1 is 
 
 | Check | Command | Last result |
 |---|---|---|
-| Blue unit tests | `python -m unittest discover -s tests` | 93 passed on the laptop |
-| GRC unit tests | `python GRC/tests/test_domain.py`, `test_knowledge.py`, `test_resilience.py` | 58 passed |
+| Blue unit tests | `python -m unittest discover -s tests` | 99 passed on the laptop |
+| GRC unit tests | `python GRC/tests/test_domain.py`, `test_knowledge.py`, `test_resilience.py`, `test_advisor.py` | 68 passed |
 | GRC live checks | `bash lab/ct/grc-deploy.sh --check` | 125 passed on 2026-12-27, on an empty database beside the live one |
+| GRC language model: unseen circular, mapping, question, policy, threats, planted instruction | `bash lab/ct/grc-deploy.sh --ai` | passed, see [evidence](../evidence/live/T-0040/20261227/README.md) |
+| RAG retrieval, words against meaning | `lab/ct/grc-rag-eval.py` on trident-grc | see [evidence](../evidence/live/T-0040/20261227/README.md) |
 | Seven attacks with a harmless control each: alert, playbook, action, rollback, GRC record | `bash lab/ct/playbook-e2e.sh tunnel\|sudoers\|cron\|spray\|kerberoast\|arp\|lateral release` | all passed, [runs](../evidence/live/T-0027/20261227/README.md) |
 | Refused block of the domain controller | `lab/ct/protected-e2e.py` on blue-soc, after the spray | passed, [runs](../evidence/live/T-0027/20261227/README.md) |
 | AI brief, token limit, administrator page | `lab/ct/brief-e2e.py` on blue-soc | passed, see [evidence](../evidence/live/T-0021/20261227/README.md) |
@@ -59,15 +61,15 @@ Of the 38 Blue, GRC and shared features below, 34 are live, 3 are partial, 1 is 
 | ID | Status | Notes |
 |---|---|---|
 | M08-01 Core standards | LIVE | Seven frameworks, 55 clauses. They are project summaries with citations. ISO text is licensed. PDPL article numbers are not yet verified |
-| M08-02 Unseen regulation | LIVE | PDF, Word and text, page citations, SHA-256, instant search. An analyst can correct or reject a clause. Search is BM25 plus rules, not an LLM. **Needs approval by Dr. Hataba**, because the SRS says RAG. Scanned pages need OCR, which is not included |
-| M08-03 Policy levels | LIVE | Executive policy, control standard and SOP, approved by the CISO |
-| M08-04 AI registry | LIVE | Red and Blue models with gaps worked out from the stated facts |
+| M08-02 Unseen regulation | LIVE | PDF, Word and text, page citations, SHA-256, instant search. RAG: BM25 and a local embedding model with pgvector find the closest clauses of other frameworks, and an LLM states each obligation and proposes mappings. Code refuses a quote, clause ID or number that is not in the source. Questions are answered from the clauses only, with citations. An analyst can correct or reject a clause. Scanned pages need OCR, which is not included |
+| M08-03 Policy levels | LIVE | Executive policy, control standard and SOP, from a template or drafted by the LLM with a citation on every line, approved by the CISO |
+| M08-04 AI registry | LIVE | Red, Blue and GRC models with gaps worked out from the stated facts |
 | M09-01 Mapping | LIVE | All four relation types, many to many. A person confirms each one |
-| M09-02 Mapping reasons | LIVE | Shared duties and different limits are written out. Search score only sorts the list |
+| M09-02 Mapping reasons | LIVE | Rules write out shared duties and different limits. The LLM adds a reason with a quote from both clauses. Code lowers "Equivalent" when the limits differ. A search score only sorts the list, and an AI mapping counts for coverage only after a person confirms it |
 | M09-03 Gaps and drift | LIVE | Numeric gaps, and drift from verified findings. The findings are our own fixtures, not a Red team export |
 | M09-04 Traceability | LIVE | Clause, control, policy, evidence, risk |
 | M10-01 Risk methods | LIVE | NIST 800-30, ISO 27005, OCTAVE Allegro, CRAMM, EBIOS and MEHARI, as simplified project profiles with visible weights |
-| M10-02 SPOF and STRIDE | LIVE | Rules propose, an analyst reviews. Verified findings cannot be dismissed. No LLM is used. **Needs approval by Dr. Hataba**, because the SRS says AI-assisted |
+| M10-02 SPOF and STRIDE | LIVE | Rules find SPOFs and STRIDE categories. The LLM proposes further threats along a dependency path, and code checks that the path exists. An analyst accepts or rejects. Verified findings cannot be dismissed |
 | M10-03 Red raises risk | LIVE | LIN01 residual 3.0 to 7.5 after a verified two-step chain. The chain is our own fixture, not a Red team export |
 | M10-04 Blue lowers risk | LIVE | 7.5 to 5.25 after containment |
 | M11-01 Four strategies | LIVE | Mitigate, transfer, avoid, accept |
@@ -76,7 +78,7 @@ Of the 38 Blue, GRC and shared features below, 34 are live, 3 are partial, 1 is 
 | M12-01 BIA maths | LIVE | A plan over RTO + WRT <= MTD is refused. RPO is checked on its own |
 | M12-02 Recovery site and SLA | LIVE | Site by MTD, RPO and budget. SLA audit finds vague, weak, missing and conflicting terms |
 | M12-03 Breach clock | LIVE | GDPR 72 h and PDPL countdowns, CSIRT roles, draft notice. The platform sends nothing. PDPL deadlines are not yet verified against the Official Gazette |
-| M12-04 After-action review | LIVE | Times scored against targets per tier, policy suggestions, sign-off |
+| M12-04 After-action review | LIVE | Times scored against targets per tier, policy suggestions, a draft by the LLM from cited facts, sign-off by a person |
 
 ## Bonus modules
 
@@ -85,8 +87,8 @@ Of the 38 Blue, GRC and shared features below, 34 are live, 3 are partial, 1 is 
 | E02-01 Concept drift | OFFLINE | Measured on changed synthetic data. In the live runs the rule missed slow and split DNS tunnels and the model caught 5 of those 8. The model only informs a person |
 | E03-01 Conflicting laws | LIVE | Both citations shown side by side, the CISO decides |
 | E04-01 RBAC and audit | PARTIAL | Each console enforces roles. The GRC log is hash-chained. There is no single sign-on |
-| E05-01 Token costs | LIVE | Tokens, time and cost per call and per usable brief, a daily limit that is enforced, all on the administrator page. The model is free, so the cost uses its public paid price: about $0.00015 a brief |
-| E06-01 AI fallback | PARTIAL | Falls back to the local explanation. The second provider has no key |
+| E05-01 Token costs | LIVE | Tokens, time and cost per call and per usable brief, a daily limit that is enforced for Blue and GRC together, all on the administrator page. The model is free, so the cost uses its public paid price: about $0.00015 a brief |
+| E06-01 AI fallback | PARTIAL | Falls back to the local explanation, and in GRC to the rules. The second provider has no key. The free OpenRouter account allows 50 requests a day |
 | E07-01 Trace view | LIVE | One timeline per asset, from finding to signed review |
 | E08-01 Failure handling | PARTIAL | Repeats, late events, bad JSON and a GRC outage are handled. No live evasion round |
 
@@ -99,7 +101,7 @@ Of the 38 Blue, GRC and shared features below, 34 are live, 3 are partial, 1 is 
 | Business model canvas | PARTIAL | Blue only. Value proposition, KPIs, pricing, AI cost and AI governance are missing |
 | Balanced repository work | PARTIAL | One contributor, no pull requests, branch not protected |
 | Schema freeze and tag separation (DEP-01, DEP-02) | LIVE | OpenAPI contract in `contracts/`, tags in their own table |
-| LLM hosting split (OQ-01) | LIVE | Everything local except the incident brief on request |
+| LLM hosting split (OQ-01) | LIVE | Detection, embeddings, search, scores and decisions are local. The external model writes incident briefs from counts, and GRC drafts from public or synthetic text, only on request |
 | SOAR drivers (OQ-03) | LIVE | OPNsense API, nftables over SSH, LDAPS |
 | Conflicting laws (OQ-04) | LIVE | See E03-01 |
 | Red modules M02 to M04, E01 and OQ-02 | Not ours | No Red code was found in the repositories we can open |
@@ -108,8 +110,8 @@ Of the 38 Blue, GRC and shared features below, 34 are live, 3 are partial, 1 is 
 
 | Design document says | Built | Why |
 |---|---|---|
-| pgvector and embeddings | BM25 plus rules | Every answer can be explained and repeated. No provider was approved |
-| LLM writes mapping reasons | Code writes them | The SRS forbids relying on similarity, and a wrong legal reason is worse than a plain one |
+| Embeddings from a provider | A small open model on the GRC machine | GRC needs no internet, no text leaves for a search, and there is no daily limit |
+| LLM decides mappings | LLM and rules propose, code checks, a person confirms | The SRS forbids relying on similarity, and a wrong legal reason is worse than none |
 | SQLAlchemy and Alembic | SQL created at start-up | Small schema. Changes must stay additive until migrations exist |
 | WinRM and PowerShell for Active Directory | LDAPS with a small client in `blue/directory.py` | No new package. The account may change one attribute in one test OU |
 | Proxmox isolates a virtual machine | nftables on the host itself | The lab would need a route and a token to the hypervisor that also runs other systems |
@@ -120,7 +122,6 @@ Of the 38 Blue, GRC and shared features below, 34 are live, 3 are partial, 1 is 
 ## What is needed to close the gaps
 
 1. The Red team's own findings and one tagged attack run (M01-03, M07-04, M09-03, M10-03).
-2. Approval by Dr. Hataba that GRC works without an LLM (M08-02, M10-02).
-3. Report, video and canvas for the live system.
-4. A spare or virtual FortiGate for its driver. The current one is production, so the project only receives its logs.
-5. Labelled runs by someone other than Blue, on more days, also for the new rules and the log-on graph.
+2. Report, video and canvas for the live system.
+3. A spare or virtual FortiGate for its driver. The current one is production, so the project only receives its logs.
+4. Labelled runs by someone other than Blue, on more days, also for the new rules and the log-on graph.

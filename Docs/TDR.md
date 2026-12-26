@@ -58,6 +58,8 @@ Lab-only RFC1918 addresses are already enforced by `collect.py listen()`.
 | Perimeter listener | `collect.py --vendor ...` UDP | blue-soc host | exists, needs changes §5.1 | `REPO` |
 | ML | scikit-learn Isolation Forest + nearest-neighbor novelty | blue-soc | exists | `REPO TELEMETRY.md` |
 | LLM broker | `blue/router.py` → OpenRouter or Gemini (counts only), then local template | blue-soc | exists | `REPO`, `OQ-01` |
+| GRC side of the broker | `blue/grc_ai.py`, five fixed tasks over HTTPS with a token, same key and token limit | blue-soc | live | `M08-02`, `OQ-01` |
+| GRC retrieval | BM25, bge-small-en-v1.5 (ONNX) and pgvector in `GRC/rag.py` | trident-grc | live | `M08-02` |
 | Response lab | Docker endpoint/sender/control + nftables | blue-soc | exists, verified locally | `REPO LIVE.md` |
 | Real drivers | OPNsense API, LDAPS/AD, SSH/nftables. FortiGate REST and Proxmox API in code only | blue-soc | live | `M07-01`, `OQ-03` |
 | Optional glue | n8n (approvals/alerts only) | blue-soc | optional | `POLICY` |
@@ -89,7 +91,7 @@ Lab-only RFC1918 addresses are already enforced by `collect.py listen()`.
 ### ADR-5 Data minimization changes for the live lab **[ASSUMPTION — team decision]**
 - Current live path stores only source/code/kind/entropy (no IP/user).
 - `M05-04` requires `src_ip, dst_ip, host_id, user, process`, and `block_ip` needs the IP.
-- Lab data is synthetic (`SRS A-01`), so store these fields in lab mode, and keep the counts-only rule for anything sent to an external LLM.
+- Lab data is synthetic (`SRS A-01`), so store these fields in lab mode, and keep the counts-only rule for anything Blue sends to an external LLM. GRC may send public or synthetic text, see `GRC/Docs/LOCAL_DECISIONS.md`.
 
 ## 5. Detailed requirements per module
 
