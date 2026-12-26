@@ -1,46 +1,47 @@
-# TRIDENT Red Team — the code so far
+# red/ — فريق الأحمر (CNC 418)
+
+وكيل هجوم بيشتغل بالذكاء الاصطناعي على تطبيق ويب قابل للاختراق (DVWA) داخل اللاب
+المعزول. بيخطّط خطوة خطوة، بيتأكد إن كل خطوة مسموحة، بينفّذها، بيتحقق من النتيجة،
+وبعدين بيطلّع تقرير وفايندنجز للـ GRC.
+
+## السلسلة (pipeline)
+
+```
+planner ─▶ guard ─▶ executor ─▶ verifier ─▶ reporter ─▶ (grc_adapter) ─▶ GRC
+ يخطّط      يسمح/يمنع   ينفّذ       يتأكد       يكتب التقرير      يبعت الفايندنج
+```
 
 ## الملفات
-- `contracts.py` — شكل الخطوة (Step)، والدليل (Evidence)، والفايندنج (Finding).
-- `guard.py` — الحارس: بياخد الخطوة ويقول allow أو deny مع السبب.
-- `executor.py` — المنفّذ: بينفذ الخطوة المسموحة ويسجل Evidence فيها وقت وبصمة sha256.
-- `config.json` — نطاق الشغل: العناوين والبورتات والأدوات وأقصى عدد خطوات.
-- `test_guard.py` — 8 حالات بتختبر الحارس.
 
-## التشغيل
-```
-cd trident-red
-python3 test_guard.py
-```
+| الملف | بيعمل إيه |
+|---|---|
+| `contracts.py` | شكل الخطوة (Step)، الدليل (Evidence) والفايندنج (Finding). |
+| `planner.py` | بينادي موديل على Groq ويرجّع خطوة واحدة بس. أول 7 خطوات مزروعة (login → sqli → xss → csrf → cmd)، وبعدها الموديل بيستكشف. |
+| `guard.py` | الحارس: بياخد الخطوة ويقول allow أو deny مع السبب (allowlist للعناوين/البورتات/الأدوات، ومنع أنماط خطيرة). |
+| `executor.py` | المنفّذ: الحاجة الوحيدة اللي بتلمس الهدف. بينفّذ الخطوة المسموحة ويسجّل Evidence فيها وقت وبصمة sha256. |
+| `verifier.py` | الفيريفاير: قواعد ثابتة (sqli/xss/csrf/cmd، البورتات والهيدرز). من غير دليل مفيش فايندنج. |
+| `reporter.py` | بيجمّع الخطوات والأدلة والفايندنجز في `report.json`. |
+| `export_grc.py` | النسخة القديمة: بتطلّع حزمة ملفوفة (chain + findings). |
+| `grc_adapter.py` | المحوّل المعتمد: بيحوّل كل فايندنج للشكل المسطّح اللي الـ GRC عايزه (`grc/contracts/finding.json`)، بيربط الهدف بـ asset UUID، وبيقدر يبعت كل فايندنج بـ Bearer RED_TOKEN. |
+| `main.py` | اللوب اللي بيوصّل كل ده ببعض. |
+| `config.json` | نطاق الشغل: العناوين، البورتات، الأدوات، الموديل وأقصى عدد خطوات. |
+| `test_guard.py`, `test_grc_adapter.py` | اختبارات: الحارس (8 حالات)، والمحوّل (بيتأكد إن المخرج بيعدّي على عقد الـ GRC). |
 
-## تجربة سريعة على DVWA
-شغّل DVWA في دوكر على البورت 4280، وبعدها:
+## التشغيل لايف
 
-```python
-import json
-from contracts import Step
-from guard import Guard
-from executor import Executor
+الهدف DVWA لازم يكون شغّال في اللاب. ومحتاج مفتاح Groq في الشل:
 
-cfg = json.load(open("config.json"))
-guard, executor = Guard(cfg), Executor(timeout=3)
-
-step = Step("port_check", {"host": "127.0.0.1", "port": 4280})
-print(guard.check(step, 0))
-ev = executor.run(step, 0, "EV-001")
-print(ev.ok, ev.exit_code, ev.sha256[:16])
-print(ev.stdout)
+```bash
+export GROQ_API_KEY="المفتاح"        # على بوكس الريد بس، مش في الريبو
+python3 main.py                       # يشغّل السلسلة كاملة
+python3 grc_adapter.py report.json --post https://127.0.0.1:18443 --token "$RED_TOKEN"
 ```
 
+## الاختبارات (من غير شبكة)
 
-## البلانر
-`planner.py` بينادي موديل على OpenRouter ويرجّع خطوة واحدة. محتاج متغيرين في الشل:
-
-```
-export OPENROUTER_API_KEY="مفتاحك"
-export TRIDENT_MODEL="معرّف-موديل-من-openrouter"
+```bash
+python3 test_guard.py          # 8/8
+python3 test_grc_adapter.py    # 5/5
 ```
 
-## الناقص
-- الفيريفاير
-- التقرير
+> المفتاح بتاع Groq وأي توكن بيفضلوا بره الريبو. اللاب معزول والداتا كلها صناعية.
