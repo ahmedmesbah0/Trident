@@ -1,0 +1,9345 @@
+{
+ "seed": 411,
+ "python": "3.14.11",
+ "sklearn": "1.10.0",
+ "rule_limits": {
+  "U": 5,
+  "N": 20,
+  "E": 3.5
+ },
+ "features": [
+  "events",
+  "failures",
+  "denials",
+  "distinct codes",
+  "process starts",
+  "persistence observations",
+  "DNS entropy",
+  "sessions",
+  "distinct users",
+  "mean DNS entropy"
+ ],
+ "counts": [
+  {
+   "platform": "linux",
+   "source": "Linux auditd",
+   "split": "held-out",
+   "label": 0,
+   "windows": 14
+  },
+  {
+   "platform": "linux",
+   "source": "Linux auditd",
+   "split": "held-out",
+   "label": 1,
+   "windows": 14
+  },
+  {
+   "platform": "linux",
+   "source": "Linux auditd",
+   "split": "train",
+   "label": 0,
+   "windows": 20
+  },
+  {
+   "platform": "linux",
+   "source": "Linux auditd",
+   "split": "train",
+   "label": 1,
+   "windows": 20
+  },
+  {
+   "platform": "linux",
+   "source": "Linux auditd",
+   "split": "validation",
+   "label": 0,
+   "windows": 12
+  },
+  {
+   "platform": "linux",
+   "source": "Linux auditd",
+   "split": "validation",
+   "label": 1,
+   "windows": 12
+  },
+  {
+   "platform": "network",
+   "source": "OPNsense",
+   "split": "held-out",
+   "label": 0,
+   "windows": 14
+  },
+  {
+   "platform": "network",
+   "source": "OPNsense",
+   "split": "held-out",
+   "label": 1,
+   "windows": 14
+  },
+  {
+   "platform": "network",
+   "source": "OPNsense",
+   "split": "train",
+   "label": 0,
+   "windows": 20
+  },
+  {
+   "platform": "network",
+   "source": "OPNsense",
+   "split": "train",
+   "label": 1,
+   "windows": 20
+  },
+  {
+   "platform": "network",
+   "source": "OPNsense",
+   "split": "validation",
+   "label": 0,
+   "windows": 12
+  },
+  {
+   "platform": "network",
+   "source": "OPNsense",
+   "split": "validation",
+   "label": 1,
+   "windows": 12
+  },
+  {
+   "platform": "windows",
+   "source": "Windows Security",
+   "split": "held-out",
+   "label": 0,
+   "windows": 14
+  },
+  {
+   "platform": "windows",
+   "source": "Windows Security",
+   "split": "held-out",
+   "label": 1,
+   "windows": 14
+  },
+  {
+   "platform": "windows",
+   "source": "Windows Security",
+   "split": "train",
+   "label": 0,
+   "windows": 20
+  },
+  {
+   "platform": "windows",
+   "source": "Windows Security",
+   "split": "train",
+   "label": 1,
+   "windows": 20
+  },
+  {
+   "platform": "windows",
+   "source": "Windows Security",
+   "split": "validation",
+   "label": 0,
+   "windows": 12
+  },
+  {
+   "platform": "windows",
+   "source": "Windows Security",
+   "split": "validation",
+   "label": 1,
+   "windows": 12
+  }
+ ],
+ "model": "forest",
+ "threshold": 0.6,
+ "budget": 0.05,
+ "validation": {
+  "forest": {
+   "0.45": {
+    "rules": {
+     "tp": 21,
+     "tn": 35,
+     "fp": 1,
+     "fn": 15,
+     "precision": 0.954545,
+     "recall": 0.583333,
+     "f1": 0.724138,
+     "accuracy": 0.777778,
+     "fpr": 0.027778
+    },
+    "ml": {
+     "tp": 36,
+     "tn": 7,
+     "fp": 29,
+     "fn": 0,
+     "precision": 0.553846,
+     "recall": 1.0,
+     "f1": 0.712871,
+     "accuracy": 0.597222,
+     "fpr": 0.805556
+    },
+    "combined": {
+     "tp": 36,
+     "tn": 7,
+     "fp": 29,
+     "fn": 0,
+     "precision": 0.553846,
+     "recall": 1.0,
+     "f1": 0.712871,
+     "accuracy": 0.597222,
+     "fpr": 0.805556
+    },
+    "live_soc": {
+     "tp": 27,
+     "tn": 31,
+     "fp": 5,
+     "fn": 9,
+     "precision": 0.84375,
+     "recall": 0.75,
+     "f1": 0.794118,
+     "accuracy": 0.805556,
+     "fpr": 0.138889
+    }
+   },
+   "0.5": {
+    "rules": {
+     "tp": 21,
+     "tn": 35,
+     "fp": 1,
+     "fn": 15,
+     "precision": 0.954545,
+     "recall": 0.583333,
+     "f1": 0.724138,
+     "accuracy": 0.777778,
+     "fpr": 0.027778
+    },
+    "ml": {
+     "tp": 36,
+     "tn": 17,
+     "fp": 19,
+     "fn": 0,
+     "precision": 0.654545,
+     "recall": 1.0,
+     "f1": 0.791209,
+     "accuracy": 0.736111,
+     "fpr": 0.527778
+    },
+    "combined": {
+     "tp": 36,
+     "tn": 17,
+     "fp": 19,
+     "fn": 0,
+     "precision": 0.654545,
+     "recall": 1.0,
+     "f1": 0.791209,
+     "accuracy": 0.736111,
+     "fpr": 0.527778
+    },
+    "live_soc": {
+     "tp": 27,
+     "tn": 31,
+     "fp": 5,
+     "fn": 9,
+     "precision": 0.84375,
+     "recall": 0.75,
+     "f1": 0.794118,
+     "accuracy": 0.805556,
+     "fpr": 0.138889
+    }
+   },
+   "0.55": {
+    "rules": {
+     "tp": 21,
+     "tn": 35,
+     "fp": 1,
+     "fn": 15,
+     "precision": 0.954545,
+     "recall": 0.583333,
+     "f1": 0.724138,
+     "accuracy": 0.777778,
+     "fpr": 0.027778
+    },
+    "ml": {
+     "tp": 30,
+     "tn": 32,
+     "fp": 4,
+     "fn": 6,
+     "precision": 0.882353,
+     "recall": 0.833333,
+     "f1": 0.857143,
+     "accuracy": 0.861111,
+     "fpr": 0.111111
+    },
+    "combined": {
+     "tp": 33,
+     "tn": 32,
+     "fp": 4,
+     "fn": 3,
+     "precision": 0.891892,
+     "recall": 0.916667,
+     "f1": 0.90411,
+     "accuracy": 0.902778,
+     "fpr": 0.111111
+    },
+    "live_soc": {
+     "tp": 27,
+     "tn": 31,
+     "fp": 5,
+     "fn": 9,
+     "precision": 0.84375,
+     "recall": 0.75,
+     "f1": 0.794118,
+     "accuracy": 0.805556,
+     "fpr": 0.138889
+    }
+   },
+   "0.6": {
+    "rules": {
+     "tp": 21,
+     "tn": 35,
+     "fp": 1,
+     "fn": 15,
+     "precision": 0.954545,
+     "recall": 0.583333,
+     "f1": 0.724138,
+     "accuracy": 0.777778,
+     "fpr": 0.027778
+    },
+    "ml": {
+     "tp": 19,
+     "tn": 35,
+     "fp": 1,
+     "fn": 17,
+     "precision": 0.95,
+     "recall": 0.527778,
+     "f1": 0.678571,
+     "accuracy": 0.75,
+     "fpr": 0.027778
+    },
+    "combined": {
+     "tp": 27,
+     "tn": 34,
+     "fp": 2,
+     "fn": 9,
+     "precision": 0.931034,
+     "recall": 0.75,
+     "f1": 0.830769,
+     "accuracy": 0.847222,
+     "fpr": 0.055556
+    },
+    "live_soc": {
+     "tp": 27,
+     "tn": 31,
+     "fp": 5,
+     "fn": 9,
+     "precision": 0.84375,
+     "recall": 0.75,
+     "f1": 0.794118,
+     "accuracy": 0.805556,
+     "fpr": 0.138889
+    }
+   },
+   "0.65": {
+    "rules": {
+     "tp": 21,
+     "tn": 35,
+     "fp": 1,
+     "fn": 15,
+     "precision": 0.954545,
+     "recall": 0.583333,
+     "f1": 0.724138,
+     "accuracy": 0.777778,
+     "fpr": 0.027778
+    },
+    "ml": {
+     "tp": 0,
+     "tn": 36,
+     "fp": 0,
+     "fn": 36,
+     "precision": null,
+     "recall": 0.0,
+     "f1": 0.0,
+     "accuracy": 0.5,
+     "fpr": 0.0
+    },
+    "combined": {
+     "tp": 21,
+     "tn": 35,
+     "fp": 1,
+     "fn": 15,
+     "precision": 0.954545,
+     "recall": 0.583333,
+     "f1": 0.724138,
+     "accuracy": 0.777778,
+     "fpr": 0.027778
+    },
+    "live_soc": {
+     "tp": 27,
+     "tn": 31,
+     "fp": 5,
+     "fn": 9,
+     "precision": 0.84375,
+     "recall": 0.75,
+     "f1": 0.794118,
+     "accuracy": 0.805556,
+     "fpr": 0.138889
+    }
+   },
+   "0.7": {
+    "rules": {
+     "tp": 21,
+     "tn": 35,
+     "fp": 1,
+     "fn": 15,
+     "precision": 0.954545,
+     "recall": 0.583333,
+     "f1": 0.724138,
+     "accuracy": 0.777778,
+     "fpr": 0.027778
+    },
+    "ml": {
+     "tp": 0,
+     "tn": 36,
+     "fp": 0,
+     "fn": 36,
+     "precision": null,
+     "recall": 0.0,
+     "f1": 0.0,
+     "accuracy": 0.5,
+     "fpr": 0.0
+    },
+    "combined": {
+     "tp": 21,
+     "tn": 35,
+     "fp": 1,
+     "fn": 15,
+     "precision": 0.954545,
+     "recall": 0.583333,
+     "f1": 0.724138,
+     "accuracy": 0.777778,
+     "fpr": 0.027778
+    },
+    "live_soc": {
+     "tp": 27,
+     "tn": 31,
+     "fp": 5,
+     "fn": 9,
+     "precision": 0.84375,
+     "recall": 0.75,
+     "f1": 0.794118,
+     "accuracy": 0.805556,
+     "fpr": 0.138889
+    }
+   },
+   "0.75": {
+    "rules": {
+     "tp": 21,
+     "tn": 35,
+     "fp": 1,
+     "fn": 15,
+     "precision": 0.954545,
+     "recall": 0.583333,
+     "f1": 0.724138,
+     "accuracy": 0.777778,
+     "fpr": 0.027778
+    },
+    "ml": {
+     "tp": 0,
+     "tn": 36,
+     "fp": 0,
+     "fn": 36,
+     "precision": null,
+     "recall": 0.0,
+     "f1": 0.0,
+     "accuracy": 0.5,
+     "fpr": 0.0
+    },
+    "combined": {
+     "tp": 21,
+     "tn": 35,
+     "fp": 1,
+     "fn": 15,
+     "precision": 0.954545,
+     "recall": 0.583333,
+     "f1": 0.724138,
+     "accuracy": 0.777778,
+     "fpr": 0.027778
+    },
+    "live_soc": {
+     "tp": 27,
+     "tn": 31,
+     "fp": 5,
+     "fn": 9,
+     "precision": 0.84375,
+     "recall": 0.75,
+     "f1": 0.794118,
+     "accuracy": 0.805556,
+     "fpr": 0.138889
+    }
+   },
+   "0.8": {
+    "rules": {
+     "tp": 21,
+     "tn": 35,
+     "fp": 1,
+     "fn": 15,
+     "precision": 0.954545,
+     "recall": 0.583333,
+     "f1": 0.724138,
+     "accuracy": 0.777778,
+     "fpr": 0.027778
+    },
+    "ml": {
+     "tp": 0,
+     "tn": 36,
+     "fp": 0,
+     "fn": 36,
+     "precision": null,
+     "recall": 0.0,
+     "f1": 0.0,
+     "accuracy": 0.5,
+     "fpr": 0.0
+    },
+    "combined": {
+     "tp": 21,
+     "tn": 35,
+     "fp": 1,
+     "fn": 15,
+     "precision": 0.954545,
+     "recall": 0.583333,
+     "f1": 0.724138,
+     "accuracy": 0.777778,
+     "fpr": 0.027778
+    },
+    "live_soc": {
+     "tp": 27,
+     "tn": 31,
+     "fp": 5,
+     "fn": 9,
+     "precision": 0.84375,
+     "recall": 0.75,
+     "f1": 0.794118,
+     "accuracy": 0.805556,
+     "fpr": 0.138889
+    }
+   },
+   "0.85": {
+    "rules": {
+     "tp": 21,
+     "tn": 35,
+     "fp": 1,
+     "fn": 15,
+     "precision": 0.954545,
+     "recall": 0.583333,
+     "f1": 0.724138,
+     "accuracy": 0.777778,
+     "fpr": 0.027778
+    },
+    "ml": {
+     "tp": 0,
+     "tn": 36,
+     "fp": 0,
+     "fn": 36,
+     "precision": null,
+     "recall": 0.0,
+     "f1": 0.0,
+     "accuracy": 0.5,
+     "fpr": 0.0
+    },
+    "combined": {
+     "tp": 21,
+     "tn": 35,
+     "fp": 1,
+     "fn": 15,
+     "precision": 0.954545,
+     "recall": 0.583333,
+     "f1": 0.724138,
+     "accuracy": 0.777778,
+     "fpr": 0.027778
+    },
+    "live_soc": {
+     "tp": 27,
+     "tn": 31,
+     "fp": 5,
+     "fn": 9,
+     "precision": 0.84375,
+     "recall": 0.75,
+     "f1": 0.794118,
+     "accuracy": 0.805556,
+     "fpr": 0.138889
+    }
+   },
+   "0.9": {
+    "rules": {
+     "tp": 21,
+     "tn": 35,
+     "fp": 1,
+     "fn": 15,
+     "precision": 0.954545,
+     "recall": 0.583333,
+     "f1": 0.724138,
+     "accuracy": 0.777778,
+     "fpr": 0.027778
+    },
+    "ml": {
+     "tp": 0,
+     "tn": 36,
+     "fp": 0,
+     "fn": 36,
+     "precision": null,
+     "recall": 0.0,
+     "f1": 0.0,
+     "accuracy": 0.5,
+     "fpr": 0.0
+    },
+    "combined": {
+     "tp": 21,
+     "tn": 35,
+     "fp": 1,
+     "fn": 15,
+     "precision": 0.954545,
+     "recall": 0.583333,
+     "f1": 0.724138,
+     "accuracy": 0.777778,
+     "fpr": 0.027778
+    },
+    "live_soc": {
+     "tp": 27,
+     "tn": 31,
+     "fp": 5,
+     "fn": 9,
+     "precision": 0.84375,
+     "recall": 0.75,
+     "f1": 0.794118,
+     "accuracy": 0.805556,
+     "fpr": 0.138889
+    }
+   }
+  },
+  "hybrid": {
+   "0.45": {
+    "rules": {
+     "tp": 21,
+     "tn": 35,
+     "fp": 1,
+     "fn": 15,
+     "precision": 0.954545,
+     "recall": 0.583333,
+     "f1": 0.724138,
+     "accuracy": 0.777778,
+     "fpr": 0.027778
+    },
+    "ml": {
+     "tp": 36,
+     "tn": 2,
+     "fp": 34,
+     "fn": 0,
+     "precision": 0.514286,
+     "recall": 1.0,
+     "f1": 0.679245,
+     "accuracy": 0.527778,
+     "fpr": 0.944444
+    },
+    "combined": {
+     "tp": 36,
+     "tn": 2,
+     "fp": 34,
+     "fn": 0,
+     "precision": 0.514286,
+     "recall": 1.0,
+     "f1": 0.679245,
+     "accuracy": 0.527778,
+     "fpr": 0.944444
+    },
+    "live_soc": {
+     "tp": 27,
+     "tn": 31,
+     "fp": 5,
+     "fn": 9,
+     "precision": 0.84375,
+     "recall": 0.75,
+     "f1": 0.794118,
+     "accuracy": 0.805556,
+     "fpr": 0.138889
+    }
+   },
+   "0.5": {
+    "rules": {
+     "tp": 21,
+     "tn": 35,
+     "fp": 1,
+     "fn": 15,
+     "precision": 0.954545,
+     "recall": 0.583333,
+     "f1": 0.724138,
+     "accuracy": 0.777778,
+     "fpr": 0.027778
+    },
+    "ml": {
+     "tp": 36,
+     "tn": 11,
+     "fp": 25,
+     "fn": 0,
+     "precision": 0.590164,
+     "recall": 1.0,
+     "f1": 0.742268,
+     "accuracy": 0.652778,
+     "fpr": 0.694444
+    },
+    "combined": {
+     "tp": 36,
+     "tn": 11,
+     "fp": 25,
+     "fn": 0,
+     "precision": 0.590164,
+     "recall": 1.0,
+     "f1": 0.742268,
+     "accuracy": 0.652778,
+     "fpr": 0.694444
+    },
+    "live_soc": {
+     "tp": 27,
+     "tn": 31,
+     "fp": 5,
+     "fn": 9,
+     "precision": 0.84375,
+     "recall": 0.75,
+     "f1": 0.794118,
+     "accuracy": 0.805556,
+     "fpr": 0.138889
+    }
+   },
+   "0.55": {
+    "rules": {
+     "tp": 21,
+     "tn": 35,
+     "fp": 1,
+     "fn": 15,
+     "precision": 0.954545,
+     "recall": 0.583333,
+     "f1": 0.724138,
+     "accuracy": 0.777778,
+     "fpr": 0.027778
+    },
+    "ml": {
+     "tp": 36,
+     "tn": 24,
+     "fp": 12,
+     "fn": 0,
+     "precision": 0.75,
+     "recall": 1.0,
+     "f1": 0.857143,
+     "accuracy": 0.833333,
+     "fpr": 0.333333
+    },
+    "combined": {
+     "tp": 36,
+     "tn": 24,
+     "fp": 12,
+     "fn": 0,
+     "precision": 0.75,
+     "recall": 1.0,
+     "f1": 0.857143,
+     "accuracy": 0.833333,
+     "fpr": 0.333333
+    },
+    "live_soc": {
+     "tp": 27,
+     "tn": 31,
+     "fp": 5,
+     "fn": 9,
+     "precision": 0.84375,
+     "recall": 0.75,
+     "f1": 0.794118,
+     "accuracy": 0.805556,
+     "fpr": 0.138889
+    }
+   },
+   "0.6": {
+    "rules": {
+     "tp": 21,
+     "tn": 35,
+     "fp": 1,
+     "fn": 15,
+     "precision": 0.954545,
+     "recall": 0.583333,
+     "f1": 0.724138,
+     "accuracy": 0.777778,
+     "fpr": 0.027778
+    },
+    "ml": {
+     "tp": 34,
+     "tn": 31,
+     "fp": 5,
+     "fn": 2,
+     "precision": 0.871795,
+     "recall": 0.944444,
+     "f1": 0.906667,
+     "accuracy": 0.902778,
+     "fpr": 0.138889
+    },
+    "combined": {
+     "tp": 36,
+     "tn": 30,
+     "fp": 6,
+     "fn": 0,
+     "precision": 0.857143,
+     "recall": 1.0,
+     "f1": 0.923077,
+     "accuracy": 0.916667,
+     "fpr": 0.166667
+    },
+    "live_soc": {
+     "tp": 27,
+     "tn": 31,
+     "fp": 5,
+     "fn": 9,
+     "precision": 0.84375,
+     "recall": 0.75,
+     "f1": 0.794118,
+     "accuracy": 0.805556,
+     "fpr": 0.138889
+    }
+   },
+   "0.65": {
+    "rules": {
+     "tp": 21,
+     "tn": 35,
+     "fp": 1,
+     "fn": 15,
+     "precision": 0.954545,
+     "recall": 0.583333,
+     "f1": 0.724138,
+     "accuracy": 0.777778,
+     "fpr": 0.027778
+    },
+    "ml": {
+     "tp": 28,
+     "tn": 32,
+     "fp": 4,
+     "fn": 8,
+     "precision": 0.875,
+     "recall": 0.777778,
+     "f1": 0.823529,
+     "accuracy": 0.833333,
+     "fpr": 0.111111
+    },
+    "combined": {
+     "tp": 34,
+     "tn": 31,
+     "fp": 5,
+     "fn": 2,
+     "precision": 0.871795,
+     "recall": 0.944444,
+     "f1": 0.906667,
+     "accuracy": 0.902778,
+     "fpr": 0.138889
+    },
+    "live_soc": {
+     "tp": 27,
+     "tn": 31,
+     "fp": 5,
+     "fn": 9,
+     "precision": 0.84375,
+     "recall": 0.75,
+     "f1": 0.794118,
+     "accuracy": 0.805556,
+     "fpr": 0.138889
+    }
+   },
+   "0.7": {
+    "rules": {
+     "tp": 21,
+     "tn": 35,
+     "fp": 1,
+     "fn": 15,
+     "precision": 0.954545,
+     "recall": 0.583333,
+     "f1": 0.724138,
+     "accuracy": 0.777778,
+     "fpr": 0.027778
+    },
+    "ml": {
+     "tp": 24,
+     "tn": 33,
+     "fp": 3,
+     "fn": 12,
+     "precision": 0.888889,
+     "recall": 0.666667,
+     "f1": 0.761905,
+     "accuracy": 0.791667,
+     "fpr": 0.083333
+    },
+    "combined": {
+     "tp": 33,
+     "tn": 32,
+     "fp": 4,
+     "fn": 3,
+     "precision": 0.891892,
+     "recall": 0.916667,
+     "f1": 0.90411,
+     "accuracy": 0.902778,
+     "fpr": 0.111111
+    },
+    "live_soc": {
+     "tp": 27,
+     "tn": 31,
+     "fp": 5,
+     "fn": 9,
+     "precision": 0.84375,
+     "recall": 0.75,
+     "f1": 0.794118,
+     "accuracy": 0.805556,
+     "fpr": 0.138889
+    }
+   },
+   "0.75": {
+    "rules": {
+     "tp": 21,
+     "tn": 35,
+     "fp": 1,
+     "fn": 15,
+     "precision": 0.954545,
+     "recall": 0.583333,
+     "f1": 0.724138,
+     "accuracy": 0.777778,
+     "fpr": 0.027778
+    },
+    "ml": {
+     "tp": 20,
+     "tn": 34,
+     "fp": 2,
+     "fn": 16,
+     "precision": 0.909091,
+     "recall": 0.555556,
+     "f1": 0.689655,
+     "accuracy": 0.75,
+     "fpr": 0.055556
+    },
+    "combined": {
+     "tp": 32,
+     "tn": 33,
+     "fp": 3,
+     "fn": 4,
+     "precision": 0.914286,
+     "recall": 0.888889,
+     "f1": 0.901408,
+     "accuracy": 0.902778,
+     "fpr": 0.083333
+    },
+    "live_soc": {
+     "tp": 27,
+     "tn": 31,
+     "fp": 5,
+     "fn": 9,
+     "precision": 0.84375,
+     "recall": 0.75,
+     "f1": 0.794118,
+     "accuracy": 0.805556,
+     "fpr": 0.138889
+    }
+   },
+   "0.8": {
+    "rules": {
+     "tp": 21,
+     "tn": 35,
+     "fp": 1,
+     "fn": 15,
+     "precision": 0.954545,
+     "recall": 0.583333,
+     "f1": 0.724138,
+     "accuracy": 0.777778,
+     "fpr": 0.027778
+    },
+    "ml": {
+     "tp": 19,
+     "tn": 34,
+     "fp": 2,
+     "fn": 17,
+     "precision": 0.904762,
+     "recall": 0.527778,
+     "f1": 0.666667,
+     "accuracy": 0.736111,
+     "fpr": 0.055556
+    },
+    "combined": {
+     "tp": 31,
+     "tn": 33,
+     "fp": 3,
+     "fn": 5,
+     "precision": 0.911765,
+     "recall": 0.861111,
+     "f1": 0.885714,
+     "accuracy": 0.888889,
+     "fpr": 0.083333
+    },
+    "live_soc": {
+     "tp": 27,
+     "tn": 31,
+     "fp": 5,
+     "fn": 9,
+     "precision": 0.84375,
+     "recall": 0.75,
+     "f1": 0.794118,
+     "accuracy": 0.805556,
+     "fpr": 0.138889
+    }
+   },
+   "0.85": {
+    "rules": {
+     "tp": 21,
+     "tn": 35,
+     "fp": 1,
+     "fn": 15,
+     "precision": 0.954545,
+     "recall": 0.583333,
+     "f1": 0.724138,
+     "accuracy": 0.777778,
+     "fpr": 0.027778
+    },
+    "ml": {
+     "tp": 13,
+     "tn": 36,
+     "fp": 0,
+     "fn": 23,
+     "precision": 1.0,
+     "recall": 0.361111,
+     "f1": 0.530612,
+     "accuracy": 0.680556,
+     "fpr": 0.0
+    },
+    "combined": {
+     "tp": 29,
+     "tn": 35,
+     "fp": 1,
+     "fn": 7,
+     "precision": 0.966667,
+     "recall": 0.805556,
+     "f1": 0.878788,
+     "accuracy": 0.888889,
+     "fpr": 0.027778
+    },
+    "live_soc": {
+     "tp": 27,
+     "tn": 31,
+     "fp": 5,
+     "fn": 9,
+     "precision": 0.84375,
+     "recall": 0.75,
+     "f1": 0.794118,
+     "accuracy": 0.805556,
+     "fpr": 0.138889
+    }
+   },
+   "0.9": {
+    "rules": {
+     "tp": 21,
+     "tn": 35,
+     "fp": 1,
+     "fn": 15,
+     "precision": 0.954545,
+     "recall": 0.583333,
+     "f1": 0.724138,
+     "accuracy": 0.777778,
+     "fpr": 0.027778
+    },
+    "ml": {
+     "tp": 7,
+     "tn": 36,
+     "fp": 0,
+     "fn": 29,
+     "precision": 1.0,
+     "recall": 0.194444,
+     "f1": 0.325581,
+     "accuracy": 0.597222,
+     "fpr": 0.0
+    },
+    "combined": {
+     "tp": 25,
+     "tn": 35,
+     "fp": 1,
+     "fn": 11,
+     "precision": 0.961538,
+     "recall": 0.694444,
+     "f1": 0.806452,
+     "accuracy": 0.833333,
+     "fpr": 0.027778
+    },
+    "live_soc": {
+     "tp": 27,
+     "tn": 31,
+     "fp": 5,
+     "fn": 9,
+     "precision": 0.84375,
+     "recall": 0.75,
+     "f1": 0.794118,
+     "accuracy": 0.805556,
+     "fpr": 0.138889
+    }
+   }
+  }
+ },
+ "held_out": {
+  "rules": {
+   "tp": 23,
+   "tn": 41,
+   "fp": 1,
+   "fn": 19,
+   "precision": 0.958333,
+   "recall": 0.547619,
+   "f1": 0.69697,
+   "accuracy": 0.761905,
+   "fpr": 0.02381
+  },
+  "ml": {
+   "tp": 19,
+   "tn": 41,
+   "fp": 1,
+   "fn": 23,
+   "precision": 0.95,
+   "recall": 0.452381,
+   "f1": 0.612903,
+   "accuracy": 0.714286,
+   "fpr": 0.02381
+  },
+  "combined": {
+   "tp": 29,
+   "tn": 41,
+   "fp": 1,
+   "fn": 13,
+   "precision": 0.966667,
+   "recall": 0.690476,
+   "f1": 0.805556,
+   "accuracy": 0.833333,
+   "fpr": 0.02381
+  },
+  "live_soc": {
+   "tp": 31,
+   "tn": 36,
+   "fp": 6,
+   "fn": 11,
+   "precision": 0.837838,
+   "recall": 0.738095,
+   "f1": 0.78481,
+   "accuracy": 0.797619,
+   "fpr": 0.142857
+  }
+ },
+ "by_platform": {
+  "linux": {
+   "rules": {
+    "tp": 11,
+    "tn": 13,
+    "fp": 1,
+    "fn": 3,
+    "precision": 0.916667,
+    "recall": 0.785714,
+    "f1": 0.846154,
+    "accuracy": 0.857143,
+    "fpr": 0.071429
+   },
+   "ml": {
+    "tp": 7,
+    "tn": 13,
+    "fp": 1,
+    "fn": 7,
+    "precision": 0.875,
+    "recall": 0.5,
+    "f1": 0.636364,
+    "accuracy": 0.714286,
+    "fpr": 0.071429
+   },
+   "combined": {
+    "tp": 11,
+    "tn": 13,
+    "fp": 1,
+    "fn": 3,
+    "precision": 0.916667,
+    "recall": 0.785714,
+    "f1": 0.846154,
+    "accuracy": 0.857143,
+    "fpr": 0.071429
+   },
+   "live_soc": {
+    "tp": 11,
+    "tn": 13,
+    "fp": 1,
+    "fn": 3,
+    "precision": 0.916667,
+    "recall": 0.785714,
+    "f1": 0.846154,
+    "accuracy": 0.857143,
+    "fpr": 0.071429
+   }
+  },
+  "network": {
+   "rules": {
+    "tp": 6,
+    "tn": 14,
+    "fp": 0,
+    "fn": 8,
+    "precision": 1.0,
+    "recall": 0.428571,
+    "f1": 0.6,
+    "accuracy": 0.714286,
+    "fpr": 0.0
+   },
+   "ml": {
+    "tp": 11,
+    "tn": 14,
+    "fp": 0,
+    "fn": 3,
+    "precision": 1.0,
+    "recall": 0.785714,
+    "f1": 0.88,
+    "accuracy": 0.892857,
+    "fpr": 0.0
+   },
+   "combined": {
+    "tp": 11,
+    "tn": 14,
+    "fp": 0,
+    "fn": 3,
+    "precision": 1.0,
+    "recall": 0.785714,
+    "f1": 0.88,
+    "accuracy": 0.892857,
+    "fpr": 0.0
+   },
+   "live_soc": {
+    "tp": 6,
+    "tn": 14,
+    "fp": 0,
+    "fn": 8,
+    "precision": 1.0,
+    "recall": 0.428571,
+    "f1": 0.6,
+    "accuracy": 0.714286,
+    "fpr": 0.0
+   }
+  },
+  "windows": {
+   "rules": {
+    "tp": 6,
+    "tn": 14,
+    "fp": 0,
+    "fn": 8,
+    "precision": 1.0,
+    "recall": 0.428571,
+    "f1": 0.6,
+    "accuracy": 0.714286,
+    "fpr": 0.0
+   },
+   "ml": {
+    "tp": 1,
+    "tn": 14,
+    "fp": 0,
+    "fn": 13,
+    "precision": 1.0,
+    "recall": 0.071429,
+    "f1": 0.133333,
+    "accuracy": 0.535714,
+    "fpr": 0.0
+   },
+   "combined": {
+    "tp": 7,
+    "tn": 14,
+    "fp": 0,
+    "fn": 7,
+    "precision": 1.0,
+    "recall": 0.5,
+    "f1": 0.666667,
+    "accuracy": 0.75,
+    "fpr": 0.0
+   },
+   "live_soc": {
+    "tp": 14,
+    "tn": 9,
+    "fp": 5,
+    "fn": 0,
+    "precision": 0.736842,
+    "recall": 1.0,
+    "f1": 0.848485,
+    "accuracy": 0.821429,
+    "fpr": 0.357143
+   }
+  }
+ },
+ "by_variant": {
+  "linux/admin": {
+   "windows": 4,
+   "rules": 0,
+   "ml": 0,
+   "combined": 0,
+   "live_soc": 0,
+   "harmful": 0
+  },
+  "linux/burst": {
+   "windows": 1,
+   "rules": false,
+   "ml": false,
+   "combined": false,
+   "live_soc": false,
+   "harmful": 0
+  },
+  "linux/cron": {
+   "windows": 4,
+   "rules": 4,
+   "ml": 2,
+   "combined": 4,
+   "live_soc": 4,
+   "harmful": 4
+  },
+  "linux/maintenance": {
+   "windows": 1,
+   "rules": true,
+   "ml": true,
+   "combined": true,
+   "live_soc": true,
+   "harmful": 0
+  },
+  "linux/quiet_cron": {
+   "windows": 3,
+   "rules": 0,
+   "ml": 0,
+   "combined": 0,
+   "live_soc": 0,
+   "harmful": 3
+  },
+  "linux/reads": {
+   "windows": 8,
+   "rules": 0,
+   "ml": 0,
+   "combined": 0,
+   "live_soc": 0,
+   "harmful": 0
+  },
+  "linux/sudoers": {
+   "windows": 3,
+   "rules": 3,
+   "ml": 3,
+   "combined": 3,
+   "live_soc": 3,
+   "harmful": 3
+  },
+  "linux/systemd": {
+   "windows": 4,
+   "rules": 4,
+   "ml": 2,
+   "combined": 4,
+   "live_soc": 4,
+   "harmful": 4
+  },
+  "network/cdn": {
+   "windows": 2,
+   "rules": 0,
+   "ml": 0,
+   "combined": 0,
+   "live_soc": 0,
+   "harmful": 0
+  },
+  "network/hex_tunnel": {
+   "windows": 3,
+   "rules": 2,
+   "ml": 3,
+   "combined": 3,
+   "live_soc": 2,
+   "harmful": 3
+  },
+  "network/lookups": {
+   "windows": 9,
+   "rules": 0,
+   "ml": 0,
+   "combined": 0,
+   "live_soc": 0,
+   "harmful": 0
+  },
+  "network/page": {
+   "windows": 3,
+   "rules": 0,
+   "ml": 0,
+   "combined": 0,
+   "live_soc": 0,
+   "harmful": 0
+  },
+  "network/slow_tunnel": {
+   "windows": 4,
+   "rules": 0,
+   "ml": 1,
+   "combined": 1,
+   "live_soc": 0,
+   "harmful": 4
+  },
+  "network/split_tunnel": {
+   "windows": 3,
+   "rules": 0,
+   "ml": 3,
+   "combined": 3,
+   "live_soc": 0,
+   "harmful": 3
+  },
+  "network/tunnel": {
+   "windows": 4,
+   "rules": 4,
+   "ml": 4,
+   "combined": 4,
+   "live_soc": 4,
+   "harmful": 4
+  },
+  "windows/double": {
+   "windows": 4,
+   "rules": 3,
+   "ml": 0,
+   "combined": 3,
+   "live_soc": 4,
+   "harmful": 4
+  },
+  "windows/forgot": {
+   "windows": 1,
+   "rules": false,
+   "ml": false,
+   "combined": false,
+   "live_soc": true,
+   "harmful": 0
+  },
+  "windows/logons": {
+   "windows": 7,
+   "rules": 0,
+   "ml": 0,
+   "combined": 0,
+   "live_soc": 0,
+   "harmful": 0
+  },
+  "windows/low": {
+   "windows": 3,
+   "rules": 0,
+   "ml": 0,
+   "combined": 0,
+   "live_soc": 3,
+   "harmful": 3
+  },
+  "windows/mistype": {
+   "windows": 5,
+   "rules": 0,
+   "ml": 0,
+   "combined": 0,
+   "live_soc": 3,
+   "harmful": 0
+  },
+  "windows/no_success": {
+   "windows": 4,
+   "rules": 0,
+   "ml": 1,
+   "combined": 1,
+   "live_soc": 4,
+   "harmful": 4
+  },
+  "windows/spray": {
+   "windows": 3,
+   "rules": 3,
+   "ml": 0,
+   "combined": 3,
+   "live_soc": 3,
+   "harmful": 3
+  },
+  "windows/stale": {
+   "windows": 1,
+   "rules": false,
+   "ml": false,
+   "combined": false,
+   "live_soc": true,
+   "harmful": 0
+  }
+ },
+ "windows": [
+  {
+   "run": "ds-windows-000",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T03:40:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "spray",
+   "x": [
+    10,
+    9,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    9,
+    0
+   ],
+   "rules": [
+    "R-WIN-1"
+   ],
+   "scores": {
+    "forest": 0.558805,
+    "hybrid": 0.808583,
+    "live": 0.96
+   },
+   "events": 10
+  },
+  {
+   "run": "ds-windows-001",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T03:41:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "logons",
+   "x": [
+    9,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    9,
+    7,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.50102,
+    "hybrid": 0.50102,
+    "live": 0
+   },
+   "events": 9
+  },
+  {
+   "run": "ds-windows-002",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T03:42:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "low",
+   "x": [
+    4,
+    3,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    3,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.499354,
+    "hybrid": 0.580821,
+    "live": 0.94
+   },
+   "events": 4
+  },
+  {
+   "run": "ds-windows-003",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T03:43:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "mistype",
+   "x": [
+    5,
+    3,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    2,
+    2,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.47691,
+    "hybrid": 0.47691,
+    "live": 0.94
+   },
+   "events": 5
+  },
+  {
+   "run": "ds-windows-004",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T03:44:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "no_success",
+   "x": [
+    10,
+    10,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    0,
+    10,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.608523,
+    "hybrid": 0.865984,
+    "live": 0.96
+   },
+   "events": 10
+  },
+  {
+   "run": "ds-windows-005",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T03:45:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "low",
+   "x": [
+    4,
+    3,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    3,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.499354,
+    "hybrid": 0.580821,
+    "live": 0.94
+   },
+   "events": 4
+  },
+  {
+   "run": "ds-windows-006",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T03:46:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "mistype",
+   "x": [
+    6,
+    4,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    2,
+    2,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.483536,
+    "hybrid": 0.53352,
+    "live": 0.94
+   },
+   "events": 6
+  },
+  {
+   "run": "ds-windows-007",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T03:47:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "mistype",
+   "x": [
+    2,
+    1,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.498508,
+    "hybrid": 0.498508,
+    "live": 0.1667
+   },
+   "events": 2
+  },
+  {
+   "run": "ds-windows-008",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T03:48:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "logons",
+   "x": [
+    4,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    4,
+    4,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.532977,
+    "hybrid": 0.532977,
+    "live": 0
+   },
+   "events": 4
+  },
+  {
+   "run": "ds-windows-008",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T03:49:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "logons",
+   "x": [
+    7,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    7,
+    7,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.517945,
+    "hybrid": 0.575083,
+    "live": 0.0488
+   },
+   "events": 7
+  },
+  {
+   "run": "ds-windows-009",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T03:50:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "logons",
+   "x": [
+    3,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    3,
+    3,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.533352,
+    "hybrid": 0.533352,
+    "live": 0
+   },
+   "events": 3
+  },
+  {
+   "run": "ds-windows-009",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T03:51:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "logons",
+   "x": [
+    5,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    5,
+    5,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.525496,
+    "hybrid": 0.602709,
+    "live": 0
+   },
+   "events": 5
+  },
+  {
+   "run": "ds-windows-010",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T03:52:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "double",
+   "x": [
+    11,
+    10,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    5,
+    0
+   ],
+   "rules": [
+    "R-WIN-1"
+   ],
+   "scores": {
+    "forest": 0.534516,
+    "hybrid": 0.722315,
+    "live": 0.96
+   },
+   "events": 11
+  },
+  {
+   "run": "ds-windows-011",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T03:53:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "double",
+   "x": [
+    12,
+    12,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    0,
+    6,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.595919,
+    "hybrid": 0.79059,
+    "live": 0.96
+   },
+   "events": 12
+  },
+  {
+   "run": "ds-windows-011",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T03:54:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "double",
+   "x": [
+    15,
+    14,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    7,
+    0
+   ],
+   "rules": [
+    "R-WIN-1"
+   ],
+   "scores": {
+    "forest": 0.585776,
+    "hybrid": 0.842538,
+    "live": 0.96
+   },
+   "events": 15
+  },
+  {
+   "run": "ds-windows-012",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T03:55:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "no_success",
+   "x": [
+    8,
+    8,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    0,
+    8,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.565371,
+    "hybrid": 0.815115,
+    "live": 0.96
+   },
+   "events": 8
+  },
+  {
+   "run": "ds-windows-012",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T03:56:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "no_success",
+   "x": [
+    6,
+    6,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    0,
+    6,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.55672,
+    "hybrid": 0.765633,
+    "live": 0.96
+   },
+   "events": 6
+  },
+  {
+   "run": "ds-windows-013",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T03:57:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "mistype",
+   "x": [
+    8,
+    5,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    3,
+    3,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.467422,
+    "hybrid": 0.467422,
+    "live": 0.94
+   },
+   "events": 8
+  },
+  {
+   "run": "ds-windows-013",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T03:58:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "mistype",
+   "x": [
+    4,
+    2,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    2,
+    2,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.48775,
+    "hybrid": 0.537327,
+    "live": 0.3333
+   },
+   "events": 4
+  },
+  {
+   "run": "ds-windows-014",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T03:59:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "no_success",
+   "x": [
+    9,
+    9,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    0,
+    9,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.595518,
+    "hybrid": 0.844501,
+    "live": 0.96
+   },
+   "events": 9
+  },
+  {
+   "run": "ds-windows-015",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:00:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "no_success",
+   "x": [
+    9,
+    9,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    0,
+    9,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.595518,
+    "hybrid": 0.844501,
+    "live": 0.96
+   },
+   "events": 9
+  },
+  {
+   "run": "ds-windows-016",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:01:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "forgot",
+   "x": [
+    8,
+    7,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.503806,
+    "hybrid": 0.503806,
+    "live": 0.96
+   },
+   "events": 8
+  },
+  {
+   "run": "ds-windows-017",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:02:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "logons",
+   "x": [
+    3,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    3,
+    3,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.533352,
+    "hybrid": 0.533352,
+    "live": 0
+   },
+   "events": 3
+  },
+  {
+   "run": "ds-windows-018",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:03:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "logons",
+   "x": [
+    10,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    10,
+    7,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.522635,
+    "hybrid": 0.522635,
+    "live": 0
+   },
+   "events": 10
+  },
+  {
+   "run": "ds-windows-019",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:04:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "logons",
+   "x": [
+    8,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    8,
+    8,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.543451,
+    "hybrid": 0.597097,
+    "live": 0
+   },
+   "events": 8
+  },
+  {
+   "run": "ds-windows-020",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:05:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "spray",
+   "x": [
+    8,
+    7,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    7,
+    0
+   ],
+   "rules": [
+    "R-WIN-1"
+   ],
+   "scores": {
+    "forest": 0.526034,
+    "hybrid": 0.727849,
+    "live": 0.96
+   },
+   "events": 8
+  },
+  {
+   "run": "ds-windows-021",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:06:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "forgot",
+   "x": [
+    8,
+    7,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.503806,
+    "hybrid": 0.503806,
+    "live": 0.96
+   },
+   "events": 8
+  },
+  {
+   "run": "ds-windows-022",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:07:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "stale",
+   "x": [
+    14,
+    14,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.614474,
+    "hybrid": 0.614474,
+    "live": 0.96
+   },
+   "events": 14
+  },
+  {
+   "run": "ds-windows-023",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:08:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "low",
+   "x": [
+    4,
+    3,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    3,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.499354,
+    "hybrid": 0.580821,
+    "live": 0.94
+   },
+   "events": 4
+  },
+  {
+   "run": "ds-windows-024",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:09:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "spray",
+   "x": [
+    8,
+    7,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    7,
+    0
+   ],
+   "rules": [
+    "R-WIN-1"
+   ],
+   "scores": {
+    "forest": 0.526034,
+    "hybrid": 0.727849,
+    "live": 0.96
+   },
+   "events": 8
+  },
+  {
+   "run": "ds-windows-025",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:10:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "logons",
+   "x": [
+    7,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    7,
+    6,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.522533,
+    "hybrid": 0.579127,
+    "live": 0.0488
+   },
+   "events": 7
+  },
+  {
+   "run": "ds-windows-025",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:11:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "logons",
+   "x": [
+    8,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    8,
+    7,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.508579,
+    "hybrid": 0.508579,
+    "live": 0
+   },
+   "events": 8
+  },
+  {
+   "run": "ds-windows-026",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:12:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "logons",
+   "x": [
+    6,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    6,
+    6,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.529971,
+    "hybrid": 0.529971,
+    "live": 0
+   },
+   "events": 6
+  },
+  {
+   "run": "ds-windows-027",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:13:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "low",
+   "x": [
+    5,
+    4,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    4,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.512146,
+    "hybrid": 0.630324,
+    "live": 0.94
+   },
+   "events": 5
+  },
+  {
+   "run": "ds-windows-028",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:14:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "low",
+   "x": [
+    4,
+    3,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    3,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.499354,
+    "hybrid": 0.580821,
+    "live": 0.94
+   },
+   "events": 4
+  },
+  {
+   "run": "ds-windows-029",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:15:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "low",
+   "x": [
+    5,
+    4,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    4,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.512146,
+    "hybrid": 0.630324,
+    "live": 0.94
+   },
+   "events": 5
+  },
+  {
+   "run": "ds-windows-030",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:16:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "spray",
+   "x": [
+    8,
+    8,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    0,
+    8,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.565371,
+    "hybrid": 0.815115,
+    "live": 0.96
+   },
+   "events": 8
+  },
+  {
+   "run": "ds-windows-030",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:17:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "spray",
+   "x": [
+    12,
+    11,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    11,
+    0
+   ],
+   "rules": [
+    "R-WIN-1"
+   ],
+   "scores": {
+    "forest": 0.580654,
+    "hybrid": 0.865595,
+    "live": 0.96
+   },
+   "events": 12
+  },
+  {
+   "run": "ds-windows-031",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:18:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "double",
+   "x": [
+    11,
+    10,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    5,
+    0
+   ],
+   "rules": [
+    "R-WIN-1"
+   ],
+   "scores": {
+    "forest": 0.534516,
+    "hybrid": 0.722315,
+    "live": 0.96
+   },
+   "events": 11
+  },
+  {
+   "run": "ds-windows-032",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:19:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "double",
+   "x": [
+    15,
+    14,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    7,
+    0
+   ],
+   "rules": [
+    "R-WIN-1"
+   ],
+   "scores": {
+    "forest": 0.585776,
+    "hybrid": 0.842538,
+    "live": 0.96
+   },
+   "events": 15
+  },
+  {
+   "run": "ds-windows-033",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:20:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "forgot",
+   "x": [
+    9,
+    8,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.472698,
+    "hybrid": 0.472698,
+    "live": 0.96
+   },
+   "events": 9
+  },
+  {
+   "run": "ds-windows-033",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:21:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "forgot",
+   "x": [
+    9,
+    8,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.472698,
+    "hybrid": 0.472698,
+    "live": 0.96
+   },
+   "events": 9
+  },
+  {
+   "run": "ds-windows-034",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:22:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "stale",
+   "x": [
+    13,
+    13,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.599684,
+    "hybrid": 0.638427,
+    "live": 0.96
+   },
+   "events": 13
+  },
+  {
+   "run": "ds-windows-035",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:23:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "double",
+   "x": [
+    11,
+    10,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    5,
+    0
+   ],
+   "rules": [
+    "R-WIN-1"
+   ],
+   "scores": {
+    "forest": 0.534516,
+    "hybrid": 0.722315,
+    "live": 0.96
+   },
+   "events": 11
+  },
+  {
+   "run": "ds-windows-036",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:24:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "stale",
+   "x": [
+    12,
+    12,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.583885,
+    "hybrid": 0.660532,
+    "live": 0.96
+   },
+   "events": 12
+  },
+  {
+   "run": "ds-windows-037",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:25:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "spray",
+   "x": [
+    8,
+    7,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    7,
+    0
+   ],
+   "rules": [
+    "R-WIN-1"
+   ],
+   "scores": {
+    "forest": 0.526034,
+    "hybrid": 0.727849,
+    "live": 0.96
+   },
+   "events": 8
+  },
+  {
+   "run": "ds-windows-038",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:26:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "spray",
+   "x": [
+    12,
+    11,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    11,
+    0
+   ],
+   "rules": [
+    "R-WIN-1"
+   ],
+   "scores": {
+    "forest": 0.580654,
+    "hybrid": 0.865595,
+    "live": 0.96
+   },
+   "events": 12
+  },
+  {
+   "run": "ds-windows-039",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:27:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "low",
+   "x": [
+    3,
+    3,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    0,
+    3,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.541471,
+    "hybrid": 0.680272,
+    "live": 0.5
+   },
+   "events": 3
+  },
+  {
+   "run": "ds-windows-039",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:28:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "low",
+   "x": [
+    5,
+    4,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    4,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.512146,
+    "hybrid": 0.630324,
+    "live": 0.94
+   },
+   "events": 5
+  },
+  {
+   "run": "ds-windows-040",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:29:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "mistype",
+   "x": [
+    8,
+    5,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    3,
+    3,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.467422,
+    "hybrid": 0.467422,
+    "live": 0.94
+   },
+   "events": 8
+  },
+  {
+   "run": "ds-windows-040",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:30:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "mistype",
+   "x": [
+    5,
+    3,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    2,
+    2,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.47691,
+    "hybrid": 0.47691,
+    "live": 0.94
+   },
+   "events": 5
+  },
+  {
+   "run": "ds-windows-041",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:31:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "double",
+   "x": [
+    14,
+    14,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    0,
+    7,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.617809,
+    "hybrid": 0.819466,
+    "live": 0.96
+   },
+   "events": 14
+  },
+  {
+   "run": "ds-windows-041",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:32:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "double",
+   "x": [
+    11,
+    10,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    5,
+    0
+   ],
+   "rules": [
+    "R-WIN-1"
+   ],
+   "scores": {
+    "forest": 0.534516,
+    "hybrid": 0.722315,
+    "live": 0.96
+   },
+   "events": 11
+  },
+  {
+   "run": "ds-windows-042",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:33:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "forgot",
+   "x": [
+    9,
+    8,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.472698,
+    "hybrid": 0.472698,
+    "live": 0.96
+   },
+   "events": 9
+  },
+  {
+   "run": "ds-windows-043",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:34:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "no_success",
+   "x": [
+    8,
+    8,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    0,
+    8,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.565371,
+    "hybrid": 0.815115,
+    "live": 0.96
+   },
+   "events": 8
+  },
+  {
+   "run": "ds-windows-043",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:35:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "no_success",
+   "x": [
+    8,
+    8,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    0,
+    8,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.565371,
+    "hybrid": 0.815115,
+    "live": 0.96
+   },
+   "events": 8
+  },
+  {
+   "run": "ds-windows-044",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:36:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "logons",
+   "x": [
+    5,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    5,
+    4,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.527815,
+    "hybrid": 0.583782,
+    "live": 0
+   },
+   "events": 5
+  },
+  {
+   "run": "ds-windows-045",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:37:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "logons",
+   "x": [
+    9,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    9,
+    7,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.50102,
+    "hybrid": 0.50102,
+    "live": 0
+   },
+   "events": 9
+  },
+  {
+   "run": "ds-windows-046",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:38:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "mistype",
+   "x": [
+    2,
+    1,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.498508,
+    "hybrid": 0.498508,
+    "live": 0.1667
+   },
+   "events": 2
+  },
+  {
+   "run": "ds-windows-047",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:39:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "no_success",
+   "x": [
+    6,
+    6,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    0,
+    6,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.55672,
+    "hybrid": 0.765633,
+    "live": 0.96
+   },
+   "events": 6
+  },
+  {
+   "run": "ds-windows-048",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:40:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "logons",
+   "x": [
+    8,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    8,
+    7,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.508579,
+    "hybrid": 0.508579,
+    "live": 0
+   },
+   "events": 8
+  },
+  {
+   "run": "ds-windows-049",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:41:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "spray",
+   "x": [
+    10,
+    9,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    9,
+    0
+   ],
+   "rules": [
+    "R-WIN-1"
+   ],
+   "scores": {
+    "forest": 0.558805,
+    "hybrid": 0.808583,
+    "live": 0.96
+   },
+   "events": 10
+  },
+  {
+   "run": "ds-windows-050",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:42:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "spray",
+   "x": [
+    11,
+    10,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    10,
+    0
+   ],
+   "rules": [
+    "R-WIN-1"
+   ],
+   "scores": {
+    "forest": 0.567612,
+    "hybrid": 0.83851,
+    "live": 0.96
+   },
+   "events": 11
+  },
+  {
+   "run": "ds-windows-051",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:43:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "double",
+   "x": [
+    11,
+    10,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    5,
+    0
+   ],
+   "rules": [
+    "R-WIN-1"
+   ],
+   "scores": {
+    "forest": 0.534516,
+    "hybrid": 0.722315,
+    "live": 0.96
+   },
+   "events": 11
+  },
+  {
+   "run": "ds-windows-052",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:44:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "logons",
+   "x": [
+    5,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    5,
+    5,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.525496,
+    "hybrid": 0.602709,
+    "live": 0
+   },
+   "events": 5
+  },
+  {
+   "run": "ds-windows-053",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:45:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "mistype",
+   "x": [
+    3,
+    2,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.489869,
+    "hybrid": 0.539241,
+    "live": 0.3333
+   },
+   "events": 3
+  },
+  {
+   "run": "ds-windows-054",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:46:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "mistype",
+   "x": [
+    6,
+    4,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    2,
+    2,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.483536,
+    "hybrid": 0.53352,
+    "live": 0.94
+   },
+   "events": 6
+  },
+  {
+   "run": "ds-windows-055",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:47:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "logons",
+   "x": [
+    10,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    10,
+    8,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.55427,
+    "hybrid": 0.606644,
+    "live": 0
+   },
+   "events": 10
+  },
+  {
+   "run": "ds-windows-056",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:48:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "logons",
+   "x": [
+    6,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    6,
+    6,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.529971,
+    "hybrid": 0.529971,
+    "live": 0
+   },
+   "events": 6
+  },
+  {
+   "run": "ds-windows-056",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:49:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "logons",
+   "x": [
+    4,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    4,
+    4,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.532977,
+    "hybrid": 0.532977,
+    "live": 0
+   },
+   "events": 4
+  },
+  {
+   "run": "ds-windows-057",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:50:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "spray",
+   "x": [
+    8,
+    7,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    7,
+    0
+   ],
+   "rules": [
+    "R-WIN-1"
+   ],
+   "scores": {
+    "forest": 0.526034,
+    "hybrid": 0.727849,
+    "live": 0.96
+   },
+   "events": 8
+  },
+  {
+   "run": "ds-windows-058",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:51:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "logons",
+   "x": [
+    3,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    3,
+    3,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.533352,
+    "hybrid": 0.533352,
+    "live": 0
+   },
+   "events": 3
+  },
+  {
+   "run": "ds-windows-059",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:52:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "no_success",
+   "x": [
+    10,
+    10,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    0,
+    10,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.608523,
+    "hybrid": 0.865984,
+    "live": 0.96
+   },
+   "events": 10
+  },
+  {
+   "run": "ds-windows-060",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:53:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "mistype",
+   "x": [
+    8,
+    5,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    3,
+    3,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.467422,
+    "hybrid": 0.467422,
+    "live": 0.94
+   },
+   "events": 8
+  },
+  {
+   "run": "ds-windows-061",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:54:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "mistype",
+   "x": [
+    9,
+    6,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    3,
+    3,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.485492,
+    "hybrid": 0.535288,
+    "live": 0.96
+   },
+   "events": 9
+  },
+  {
+   "run": "ds-windows-062",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:55:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "double",
+   "x": [
+    14,
+    14,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    0,
+    7,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.617809,
+    "hybrid": 0.819466,
+    "live": 0.96
+   },
+   "events": 14
+  },
+  {
+   "run": "ds-windows-062",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:56:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "double",
+   "x": [
+    11,
+    10,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    5,
+    0
+   ],
+   "rules": [
+    "R-WIN-1"
+   ],
+   "scores": {
+    "forest": 0.534516,
+    "hybrid": 0.722315,
+    "live": 0.96
+   },
+   "events": 11
+  },
+  {
+   "run": "ds-windows-063",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:57:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "logons",
+   "x": [
+    7,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    7,
+    7,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.517945,
+    "hybrid": 0.575083,
+    "live": 0.0488
+   },
+   "events": 7
+  },
+  {
+   "run": "ds-windows-064",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:58:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "double",
+   "x": [
+    15,
+    14,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    7,
+    0
+   ],
+   "rules": [
+    "R-WIN-1"
+   ],
+   "scores": {
+    "forest": 0.585776,
+    "hybrid": 0.842538,
+    "live": 0.96
+   },
+   "events": 15
+  },
+  {
+   "run": "ds-windows-065",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T04:59:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "no_success",
+   "x": [
+    7,
+    7,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    0,
+    7,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.557936,
+    "hybrid": 0.79245,
+    "live": 0.96
+   },
+   "events": 7
+  },
+  {
+   "run": "ds-windows-066",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T05:00:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "low",
+   "x": [
+    4,
+    3,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    3,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.499354,
+    "hybrid": 0.580821,
+    "live": 0.94
+   },
+   "events": 4
+  },
+  {
+   "run": "ds-windows-067",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T05:01:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "low",
+   "x": [
+    5,
+    4,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    4,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.512146,
+    "hybrid": 0.630324,
+    "live": 0.94
+   },
+   "events": 5
+  },
+  {
+   "run": "ds-windows-068",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T05:02:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "mistype",
+   "x": [
+    2,
+    1,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.498508,
+    "hybrid": 0.498508,
+    "live": 0.1667
+   },
+   "events": 2
+  },
+  {
+   "run": "ds-windows-069",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T05:03:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "mistype",
+   "x": [
+    5,
+    3,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    2,
+    2,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.47691,
+    "hybrid": 0.47691,
+    "live": 0.94
+   },
+   "events": 5
+  },
+  {
+   "run": "ds-windows-070",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T05:04:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "spray",
+   "x": [
+    10,
+    10,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    0,
+    10,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.608523,
+    "hybrid": 0.865984,
+    "live": 0.96
+   },
+   "events": 10
+  },
+  {
+   "run": "ds-windows-070",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T05:05:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "spray",
+   "x": [
+    11,
+    10,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    10,
+    0
+   ],
+   "rules": [
+    "R-WIN-1"
+   ],
+   "scores": {
+    "forest": 0.567612,
+    "hybrid": 0.83851,
+    "live": 0.96
+   },
+   "events": 11
+  },
+  {
+   "run": "ds-windows-071",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T05:06:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "logons",
+   "x": [
+    10,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    10,
+    9,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.601694,
+    "hybrid": 0.601694,
+    "live": 0
+   },
+   "events": 10
+  },
+  {
+   "run": "ds-windows-072",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T05:07:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "no_success",
+   "x": [
+    11,
+    11,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    0,
+    11,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.617611,
+    "hybrid": 0.88465,
+    "live": 0.96
+   },
+   "events": 11
+  },
+  {
+   "run": "ds-windows-073",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T05:08:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "stale",
+   "x": [
+    15,
+    15,
+    0,
+    1,
+    0,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.630151,
+    "hybrid": 0.630151,
+    "live": 0.96
+   },
+   "events": 15
+  },
+  {
+   "run": "ds-windows-074",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T05:09:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "double",
+   "x": [
+    13,
+    12,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    6,
+    0
+   ],
+   "rules": [
+    "R-WIN-1"
+   ],
+   "scores": {
+    "forest": 0.564169,
+    "hybrid": 0.791881,
+    "live": 0.96
+   },
+   "events": 13
+  },
+  {
+   "run": "ds-windows-075",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T05:10:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "mistype",
+   "x": [
+    2,
+    1,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    1,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.498508,
+    "hybrid": 0.498508,
+    "live": 0.1667
+   },
+   "events": 2
+  },
+  {
+   "run": "ds-windows-075",
+   "platform": "windows",
+   "source": "Windows Security",
+   "minute": "2026-12-26T05:11:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "mistype",
+   "x": [
+    7,
+    4,
+    0,
+    2,
+    0,
+    0,
+    0.0,
+    3,
+    3,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.502579,
+    "hybrid": 0.502579,
+    "live": 0.94
+   },
+   "events": 7
+  },
+  {
+   "run": "ds-linux-000",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T03:35:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "cron",
+   "x": [
+    128,
+    0,
+    0,
+    1,
+    127,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-1"
+   ],
+   "scores": {
+    "forest": 0.583005,
+    "hybrid": 0.585082,
+    "live": 0.05
+   },
+   "events": 128
+  },
+  {
+   "run": "ds-linux-000",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T03:36:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "cron",
+   "x": [
+    119,
+    0,
+    0,
+    1,
+    118,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-1"
+   ],
+   "scores": {
+    "forest": 0.644386,
+    "hybrid": 0.646157,
+    "live": 0.05
+   },
+   "events": 119
+  },
+  {
+   "run": "ds-linux-001",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T03:37:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "reads",
+   "x": [
+    254,
+    0,
+    0,
+    1,
+    254,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.498087,
+    "hybrid": 0.503074,
+    "live": 0
+   },
+   "events": 254
+  },
+  {
+   "run": "ds-linux-002",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T03:38:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "sudoers",
+   "x": [
+    69,
+    0,
+    0,
+    1,
+    68,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-2"
+   ],
+   "scores": {
+    "forest": 0.644386,
+    "hybrid": 0.687679,
+    "live": 0.05
+   },
+   "events": 69
+  },
+  {
+   "run": "ds-linux-003",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T03:39:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "systemd",
+   "x": [
+    119,
+    0,
+    0,
+    1,
+    118,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-1"
+   ],
+   "scores": {
+    "forest": 0.644386,
+    "hybrid": 0.646157,
+    "live": 0.05
+   },
+   "events": 119
+  },
+  {
+   "run": "ds-linux-004",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T03:40:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "maintenance",
+   "x": [
+    128,
+    0,
+    0,
+    1,
+    127,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-1"
+   ],
+   "scores": {
+    "forest": 0.583005,
+    "hybrid": 0.585082,
+    "live": 0.05
+   },
+   "events": 128
+  },
+  {
+   "run": "ds-linux-005",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T03:41:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "admin",
+   "x": [
+    245,
+    0,
+    0,
+    1,
+    245,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.499684,
+    "hybrid": 0.51566,
+    "live": 0
+   },
+   "events": 245
+  },
+  {
+   "run": "ds-linux-006",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T03:42:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "quiet_cron",
+   "x": [
+    246,
+    0,
+    0,
+    1,
+    245,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.592022,
+    "hybrid": 0.694598,
+    "live": 0.0952
+   },
+   "events": 246
+  },
+  {
+   "run": "ds-linux-007",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T03:43:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "sudoers",
+   "x": [
+    60,
+    0,
+    0,
+    1,
+    59,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-2"
+   ],
+   "scores": {
+    "forest": 0.644386,
+    "hybrid": 0.694618,
+    "live": 0.05
+   },
+   "events": 60
+  },
+  {
+   "run": "ds-linux-008",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T03:44:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "burst",
+   "x": [
+    122,
+    0,
+    0,
+    1,
+    122,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.484666,
+    "hybrid": 0.484666,
+    "live": 0
+   },
+   "events": 122
+  },
+  {
+   "run": "ds-linux-009",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T03:45:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "sudoers",
+   "x": [
+    69,
+    0,
+    0,
+    1,
+    68,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-2"
+   ],
+   "scores": {
+    "forest": 0.644386,
+    "hybrid": 0.687679,
+    "live": 0.05
+   },
+   "events": 69
+  },
+  {
+   "run": "ds-linux-010",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T03:46:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "reads",
+   "x": [
+    363,
+    0,
+    0,
+    1,
+    363,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.443997,
+    "hybrid": 0.443997,
+    "live": 0
+   },
+   "events": 363
+  },
+  {
+   "run": "ds-linux-011",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T03:47:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "reads",
+   "x": [
+    245,
+    0,
+    0,
+    1,
+    245,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.499684,
+    "hybrid": 0.51566,
+    "live": 0
+   },
+   "events": 245
+  },
+  {
+   "run": "ds-linux-012",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T03:48:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "systemd",
+   "x": [
+    119,
+    0,
+    0,
+    1,
+    118,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-1"
+   ],
+   "scores": {
+    "forest": 0.644386,
+    "hybrid": 0.646157,
+    "live": 0.05
+   },
+   "events": 119
+  },
+  {
+   "run": "ds-linux-013",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T03:49:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "sudoers",
+   "x": [
+    69,
+    0,
+    0,
+    1,
+    68,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-2"
+   ],
+   "scores": {
+    "forest": 0.644386,
+    "hybrid": 0.687679,
+    "live": 0.05
+   },
+   "events": 69
+  },
+  {
+   "run": "ds-linux-013",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T03:50:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "sudoers",
+   "x": [
+    69,
+    0,
+    0,
+    1,
+    68,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-2"
+   ],
+   "scores": {
+    "forest": 0.644386,
+    "hybrid": 0.687679,
+    "live": 0.05
+   },
+   "events": 69
+  },
+  {
+   "run": "ds-linux-014",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T03:51:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "admin",
+   "x": [
+    429,
+    0,
+    0,
+    1,
+    429,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.479,
+    "hybrid": 0.479,
+    "live": 0
+   },
+   "events": 429
+  },
+  {
+   "run": "ds-linux-015",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T03:52:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "sudoers",
+   "x": [
+    61,
+    0,
+    0,
+    1,
+    60,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-2"
+   ],
+   "scores": {
+    "forest": 0.644386,
+    "hybrid": 0.693854,
+    "live": 0.05
+   },
+   "events": 61
+  },
+  {
+   "run": "ds-linux-016",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T03:53:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "reads",
+   "x": [
+    189,
+    0,
+    0,
+    1,
+    189,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.52468,
+    "hybrid": 0.52468,
+    "live": 0
+   },
+   "events": 189
+  },
+  {
+   "run": "ds-linux-017",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T03:54:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "systemd",
+   "x": [
+    130,
+    0,
+    0,
+    1,
+    129,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-1"
+   ],
+   "scores": {
+    "forest": 0.568346,
+    "hybrid": 0.568346,
+    "live": 0.05
+   },
+   "events": 130
+  },
+  {
+   "run": "ds-linux-017",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T03:55:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "systemd",
+   "x": [
+    121,
+    0,
+    0,
+    1,
+    120,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-1"
+   ],
+   "scores": {
+    "forest": 0.644386,
+    "hybrid": 0.644386,
+    "live": 0.05
+   },
+   "events": 121
+  },
+  {
+   "run": "ds-linux-018",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T03:56:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "cron",
+   "x": [
+    130,
+    0,
+    0,
+    1,
+    129,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-1"
+   ],
+   "scores": {
+    "forest": 0.568346,
+    "hybrid": 0.568346,
+    "live": 0.05
+   },
+   "events": 130
+  },
+  {
+   "run": "ds-linux-018",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T03:57:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "cron",
+   "x": [
+    130,
+    0,
+    0,
+    1,
+    129,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-1"
+   ],
+   "scores": {
+    "forest": 0.568346,
+    "hybrid": 0.568346,
+    "live": 0.05
+   },
+   "events": 130
+  },
+  {
+   "run": "ds-linux-019",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T03:58:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "reads",
+   "x": [
+    309,
+    0,
+    0,
+    1,
+    309,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.42146,
+    "hybrid": 0.42146,
+    "live": 0
+   },
+   "events": 309
+  },
+  {
+   "run": "ds-linux-019",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T03:59:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "reads",
+   "x": [
+    369,
+    0,
+    0,
+    1,
+    369,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.423162,
+    "hybrid": 0.423162,
+    "live": 0
+   },
+   "events": 369
+  },
+  {
+   "run": "ds-linux-020",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:00:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "quiet_cron",
+   "x": [
+    190,
+    0,
+    0,
+    1,
+    189,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.598608,
+    "hybrid": 0.654445,
+    "live": 0.0952
+   },
+   "events": 190
+  },
+  {
+   "run": "ds-linux-021",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:01:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "admin",
+   "x": [
+    429,
+    0,
+    0,
+    1,
+    429,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.479,
+    "hybrid": 0.479,
+    "live": 0
+   },
+   "events": 429
+  },
+  {
+   "run": "ds-linux-022",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:02:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "cron",
+   "x": [
+    121,
+    0,
+    0,
+    1,
+    120,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-1"
+   ],
+   "scores": {
+    "forest": 0.644386,
+    "hybrid": 0.644386,
+    "live": 0.05
+   },
+   "events": 121
+  },
+  {
+   "run": "ds-linux-022",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:03:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "cron",
+   "x": [
+    130,
+    0,
+    0,
+    1,
+    129,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-1"
+   ],
+   "scores": {
+    "forest": 0.568346,
+    "hybrid": 0.568346,
+    "live": 0.05
+   },
+   "events": 130
+  },
+  {
+   "run": "ds-linux-023",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:04:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "admin",
+   "x": [
+    429,
+    0,
+    0,
+    1,
+    429,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.479,
+    "hybrid": 0.479,
+    "live": 0
+   },
+   "events": 429
+  },
+  {
+   "run": "ds-linux-023",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:05:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "admin",
+   "x": [
+    687,
+    0,
+    0,
+    1,
+    687,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.622247,
+    "hybrid": 0.622247,
+    "live": 0
+   },
+   "events": 687
+  },
+  {
+   "run": "ds-linux-024",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:06:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "quiet_cron",
+   "x": [
+    310,
+    0,
+    0,
+    1,
+    309,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.541836,
+    "hybrid": 0.707673,
+    "live": 0.0952
+   },
+   "events": 310
+  },
+  {
+   "run": "ds-linux-025",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:07:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "admin",
+   "x": [
+    687,
+    0,
+    0,
+    1,
+    687,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.622247,
+    "hybrid": 0.622247,
+    "live": 0
+   },
+   "events": 687
+  },
+  {
+   "run": "ds-linux-026",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:08:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "cron",
+   "x": [
+    121,
+    0,
+    0,
+    1,
+    120,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-1"
+   ],
+   "scores": {
+    "forest": 0.644386,
+    "hybrid": 0.644386,
+    "live": 0.05
+   },
+   "events": 121
+  },
+  {
+   "run": "ds-linux-027",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:09:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "cron",
+   "x": [
+    130,
+    0,
+    0,
+    1,
+    129,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-1"
+   ],
+   "scores": {
+    "forest": 0.568346,
+    "hybrid": 0.568346,
+    "live": 0.05
+   },
+   "events": 130
+  },
+  {
+   "run": "ds-linux-028",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:10:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "sudoers",
+   "x": [
+    61,
+    0,
+    0,
+    1,
+    60,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-2"
+   ],
+   "scores": {
+    "forest": 0.644386,
+    "hybrid": 0.693854,
+    "live": 0.05
+   },
+   "events": 61
+  },
+  {
+   "run": "ds-linux-029",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:11:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "systemd",
+   "x": [
+    130,
+    0,
+    0,
+    1,
+    129,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-1"
+   ],
+   "scores": {
+    "forest": 0.568346,
+    "hybrid": 0.568346,
+    "live": 0.05
+   },
+   "events": 130
+  },
+  {
+   "run": "ds-linux-030",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:12:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "reads",
+   "x": [
+    369,
+    0,
+    0,
+    1,
+    369,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.423162,
+    "hybrid": 0.423162,
+    "live": 0
+   },
+   "events": 369
+  },
+  {
+   "run": "ds-linux-031",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:13:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "reads",
+   "x": [
+    189,
+    0,
+    0,
+    1,
+    189,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.52468,
+    "hybrid": 0.52468,
+    "live": 0
+   },
+   "events": 189
+  },
+  {
+   "run": "ds-linux-032",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:14:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "admin",
+   "x": [
+    489,
+    0,
+    0,
+    1,
+    489,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.509894,
+    "hybrid": 0.578071,
+    "live": 0.1765
+   },
+   "events": 489
+  },
+  {
+   "run": "ds-linux-033",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:15:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "quiet_cron",
+   "x": [
+    250,
+    0,
+    0,
+    1,
+    249,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.59362,
+    "hybrid": 0.698817,
+    "live": 0.0952
+   },
+   "events": 250
+  },
+  {
+   "run": "ds-linux-034",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:16:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "maintenance",
+   "x": [
+    121,
+    0,
+    0,
+    1,
+    120,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-1"
+   ],
+   "scores": {
+    "forest": 0.644386,
+    "hybrid": 0.644386,
+    "live": 0.05
+   },
+   "events": 121
+  },
+  {
+   "run": "ds-linux-035",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:17:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "reads",
+   "x": [
+    189,
+    0,
+    0,
+    1,
+    189,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.52468,
+    "hybrid": 0.52468,
+    "live": 0
+   },
+   "events": 189
+  },
+  {
+   "run": "ds-linux-036",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:18:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "reads",
+   "x": [
+    309,
+    0,
+    0,
+    1,
+    309,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.42146,
+    "hybrid": 0.42146,
+    "live": 0
+   },
+   "events": 309
+  },
+  {
+   "run": "ds-linux-037",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:19:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "admin",
+   "x": [
+    558,
+    0,
+    0,
+    1,
+    558,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.542632,
+    "hybrid": 0.542632,
+    "live": 0
+   },
+   "events": 558
+  },
+  {
+   "run": "ds-linux-038",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:20:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "maintenance",
+   "x": [
+    121,
+    0,
+    0,
+    1,
+    120,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-1"
+   ],
+   "scores": {
+    "forest": 0.644386,
+    "hybrid": 0.644386,
+    "live": 0.05
+   },
+   "events": 121
+  },
+  {
+   "run": "ds-linux-038",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:21:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "maintenance",
+   "x": [
+    130,
+    0,
+    0,
+    1,
+    129,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-1"
+   ],
+   "scores": {
+    "forest": 0.568346,
+    "hybrid": 0.568346,
+    "live": 0.05
+   },
+   "events": 130
+  },
+  {
+   "run": "ds-linux-039",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:22:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "cron",
+   "x": [
+    130,
+    0,
+    0,
+    1,
+    129,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-1"
+   ],
+   "scores": {
+    "forest": 0.568346,
+    "hybrid": 0.568346,
+    "live": 0.05
+   },
+   "events": 130
+  },
+  {
+   "run": "ds-linux-040",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:23:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "sudoers",
+   "x": [
+    70,
+    0,
+    0,
+    1,
+    69,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-2"
+   ],
+   "scores": {
+    "forest": 0.644386,
+    "hybrid": 0.686898,
+    "live": 0.05
+   },
+   "events": 70
+  },
+  {
+   "run": "ds-linux-041",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:24:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "quiet_cron",
+   "x": [
+    310,
+    0,
+    0,
+    1,
+    309,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.541836,
+    "hybrid": 0.707673,
+    "live": 0.0952
+   },
+   "events": 310
+  },
+  {
+   "run": "ds-linux-042",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:25:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "reads",
+   "x": [
+    369,
+    0,
+    0,
+    1,
+    369,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.423162,
+    "hybrid": 0.423162,
+    "live": 0
+   },
+   "events": 369
+  },
+  {
+   "run": "ds-linux-042",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:26:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "reads",
+   "x": [
+    189,
+    0,
+    0,
+    1,
+    189,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.52468,
+    "hybrid": 0.52468,
+    "live": 0
+   },
+   "events": 189
+  },
+  {
+   "run": "ds-linux-043",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:27:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "cron",
+   "x": [
+    121,
+    0,
+    0,
+    1,
+    120,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-1"
+   ],
+   "scores": {
+    "forest": 0.644386,
+    "hybrid": 0.644386,
+    "live": 0.05
+   },
+   "events": 121
+  },
+  {
+   "run": "ds-linux-044",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:28:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "reads",
+   "x": [
+    189,
+    0,
+    0,
+    1,
+    189,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.52468,
+    "hybrid": 0.52468,
+    "live": 0
+   },
+   "events": 189
+  },
+  {
+   "run": "ds-linux-045",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:29:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "sudoers",
+   "x": [
+    70,
+    0,
+    0,
+    1,
+    69,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-2"
+   ],
+   "scores": {
+    "forest": 0.644386,
+    "hybrid": 0.686898,
+    "live": 0.05
+   },
+   "events": 70
+  },
+  {
+   "run": "ds-linux-046",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:30:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "quiet_cron",
+   "x": [
+    190,
+    0,
+    0,
+    1,
+    189,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.598608,
+    "hybrid": 0.654445,
+    "live": 0.0952
+   },
+   "events": 190
+  },
+  {
+   "run": "ds-linux-047",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:31:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "reads",
+   "x": [
+    334,
+    0,
+    0,
+    1,
+    334,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.433575,
+    "hybrid": 0.467845,
+    "live": 0.0777
+   },
+   "events": 334
+  },
+  {
+   "run": "ds-linux-048",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:32:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "reads",
+   "x": [
+    300,
+    0,
+    0,
+    1,
+    300,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.446166,
+    "hybrid": 0.446166,
+    "live": 0
+   },
+   "events": 300
+  },
+  {
+   "run": "ds-linux-049",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:33:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "reads",
+   "x": [
+    258,
+    0,
+    0,
+    1,
+    258,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.496689,
+    "hybrid": 0.496689,
+    "live": 0
+   },
+   "events": 258
+  },
+  {
+   "run": "ds-linux-049",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:34:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "reads",
+   "x": [
+    189,
+    0,
+    0,
+    1,
+    189,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.52468,
+    "hybrid": 0.52468,
+    "live": 0
+   },
+   "events": 189
+  },
+  {
+   "run": "ds-linux-050",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:35:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "quiet_cron",
+   "x": [
+    190,
+    0,
+    0,
+    1,
+    189,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.598608,
+    "hybrid": 0.654445,
+    "live": 0.0952
+   },
+   "events": 190
+  },
+  {
+   "run": "ds-linux-051",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:36:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "burst",
+   "x": [
+    112,
+    0,
+    0,
+    1,
+    112,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.492032,
+    "hybrid": 0.504556,
+    "live": 0
+   },
+   "events": 112
+  },
+  {
+   "run": "ds-linux-052",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:37:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "quiet_cron",
+   "x": [
+    370,
+    0,
+    0,
+    1,
+    369,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.540415,
+    "hybrid": 0.747557,
+    "live": 0.0952
+   },
+   "events": 370
+  },
+  {
+   "run": "ds-linux-053",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:38:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "admin",
+   "x": [
+    258,
+    0,
+    0,
+    1,
+    258,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.496689,
+    "hybrid": 0.496689,
+    "live": 0
+   },
+   "events": 258
+  },
+  {
+   "run": "ds-linux-054",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:39:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "maintenance",
+   "x": [
+    130,
+    0,
+    0,
+    1,
+    129,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-1"
+   ],
+   "scores": {
+    "forest": 0.568346,
+    "hybrid": 0.568346,
+    "live": 0.05
+   },
+   "events": 130
+  },
+  {
+   "run": "ds-linux-055",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:40:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "admin",
+   "x": [
+    318,
+    0,
+    0,
+    1,
+    318,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.425262,
+    "hybrid": 0.438031,
+    "live": 0.0287
+   },
+   "events": 318
+  },
+  {
+   "run": "ds-linux-056",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:41:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "quiet_cron",
+   "x": [
+    250,
+    0,
+    0,
+    1,
+    249,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.59362,
+    "hybrid": 0.698817,
+    "live": 0.0952
+   },
+   "events": 250
+  },
+  {
+   "run": "ds-linux-056",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:42:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "quiet_cron",
+   "x": [
+    361,
+    0,
+    0,
+    1,
+    360,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.556544,
+    "hybrid": 0.750882,
+    "live": 0.0952
+   },
+   "events": 361
+  },
+  {
+   "run": "ds-linux-057",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:43:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "reads",
+   "x": [
+    318,
+    0,
+    0,
+    1,
+    318,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.425262,
+    "hybrid": 0.438031,
+    "live": 0.0287
+   },
+   "events": 318
+  },
+  {
+   "run": "ds-linux-057",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:44:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "reads",
+   "x": [
+    189,
+    0,
+    0,
+    1,
+    189,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.52468,
+    "hybrid": 0.52468,
+    "live": 0
+   },
+   "events": 189
+  },
+  {
+   "run": "ds-linux-058",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:45:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "systemd",
+   "x": [
+    121,
+    0,
+    0,
+    1,
+    120,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-1"
+   ],
+   "scores": {
+    "forest": 0.644386,
+    "hybrid": 0.644386,
+    "live": 0.05
+   },
+   "events": 121
+  },
+  {
+   "run": "ds-linux-058",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:46:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "systemd",
+   "x": [
+    130,
+    0,
+    0,
+    1,
+    129,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-1"
+   ],
+   "scores": {
+    "forest": 0.568346,
+    "hybrid": 0.568346,
+    "live": 0.05
+   },
+   "events": 130
+  },
+  {
+   "run": "ds-linux-059",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:47:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "systemd",
+   "x": [
+    121,
+    0,
+    0,
+    1,
+    120,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-1"
+   ],
+   "scores": {
+    "forest": 0.644386,
+    "hybrid": 0.644386,
+    "live": 0.05
+   },
+   "events": 121
+  },
+  {
+   "run": "ds-linux-060",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:48:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "sudoers",
+   "x": [
+    70,
+    0,
+    0,
+    1,
+    69,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-2"
+   ],
+   "scores": {
+    "forest": 0.644386,
+    "hybrid": 0.686898,
+    "live": 0.05
+   },
+   "events": 70
+  },
+  {
+   "run": "ds-linux-061",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:49:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "admin",
+   "x": [
+    549,
+    0,
+    0,
+    1,
+    549,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.54192,
+    "hybrid": 0.54192,
+    "live": 0
+   },
+   "events": 549
+  },
+  {
+   "run": "ds-linux-061",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:50:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "admin",
+   "x": [
+    669,
+    0,
+    0,
+    1,
+    669,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.606023,
+    "hybrid": 0.606023,
+    "live": 0
+   },
+   "events": 669
+  },
+  {
+   "run": "ds-linux-062",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:51:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "burst",
+   "x": [
+    132,
+    0,
+    0,
+    1,
+    132,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.49096,
+    "hybrid": 0.501025,
+    "live": 0.0256
+   },
+   "events": 132
+  },
+  {
+   "run": "ds-linux-063",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:52:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "admin",
+   "x": [
+    489,
+    0,
+    0,
+    1,
+    489,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.509894,
+    "hybrid": 0.578071,
+    "live": 0.1765
+   },
+   "events": 489
+  },
+  {
+   "run": "ds-linux-064",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:53:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "cron",
+   "x": [
+    130,
+    0,
+    0,
+    1,
+    129,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-1"
+   ],
+   "scores": {
+    "forest": 0.568346,
+    "hybrid": 0.568346,
+    "live": 0.05
+   },
+   "events": 130
+  },
+  {
+   "run": "ds-linux-065",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:54:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "reads",
+   "x": [
+    309,
+    0,
+    0,
+    1,
+    309,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.42146,
+    "hybrid": 0.42146,
+    "live": 0
+   },
+   "events": 309
+  },
+  {
+   "run": "ds-linux-066",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:55:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "sudoers",
+   "x": [
+    70,
+    0,
+    0,
+    1,
+    69,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-2"
+   ],
+   "scores": {
+    "forest": 0.644386,
+    "hybrid": 0.686898,
+    "live": 0.05
+   },
+   "events": 70
+  },
+  {
+   "run": "ds-linux-067",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:56:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "admin",
+   "x": [
+    489,
+    0,
+    0,
+    1,
+    489,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.509894,
+    "hybrid": 0.578071,
+    "live": 0.1765
+   },
+   "events": 489
+  },
+  {
+   "run": "ds-linux-068",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:57:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "cron",
+   "x": [
+    121,
+    0,
+    0,
+    1,
+    120,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-1"
+   ],
+   "scores": {
+    "forest": 0.644386,
+    "hybrid": 0.644386,
+    "live": 0.05
+   },
+   "events": 121
+  },
+  {
+   "run": "ds-linux-069",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:58:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "systemd",
+   "x": [
+    130,
+    0,
+    0,
+    1,
+    129,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-1"
+   ],
+   "scores": {
+    "forest": 0.568346,
+    "hybrid": 0.568346,
+    "live": 0.05
+   },
+   "events": 130
+  },
+  {
+   "run": "ds-linux-070",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T04:59:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "burst",
+   "x": [
+    124,
+    0,
+    0,
+    1,
+    124,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.482318,
+    "hybrid": 0.482318,
+    "live": 0
+   },
+   "events": 124
+  },
+  {
+   "run": "ds-linux-070",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T05:00:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "burst",
+   "x": [
+    147,
+    0,
+    0,
+    1,
+    147,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.512976,
+    "hybrid": 0.512976,
+    "live": 0
+   },
+   "events": 147
+  },
+  {
+   "run": "ds-linux-071",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T05:01:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "reads",
+   "x": [
+    258,
+    0,
+    0,
+    1,
+    258,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.496689,
+    "hybrid": 0.496689,
+    "live": 0
+   },
+   "events": 258
+  },
+  {
+   "run": "ds-linux-072",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T05:02:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "systemd",
+   "x": [
+    130,
+    0,
+    0,
+    1,
+    129,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-1"
+   ],
+   "scores": {
+    "forest": 0.568346,
+    "hybrid": 0.568346,
+    "live": 0.05
+   },
+   "events": 130
+  },
+  {
+   "run": "ds-linux-073",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T05:03:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "admin",
+   "x": [
+    429,
+    0,
+    0,
+    1,
+    429,
+    0,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.479,
+    "hybrid": 0.479,
+    "live": 0
+   },
+   "events": 429
+  },
+  {
+   "run": "ds-linux-074",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T05:04:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "systemd",
+   "x": [
+    121,
+    0,
+    0,
+    1,
+    120,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-1"
+   ],
+   "scores": {
+    "forest": 0.644386,
+    "hybrid": 0.644386,
+    "live": 0.05
+   },
+   "events": 121
+  },
+  {
+   "run": "ds-linux-074",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T05:05:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "systemd",
+   "x": [
+    130,
+    0,
+    0,
+    1,
+    129,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-1"
+   ],
+   "scores": {
+    "forest": 0.568346,
+    "hybrid": 0.568346,
+    "live": 0.05
+   },
+   "events": 130
+  },
+  {
+   "run": "ds-linux-075",
+   "platform": "linux",
+   "source": "Linux auditd",
+   "minute": "2026-12-26T05:06:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "cron",
+   "x": [
+    121,
+    0,
+    0,
+    1,
+    120,
+    1,
+    0.0,
+    0,
+    1,
+    0
+   ],
+   "rules": [
+    "R-LIN-1"
+   ],
+   "scores": {
+    "forest": 0.644386,
+    "hybrid": 0.644386,
+    "live": 0.05
+   },
+   "events": 121
+  },
+  {
+   "run": "ds-network-000",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T03:35:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "lookups",
+   "x": [
+    17,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.238901256602631,
+    0,
+    0,
+    2.7493412576311735
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.415741,
+    "hybrid": 0.457147,
+    "live": 0.1195
+   },
+   "events": 17
+  },
+  {
+   "run": "ds-network-001",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T03:36:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "hex_tunnel",
+   "x": [
+    57,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.8431390622295662,
+    0,
+    0,
+    3.6338366235546777
+   ],
+   "rules": [
+    "R-NET-1"
+   ],
+   "scores": {
+    "forest": 0.610091,
+    "hybrid": 0.841277,
+    "live": 0.4216
+   },
+   "events": 57
+  },
+  {
+   "run": "ds-network-002",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T03:37:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "tunnel",
+   "x": [
+    86,
+    0,
+    0,
+    3,
+    0,
+    0,
+    4.546439344671016,
+    0,
+    0,
+    4.375831771068261
+   ],
+   "rules": [
+    "R-NET-1"
+   ],
+   "scores": {
+    "forest": 0.636553,
+    "hybrid": 0.948634,
+    "live": 0.7732
+   },
+   "events": 86
+  },
+  {
+   "run": "ds-network-003",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T03:38:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "page",
+   "x": [
+    78,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.1820058147602133,
+    0,
+    0,
+    2.680282884733167
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.433405,
+    "hybrid": 0.433405,
+    "live": 0.091
+   },
+   "events": 78
+  },
+  {
+   "run": "ds-network-003",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T03:39:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "page",
+   "x": [
+    74,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.3219280948873626,
+    0,
+    0,
+    2.6470329512972675
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.501075,
+    "hybrid": 0.501075,
+    "live": 0.161
+   },
+   "events": 74
+  },
+  {
+   "run": "ds-network-004",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T03:40:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "hex_tunnel",
+   "x": [
+    72,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.8820488277869583,
+    0,
+    0,
+    3.6598576662249913
+   ],
+   "rules": [
+    "R-NET-1"
+   ],
+   "scores": {
+    "forest": 0.611608,
+    "hybrid": 0.863313,
+    "live": 0.441
+   },
+   "events": 72
+  },
+  {
+   "run": "ds-network-005",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T03:41:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "tunnel",
+   "x": [
+    58,
+    0,
+    0,
+    3,
+    0,
+    0,
+    4.639279277025428,
+    0,
+    0,
+    4.438337909973627
+   ],
+   "rules": [
+    "R-NET-1"
+   ],
+   "scores": {
+    "forest": 0.610091,
+    "hybrid": 0.943585,
+    "live": 0.8196
+   },
+   "events": 58
+  },
+  {
+   "run": "ds-network-005",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T03:42:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "tunnel",
+   "x": [
+    65,
+    0,
+    0,
+    3,
+    0,
+    0,
+    4.378783493486176,
+    0,
+    0,
+    4.098661297497325
+   ],
+   "rules": [
+    "R-NET-1"
+   ],
+   "scores": {
+    "forest": 0.607426,
+    "hybrid": 0.917028,
+    "live": 0.6894
+   },
+   "events": 65
+  },
+  {
+   "run": "ds-network-006",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T03:43:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "lookups",
+   "x": [
+    16,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.1820058147602133,
+    0,
+    0,
+    2.9257855837942164
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.487969,
+    "hybrid": 0.487969,
+    "live": 0.091
+   },
+   "events": 16
+  },
+  {
+   "run": "ds-network-007",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T03:44:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "lookups",
+   "x": [
+    19,
+    0,
+    0,
+    3,
+    0,
+    0,
+    2.931208948910323,
+    0,
+    0,
+    2.6647309198347764
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.488707,
+    "hybrid": 0.488707,
+    "live": 0
+   },
+   "events": 19
+  },
+  {
+   "run": "ds-network-008",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T03:45:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "split_tunnel",
+   "x": [
+    74,
+    0,
+    0,
+    3,
+    0,
+    0,
+    4.1219280948873624,
+    0,
+    0,
+    3.7885923735632474
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.611608,
+    "hybrid": 0.888777,
+    "live": 0.561
+   },
+   "events": 74
+  },
+  {
+   "run": "ds-network-009",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T03:46:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "lookups",
+   "x": [
+    7,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.3219280948873626,
+    0,
+    0,
+    2.7884031225246666
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.470932,
+    "hybrid": 0.571557,
+    "live": 0.161
+   },
+   "events": 7
+  },
+  {
+   "run": "ds-network-010",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T03:47:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "tunnel",
+   "x": [
+    82,
+    0,
+    0,
+    3,
+    0,
+    0,
+    4.392747410448784,
+    0,
+    0,
+    4.021510397584813
+   ],
+   "rules": [
+    "R-NET-1"
+   ],
+   "scores": {
+    "forest": 0.625957,
+    "hybrid": 0.924646,
+    "live": 0.6964
+   },
+   "events": 82
+  },
+  {
+   "run": "ds-network-011",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T03:48:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "tunnel",
+   "x": [
+    66,
+    0,
+    0,
+    3,
+    0,
+    0,
+    4.334962500721156,
+    0,
+    0,
+    3.9009587044121683
+   ],
+   "rules": [
+    "R-NET-1"
+   ],
+   "scores": {
+    "forest": 0.607426,
+    "hybrid": 0.902599,
+    "live": 0.6675
+   },
+   "events": 66
+  },
+  {
+   "run": "ds-network-012",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T03:49:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "split_tunnel",
+   "x": [
+    82,
+    0,
+    0,
+    3,
+    0,
+    0,
+    4.1219280948873624,
+    0,
+    0,
+    3.770834969829115
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.625957,
+    "hybrid": 0.897893,
+    "live": 0.561
+   },
+   "events": 82
+  },
+  {
+   "run": "ds-network-013",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T03:50:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "lookups",
+   "x": [
+    20,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.169925001442312,
+    0,
+    0,
+    2.787772570474976
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.428507,
+    "hybrid": 0.428507,
+    "live": 0.085
+   },
+   "events": 20
+  },
+  {
+   "run": "ds-network-014",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T03:51:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "hex_tunnel",
+   "x": [
+    52,
+    0,
+    0,
+    2,
+    0,
+    0,
+    3.8820488277869583,
+    0,
+    0,
+    3.5990540660082733
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.606711,
+    "hybrid": 0.894571,
+    "live": 0.441
+   },
+   "events": 52
+  },
+  {
+   "run": "ds-network-015",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T03:52:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "hex_tunnel",
+   "x": [
+    70,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.79595859334435,
+    0,
+    0,
+    3.627224074132398
+   ],
+   "rules": [
+    "R-NET-1"
+   ],
+   "scores": {
+    "forest": 0.609938,
+    "hybrid": 0.853132,
+    "live": 0.398
+   },
+   "events": 70
+  },
+  {
+   "run": "ds-network-016",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T03:53:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "cdn",
+   "x": [
+    15,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.3735572622751855,
+    0,
+    0,
+    2.9661214712954975
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.529397,
+    "hybrid": 0.529397,
+    "live": 0.1868
+   },
+   "events": 15
+  },
+  {
+   "run": "ds-network-017",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T03:54:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "tunnel",
+   "x": [
+    79,
+    0,
+    0,
+    3,
+    0,
+    0,
+    4.622532752357148,
+    0,
+    0,
+    4.417115259756778
+   ],
+   "rules": [
+    "R-NET-1"
+   ],
+   "scores": {
+    "forest": 0.616158,
+    "hybrid": 0.947661,
+    "live": 0.8113
+   },
+   "events": 79
+  },
+  {
+   "run": "ds-network-018",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T03:55:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "lookups",
+   "x": [
+    15,
+    0,
+    0,
+    3,
+    0,
+    0,
+    2.94770277922009,
+    0,
+    0,
+    2.6564478051878027
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.51345,
+    "hybrid": 0.537009,
+    "live": 0.0392
+   },
+   "events": 15
+  },
+  {
+   "run": "ds-network-019",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T03:56:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "lookups",
+   "x": [
+    18,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.169925001442312,
+    0,
+    0,
+    2.6182760205216544
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.472352,
+    "hybrid": 0.515899,
+    "live": 0.085
+   },
+   "events": 18
+  },
+  {
+   "run": "ds-network-020",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T03:57:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "lookups",
+   "x": [
+    9,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.0,
+    0,
+    0,
+    2.8542615486958747
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.530016,
+    "hybrid": 0.604027,
+    "live": 0.013
+   },
+   "events": 9
+  },
+  {
+   "run": "ds-network-021",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T03:58:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "page",
+   "x": [
+    83,
+    0,
+    0,
+    4,
+    0,
+    0,
+    3.3219280948873626,
+    0,
+    0,
+    2.7280268853567735
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.613859,
+    "hybrid": 0.613859,
+    "live": 0.161
+   },
+   "events": 83
+  },
+  {
+   "run": "ds-network-021",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T03:59:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "page",
+   "x": [
+    92,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.1820058147602133,
+    0,
+    0,
+    2.7097818117536225
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.494975,
+    "hybrid": 0.494975,
+    "live": 0.091
+   },
+   "events": 92
+  },
+  {
+   "run": "ds-network-022",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:00:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "split_tunnel",
+   "x": [
+    73,
+    0,
+    0,
+    3,
+    0,
+    0,
+    4.0841837197791895,
+    0,
+    0,
+    3.7842380253587837
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.613259,
+    "hybrid": 0.88606,
+    "live": 0.5421
+   },
+   "events": 73
+  },
+  {
+   "run": "ds-network-023",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:01:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "slow_tunnel",
+   "x": [
+    32,
+    0,
+    0,
+    3,
+    0,
+    0,
+    4.413909765557392,
+    0,
+    0,
+    4.225731724209628
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.604452,
+    "hybrid": 0.91792,
+    "live": 0.707
+   },
+   "events": 32
+  },
+  {
+   "run": "ds-network-024",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:02:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "tunnel",
+   "x": [
+    81,
+    0,
+    0,
+    3,
+    0,
+    0,
+    4.106603137064474,
+    0,
+    0,
+    3.7806911840362987
+   ],
+   "rules": [
+    "R-NET-1"
+   ],
+   "scores": {
+    "forest": 0.621248,
+    "hybrid": 0.895697,
+    "live": 0.5533
+   },
+   "events": 81
+  },
+  {
+   "run": "ds-network-025",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:03:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "cdn",
+   "x": [
+    24,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.327819531114783,
+    0,
+    0,
+    2.8077037319760865
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.446902,
+    "hybrid": 0.446902,
+    "live": 0.1639
+   },
+   "events": 24
+  },
+  {
+   "run": "ds-network-026",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:04:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "lookups",
+   "x": [
+    13,
+    0,
+    0,
+    3,
+    0,
+    0,
+    2.94770277922009,
+    0,
+    0,
+    2.6991373287602127
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.504892,
+    "hybrid": 0.504892,
+    "live": 0
+   },
+   "events": 13
+  },
+  {
+   "run": "ds-network-027",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:05:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "page",
+   "x": [
+    68,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.2516291673878226,
+    0,
+    0,
+    2.705864496015012
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.437099,
+    "hybrid": 0.478179,
+    "live": 0.1258
+   },
+   "events": 68
+  },
+  {
+   "run": "ds-network-027",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:06:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "page",
+   "x": [
+    87,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.2516291673878226,
+    0,
+    0,
+    2.63964959777568
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.533277,
+    "hybrid": 0.584303,
+    "live": 0.1258
+   },
+   "events": 87
+  },
+  {
+   "run": "ds-network-028",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:07:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "lookups",
+   "x": [
+    18,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.0,
+    0,
+    0,
+    2.695779796442541
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.443989,
+    "hybrid": 0.443989,
+    "live": 0
+   },
+   "events": 18
+  },
+  {
+   "run": "ds-network-029",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:08:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "page",
+   "x": [
+    63,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.3219280948873626,
+    0,
+    0,
+    2.7228933507783215
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.458912,
+    "hybrid": 0.527249,
+    "live": 0.161
+   },
+   "events": 63
+  },
+  {
+   "run": "ds-network-030",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:09:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "split_tunnel",
+   "x": [
+    61,
+    0,
+    0,
+    3,
+    0,
+    0,
+    4.021928094887363,
+    0,
+    0,
+    3.73282429818758
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.607775,
+    "hybrid": 0.866256,
+    "live": 0.511
+   },
+   "events": 61
+  },
+  {
+   "run": "ds-network-031",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:10:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "page",
+   "x": [
+    80,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.1820058147602133,
+    0,
+    0,
+    2.6662209136339436
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.44131,
+    "hybrid": 0.44131,
+    "live": 0.091
+   },
+   "events": 80
+  },
+  {
+   "run": "ds-network-031",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:11:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "page",
+   "x": [
+    73,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.2776134368191157,
+    0,
+    0,
+    2.7384448020645213
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.454599,
+    "hybrid": 0.454599,
+    "live": 0.1388
+   },
+   "events": 73
+  },
+  {
+   "run": "ds-network-032",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:12:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "page",
+   "x": [
+    59,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.238901256602631,
+    0,
+    0,
+    2.7682318236988306
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.454423,
+    "hybrid": 0.546035,
+    "live": 0.1195
+   },
+   "events": 59
+  },
+  {
+   "run": "ds-network-032",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:13:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "page",
+   "x": [
+    74,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.238901256602631,
+    0,
+    0,
+    2.7046431901718977
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.435457,
+    "hybrid": 0.46456,
+    "live": 0.1195
+   },
+   "events": 74
+  },
+  {
+   "run": "ds-network-033",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:14:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "cdn",
+   "x": [
+    23,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.4594316186372973,
+    0,
+    0,
+    2.9271432832044515
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.533538,
+    "hybrid": 0.533538,
+    "live": 0.2297
+   },
+   "events": 23
+  },
+  {
+   "run": "ds-network-034",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:15:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "cdn",
+   "x": [
+    19,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.5,
+    0,
+    0,
+    2.9566048207497384
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.55813,
+    "hybrid": 0.55813,
+    "live": 0.25
+   },
+   "events": 19
+  },
+  {
+   "run": "ds-network-035",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:16:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "lookups",
+   "x": [
+    27,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.238901256602631,
+    0,
+    0,
+    2.7783902384849366
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.440667,
+    "hybrid": 0.440667,
+    "live": 0.1195
+   },
+   "events": 27
+  },
+  {
+   "run": "ds-network-036",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:17:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "lookups",
+   "x": [
+    17,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.1219280948873624,
+    0,
+    0,
+    2.622516409575494
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.483813,
+    "hybrid": 0.503286,
+    "live": 0.061
+   },
+   "events": 17
+  },
+  {
+   "run": "ds-network-037",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:18:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "split_tunnel",
+   "x": [
+    62,
+    0,
+    0,
+    3,
+    0,
+    0,
+    4.021928094887363,
+    0,
+    0,
+    3.7758829697936123
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.608185,
+    "hybrid": 0.871326,
+    "live": 0.511
+   },
+   "events": 62
+  },
+  {
+   "run": "ds-network-038",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:19:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "lookups",
+   "x": [
+    17,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.084962500721156,
+    0,
+    0,
+    2.611920841015738
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.505643,
+    "hybrid": 0.505643,
+    "live": 0.0425
+   },
+   "events": 17
+  },
+  {
+   "run": "ds-network-038",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:20:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "lookups",
+   "x": [
+    25,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.2776134368191157,
+    0,
+    0,
+    2.702708812898648
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.418845,
+    "hybrid": 0.418845,
+    "live": 0.1388
+   },
+   "events": 25
+  },
+  {
+   "run": "ds-network-039",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:21:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "tunnel",
+   "x": [
+    55,
+    0,
+    0,
+    3,
+    0,
+    0,
+    4.496815359832416,
+    0,
+    0,
+    4.309072993250984
+   ],
+   "rules": [
+    "R-NET-1"
+   ],
+   "scores": {
+    "forest": 0.606932,
+    "hybrid": 0.931065,
+    "live": 0.7484
+   },
+   "events": 55
+  },
+  {
+   "run": "ds-network-040",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:22:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "cdn",
+   "x": [
+    20,
+    0,
+    0,
+    2,
+    0,
+    0,
+    3.3735572622751855,
+    0,
+    0,
+    2.7968440344140566
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.464231,
+    "hybrid": 0.803371,
+    "live": 0.1868
+   },
+   "events": 20
+  },
+  {
+   "run": "ds-network-041",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:23:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "lookups",
+   "x": [
+    7,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.1219280948873624,
+    0,
+    0,
+    2.7217364558579997
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.444813,
+    "hybrid": 0.527527,
+    "live": 0.061
+   },
+   "events": 7
+  },
+  {
+   "run": "ds-network-041",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:24:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "lookups",
+   "x": [
+    17,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.2516291673878226,
+    0,
+    0,
+    2.6736394207561722
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.431877,
+    "hybrid": 0.490299,
+    "live": 0.1258
+   },
+   "events": 17
+  },
+  {
+   "run": "ds-network-042",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:25:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "lookups",
+   "x": [
+    13,
+    0,
+    0,
+    3,
+    0,
+    0,
+    2.521640636343318,
+    0,
+    0,
+    2.521640636343318
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.580127,
+    "hybrid": 0.729706,
+    "live": 0
+   },
+   "events": 13
+  },
+  {
+   "run": "ds-network-043",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:26:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "slow_tunnel",
+   "x": [
+    23,
+    0,
+    0,
+    3,
+    0,
+    0,
+    4.288909765557392,
+    0,
+    0,
+    4.084326616499594
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.579636,
+    "hybrid": 0.89395,
+    "live": 0.6445
+   },
+   "events": 23
+  },
+  {
+   "run": "ds-network-044",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:27:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "slow_tunnel",
+   "x": [
+    24,
+    0,
+    0,
+    2,
+    0,
+    0,
+    4.4375,
+    0,
+    0,
+    4.225358650989922
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.583961,
+    "hybrid": 0.935806,
+    "live": 0.7188
+   },
+   "events": 24
+  },
+  {
+   "run": "ds-network-044",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:28:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "slow_tunnel",
+   "x": [
+    16,
+    0,
+    0,
+    2,
+    0,
+    0,
+    4.288909765557392,
+    0,
+    0,
+    4.108390236617686
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.576277,
+    "hybrid": 0.923949,
+    "live": 0.6445
+   },
+   "events": 16
+  },
+  {
+   "run": "ds-network-045",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:29:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "slow_tunnel",
+   "x": [
+    19,
+    0,
+    0,
+    3,
+    0,
+    0,
+    4.4375,
+    0,
+    0,
+    4.191702455241243
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.566409,
+    "hybrid": 0.908027,
+    "live": 0.7188
+   },
+   "events": 19
+  },
+  {
+   "run": "ds-network-046",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:30:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "slow_tunnel",
+   "x": [
+    23,
+    0,
+    0,
+    3,
+    0,
+    0,
+    4.515319531114783,
+    0,
+    0,
+    4.21762117484773
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.579636,
+    "hybrid": 0.91679,
+    "live": 0.7577
+   },
+   "events": 23
+  },
+  {
+   "run": "ds-network-047",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:31:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "lookups",
+   "x": [
+    10,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.0,
+    0,
+    0,
+    2.8333333333333335
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.517792,
+    "hybrid": 0.584523,
+    "live": 0.013
+   },
+   "events": 10
+  },
+  {
+   "run": "ds-network-048",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:32:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "lookups",
+   "x": [
+    19,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.169925001442312,
+    0,
+    0,
+    2.7471967262536556
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.401529,
+    "hybrid": 0.401529,
+    "live": 0.085
+   },
+   "events": 19
+  },
+  {
+   "run": "ds-network-049",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:33:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "hex_tunnel",
+   "x": [
+    55,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.9056390622295662,
+    0,
+    0,
+    3.6004335669602443
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.606932,
+    "hybrid": 0.838095,
+    "live": 0.4528
+   },
+   "events": 55
+  },
+  {
+   "run": "ds-network-050",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:34:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "lookups",
+   "x": [
+    7,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.095795255000934,
+    0,
+    0,
+    2.872478630448084
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.515014,
+    "hybrid": 0.583606,
+    "live": 0.0479
+   },
+   "events": 7
+  },
+  {
+   "run": "ds-network-051",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:35:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "cdn",
+   "x": [
+    17,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.2776134368191157,
+    0,
+    0,
+    2.9188850702817755
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.477523,
+    "hybrid": 0.525675,
+    "live": 0.1388
+   },
+   "events": 17
+  },
+  {
+   "run": "ds-network-052",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:36:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "lookups",
+   "x": [
+    6,
+    0,
+    0,
+    2,
+    0,
+    0,
+    2.913977073182752,
+    0,
+    0,
+    2.7831982609029406
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.529356,
+    "hybrid": 0.828238,
+    "live": 0
+   },
+   "events": 6
+  },
+  {
+   "run": "ds-network-053",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:37:00+00:00",
+   "split": "train",
+   "label": 0,
+   "variant": "page",
+   "x": [
+    66,
+    0,
+    0,
+    4,
+    0,
+    0,
+    3.238901256602631,
+    0,
+    0,
+    2.7034642947324374
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.594446,
+    "hybrid": 0.594446,
+    "live": 0.1195
+   },
+   "events": 66
+  },
+  {
+   "run": "ds-network-054",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:38:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "lookups",
+   "x": [
+    28,
+    0,
+    0,
+    3,
+    0,
+    0,
+    2.94770277922009,
+    0,
+    0,
+    2.6529885527777783
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.507921,
+    "hybrid": 0.561688,
+    "live": 0.0198
+   },
+   "events": 28
+  },
+  {
+   "run": "ds-network-055",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:39:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "tunnel",
+   "x": [
+    77,
+    0,
+    0,
+    3,
+    0,
+    0,
+    4.697893904731033,
+    0,
+    0,
+    4.481865464293679
+   ],
+   "rules": [
+    "R-NET-1"
+   ],
+   "scores": {
+    "forest": 0.614086,
+    "hybrid": 0.951485,
+    "live": 0.8489
+   },
+   "events": 77
+  },
+  {
+   "run": "ds-network-055",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:40:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "tunnel",
+   "x": [
+    80,
+    0,
+    0,
+    2,
+    0,
+    0,
+    4.334962500721156,
+    0,
+    0,
+    3.9585927970072996
+   ],
+   "rules": [
+    "R-NET-1"
+   ],
+   "scores": {
+    "forest": 0.618238,
+    "hybrid": 0.937888,
+    "live": 0.6675
+   },
+   "events": 80
+  },
+  {
+   "run": "ds-network-056",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:41:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "split_tunnel",
+   "x": [
+    48,
+    0,
+    0,
+    2,
+    0,
+    0,
+    4.1219280948873624,
+    0,
+    0,
+    3.7670471312600586
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.605809,
+    "hybrid": 0.909901,
+    "live": 0.561
+   },
+   "events": 48
+  },
+  {
+   "run": "ds-network-057",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:42:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "hex_tunnel",
+   "x": [
+    67,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.7889097655573916,
+    0,
+    0,
+    3.617116884147322
+   ],
+   "rules": [
+    "R-NET-1"
+   ],
+   "scores": {
+    "forest": 0.609961,
+    "hybrid": 0.848069,
+    "live": 0.3945
+   },
+   "events": 67
+  },
+  {
+   "run": "ds-network-057",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:43:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "hex_tunnel",
+   "x": [
+    54,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.9139097655573916,
+    0,
+    0,
+    3.6479425994831036
+   ],
+   "rules": [
+    "R-NET-1"
+   ],
+   "scores": {
+    "forest": 0.605078,
+    "hybrid": 0.842543,
+    "live": 0.457
+   },
+   "events": 54
+  },
+  {
+   "run": "ds-network-058",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:44:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "hex_tunnel",
+   "x": [
+    74,
+    0,
+    0,
+    2,
+    0,
+    0,
+    3.8820488277869583,
+    0,
+    0,
+    3.6428385344438663
+   ],
+   "rules": [
+    "R-NET-1"
+   ],
+   "scores": {
+    "forest": 0.611608,
+    "hybrid": 0.908866,
+    "live": 0.441
+   },
+   "events": 74
+  },
+  {
+   "run": "ds-network-059",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:45:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "tunnel",
+   "x": [
+    52,
+    0,
+    0,
+    2,
+    0,
+    0,
+    4.482289237493327,
+    0,
+    0,
+    4.2822634335936804
+   ],
+   "rules": [
+    "R-NET-1"
+   ],
+   "scores": {
+    "forest": 0.606711,
+    "hybrid": 0.945373,
+    "live": 0.7411
+   },
+   "events": 52
+  },
+  {
+   "run": "ds-network-060",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:46:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "split_tunnel",
+   "x": [
+    70,
+    0,
+    0,
+    3,
+    0,
+    0,
+    4.1219280948873624,
+    0,
+    0,
+    3.8022774881965393
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.609938,
+    "hybrid": 0.886257,
+    "live": 0.561
+   },
+   "events": 70
+  },
+  {
+   "run": "ds-network-061",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:47:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "lookups",
+   "x": [
+    25,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.095795255000934,
+    0,
+    0,
+    2.746972592599715
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.436929,
+    "hybrid": 0.493392,
+    "live": 0.0479
+   },
+   "events": 25
+  },
+  {
+   "run": "ds-network-061",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:48:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "lookups",
+   "x": [
+    11,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.1820058147602133,
+    0,
+    0,
+    2.7389261006020513
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.429838,
+    "hybrid": 0.485291,
+    "live": 0.091
+   },
+   "events": 11
+  },
+  {
+   "run": "ds-network-062",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:49:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "slow_tunnel",
+   "x": [
+    20,
+    0,
+    0,
+    3,
+    0,
+    0,
+    4.351409765557392,
+    0,
+    0,
+    4.143115575977501
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.569877,
+    "hybrid": 0.900153,
+    "live": 0.6757
+   },
+   "events": 20
+  },
+  {
+   "run": "ds-network-063",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:50:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "split_tunnel",
+   "x": [
+    55,
+    0,
+    0,
+    3,
+    0,
+    0,
+    4.321928094887363,
+    0,
+    0,
+    3.797905774472184
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.606932,
+    "hybrid": 0.888656,
+    "live": 0.661
+   },
+   "events": 55
+  },
+  {
+   "run": "ds-network-063",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:51:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "split_tunnel",
+   "x": [
+    84,
+    0,
+    0,
+    3,
+    0,
+    0,
+    4.1219280948873624,
+    0,
+    0,
+    3.8071445873917753
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.628941,
+    "hybrid": 0.902534,
+    "live": 0.561
+   },
+   "events": 84
+  },
+  {
+   "run": "ds-network-064",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:52:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "hex_tunnel",
+   "x": [
+    61,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.7806390622295662,
+    0,
+    0,
+    3.568539981995819
+   ],
+   "rules": [
+    "R-NET-1"
+   ],
+   "scores": {
+    "forest": 0.607775,
+    "hybrid": 0.833665,
+    "live": 0.3903
+   },
+   "events": 61
+  },
+  {
+   "run": "ds-network-064",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:53:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "hex_tunnel",
+   "x": [
+    74,
+    0,
+    0,
+    2,
+    0,
+    0,
+    3.8667292966721747,
+    0,
+    0,
+    3.6250614014030935
+   ],
+   "rules": [
+    "R-NET-1"
+   ],
+   "scores": {
+    "forest": 0.611608,
+    "hybrid": 0.907737,
+    "live": 0.4334
+   },
+   "events": 74
+  },
+  {
+   "run": "ds-network-065",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:54:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "slow_tunnel",
+   "x": [
+    26,
+    0,
+    0,
+    2,
+    0,
+    0,
+    4.288909765557392,
+    0,
+    0,
+    4.1487179988391185
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.596667,
+    "hybrid": 0.929688,
+    "live": 0.6445
+   },
+   "events": 26
+  },
+  {
+   "run": "ds-network-065",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:55:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "slow_tunnel",
+   "x": [
+    19,
+    0,
+    0,
+    3,
+    0,
+    0,
+    4.351409765557392,
+    0,
+    0,
+    4.227584570188552
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.566409,
+    "hybrid": 0.906093,
+    "live": 0.6757
+   },
+   "events": 19
+  },
+  {
+   "run": "ds-network-066",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:56:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "lookups",
+   "x": [
+    20,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.2776134368191157,
+    0,
+    0,
+    2.930880883766312
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.480438,
+    "hybrid": 0.53377,
+    "live": 0.1388
+   },
+   "events": 20
+  },
+  {
+   "run": "ds-network-067",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:57:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "page",
+   "x": [
+    87,
+    0,
+    0,
+    3,
+    0,
+    0,
+    3.2516291673878226,
+    0,
+    0,
+    2.724239991282234
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.493516,
+    "hybrid": 0.539508,
+    "live": 0.1258
+   },
+   "events": 87
+  },
+  {
+   "run": "ds-network-068",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:58:00+00:00",
+   "split": "held-out",
+   "label": 0,
+   "variant": "cdn",
+   "x": [
+    18,
+    0,
+    0,
+    2,
+    0,
+    0,
+    3.238901256602631,
+    0,
+    0,
+    2.9744943964963437
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.501876,
+    "hybrid": 0.817321,
+    "live": 0.1195
+   },
+   "events": 18
+  },
+  {
+   "run": "ds-network-069",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T04:59:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "slow_tunnel",
+   "x": [
+    22,
+    0,
+    0,
+    2,
+    0,
+    0,
+    4.351409765557392,
+    0,
+    0,
+    4.189027619261734
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.576827,
+    "hybrid": 0.930151,
+    "live": 0.6757
+   },
+   "events": 22
+  },
+  {
+   "run": "ds-network-069",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T05:00:00+00:00",
+   "split": "train",
+   "label": 1,
+   "variant": "slow_tunnel",
+   "x": [
+    18,
+    0,
+    0,
+    3,
+    0,
+    0,
+    4.351409765557392,
+    0,
+    0,
+    4.1671052454004975
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.5684,
+    "hybrid": 0.901751,
+    "live": 0.6757
+   },
+   "events": 18
+  },
+  {
+   "run": "ds-network-070",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T05:01:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "split_tunnel",
+   "x": [
+    84,
+    0,
+    0,
+    3,
+    0,
+    0,
+    4.1219280948873624,
+    0,
+    0,
+    3.8108378604447544
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.628941,
+    "hybrid": 0.902763,
+    "live": 0.561
+   },
+   "events": 84
+  },
+  {
+   "run": "ds-network-071",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T05:02:00+00:00",
+   "split": "validation",
+   "label": 0,
+   "variant": "cdn",
+   "x": [
+    24,
+    0,
+    0,
+    2,
+    0,
+    0,
+    3.375,
+    0,
+    0,
+    2.9540314838828583
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.518438,
+    "hybrid": 0.82355,
+    "live": 0.1875
+   },
+   "events": 24
+  },
+  {
+   "run": "ds-network-072",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T05:03:00+00:00",
+   "split": "held-out",
+   "label": 1,
+   "variant": "hex_tunnel",
+   "x": [
+    56,
+    0,
+    0,
+    2,
+    0,
+    0,
+    3.9056390622295662,
+    0,
+    0,
+    3.551281723652901
+   ],
+   "rules": [
+    "R-NET-1"
+   ],
+   "scores": {
+    "forest": 0.608449,
+    "hybrid": 0.89521,
+    "live": 0.4528
+   },
+   "events": 56
+  },
+  {
+   "run": "ds-network-073",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T05:04:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "slow_tunnel",
+   "x": [
+    16,
+    0,
+    0,
+    3,
+    0,
+    0,
+    4.413909765557392,
+    0,
+    0,
+    4.2284428880863665
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.576277,
+    "hybrid": 0.911546,
+    "live": 0.707
+   },
+   "events": 16
+  },
+  {
+   "run": "ds-network-074",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T05:05:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "tunnel",
+   "x": [
+    58,
+    0,
+    0,
+    3,
+    0,
+    0,
+    4.672995052579128,
+    0,
+    0,
+    4.448562799945894
+   ],
+   "rules": [
+    "R-NET-1"
+   ],
+   "scores": {
+    "forest": 0.610091,
+    "hybrid": 0.945134,
+    "live": 0.8365
+   },
+   "events": 58
+  },
+  {
+   "run": "ds-network-075",
+   "platform": "network",
+   "source": "OPNsense",
+   "minute": "2026-12-26T05:06:00+00:00",
+   "split": "validation",
+   "label": 1,
+   "variant": "slow_tunnel",
+   "x": [
+    24,
+    0,
+    0,
+    2,
+    0,
+    0,
+    4.4375,
+    0,
+    0,
+    4.207078572842387
+   ],
+   "rules": [],
+   "scores": {
+    "forest": 0.583961,
+    "hybrid": 0.935007,
+    "live": 0.7188
+   },
+   "events": 24
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+blue-soc 2026-12-26T05:23:12Z
+/telemetry None 401
+/telemetry analyst 200
+/admin analyst 403
+/admin admin 200
+/lab admin 404
+/api/v1/assets/profile grc 404
+TLS GET /telemetry 404
+TLS POST /api/v1/telemetry 401
+exit 0

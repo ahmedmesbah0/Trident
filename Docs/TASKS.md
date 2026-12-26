@@ -20,7 +20,7 @@ Update a task by changing its Status line and ticking its checkboxes. Do not cha
 
 ## Acceptance record
 
-All 39 tasks have execution notes. On 2026-12-26 the board has 4 done, 26 partial, 8 blocked and 1 deferred. The Phase 6 and Phase 7 sections below keep the supplied grouping. A checked implementation substep only means code exists unless live evidence is linked. The user provided real startup and bidirectional ping output for CTs 4110 and 4113. The user requested two AI providers (OQ-01). ADR-5 remains opt-in.
+All 39 tasks have execution notes. On 2026-12-26 the board has 8 done, 24 partial, 6 blocked and 1 deferred. The Phase 6 and Phase 7 sections below keep the supplied grouping. A checked implementation substep only means code exists unless live evidence is linked. The user provided real startup and bidirectional ping output for CTs 4110 and 4113. The user requested two AI providers (OQ-01). ADR-5 remains opt-in.
 
 Local reproduction for T-0012 through T-0029 and T-0033 through T-0039 is in [RUNBOOK.md](RUNBOOK.md). [Unit output](../evidence/local-review/tests.txt) includes historical fixture cases with older numbering. The new test names in `test_lab_mode.py` cover T-0013/14 parsing, T-0015/18 Linux ordering, T-0016/17/18/33 ingest and tags, T-0021 provider order and T-0027 policy boundaries. 45 local tests passed, including two-way broker failover using HTTP mocks and supervised rollback failure handling. [HTTP output](../evidence/local-review/smoke.txt) checks T-0012 and T-0015 access boundaries. No live vendor tests are implied by the fixture names.
 
@@ -41,15 +41,15 @@ T-0002–0006 · NFR-1, M01-01, M05-01..03. Local templates in [pve-bridge.sh](.
 | T-0009 | NTP and UTC everywhere | 2 Infra | Ahmed | 🟨 | T-0003 |
 | T-0010 | AD domain, synthetic users, audit policy, Sysmon | 4 Endpoints | Ziad | ✅ | T-0003 |
 | T-0011 | Linux auditd rules | 4 Endpoints | Youssef | ✅ | T-0003 |
-| T-0012 | Deploy Blue stack on blue-soc | 5 Platform | Ahmed | 🟨 | T-0003 |
+| T-0012 | Deploy Blue stack on blue-soc | 5 Platform | Ahmed | ✅ | T-0003 |
 | T-0013 | Upgrade FortiGate parser | 6 Code | Ahmed | 🟨 | T-0006 |
 | T-0014 | OPNsense parser | 6 Code | Ahmed | ✅ | T-0008 |
 | T-0015 | Remote host collectors (Windows + native Linux) | 6 Code | Ziad / Youssef | ✅ | T-0010, T-0011, T-0012 |
 | T-0016 | Canonical schema and IP → asset mapping | 6 Code | Ahmed | 🟨 | T-0013, T-0015 |
 | T-0017 | Exercise tags kept out of ML (live) | 6 Code | Ahmed | 🟨 | T-0016 |
-| T-0018 | Correlation rules on live events | 6 Code | Ziad | 🟨 | T-0016 |
-| T-0019 | Collect labeled lab dataset | 7 Data | Youssef | ⛔ | T-0018, T-0030..32 dry runs |
-| T-0020 | Retrain ML, confusion matrix, threshold | 7 Data | Ziad / Youssef | 🟨 | T-0019 |
+| T-0018 | Correlation rules on live events | 6 Code | Ziad | ✅ | T-0016 |
+| T-0019 | Collect labeled lab dataset | 7 Data | Youssef | ✅ | T-0018, T-0030..32 dry runs |
+| T-0020 | Retrain ML, confusion matrix, threshold | 7 Data | Ziad / Youssef | ✅ | T-0019 |
 | T-0021 | Explanations and RAG brief on live alerts | 6 Code | Ahmed | 🟨 | T-0018 |
 | T-0022 | Driver interface + FortiGate block driver | 6 Code | Ahmed | 🟨 | T-0007 |
 | T-0023 | Second-firewall block driver | 6 Code | Ahmed | 🟨 | T-0008, T-0022 |
@@ -59,7 +59,7 @@ T-0002–0006 · NFR-1, M01-01, M05-01..03. Local templates in [pve-bridge.sh](.
 | T-0027 | Policy wiring, protected list, independent probes | 6 Code | Youssef | 🟨 | T-0022..26 |
 | T-0028 | Virtual patch validation + KPI export | 6 Code | Youssef | 🟨 | T-0027 |
 | T-0029 | Witnessed API exchange with Red and GRC | 8 Integration | All | 🟨 | T-0028 |
-| T-0030 | Scenario S1 — network DNS tunneling | 9 Live | All | ⛔ | T-0021, T-0027 |
+| T-0030 | Scenario S1 — network DNS tunneling | 9 Live | All | 🟨 | T-0021, T-0027 |
 | T-0031 | Scenario S2 — Windows/AD password spray | 9 Live | All | 🟨 | T-0021, T-0027 |
 | T-0032 | Scenario S3 — Linux cron + sudo | 9 Live | All | 🟨 | T-0021, T-0027 |
 | T-0033 | Failure, drift and unseen-variant tests | 9 Live | Ziad | 🟨 | T-0020, T-0030..32 |
@@ -191,9 +191,9 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 ## Phase 5 — Platform
 
 ### T-0012 · Deploy Blue stack on blue-soc
-- **Status:** 🟨 · **Owner:** Ahmed · **Req:** NFR-2, NFR-7, M01-06 · **Ref:** WF Phase 5 · **Old card:** T-0003
+- **Status:** ✅ · **Owner:** Ahmed · **Req:** NFR-2, NFR-7, M01-06 · **Ref:** WF Phase 5 · **Old card:** T-0003
 - **Execution** Local Docker Desktop `docker compose -f compose.lab.yaml up -d --build` and `python smoke_lab.py` passed. See `evidence/local-review/smoke.txt`. Offline CT package prepared under `lab/ct/`. User transcript confirms CT preflight, package checksums and HTTP/HTTPS readiness. After the SQLite open error and restart, six HTTPS inserts succeeded and three session IDs matched the database. [CT evidence](../evidence/live/T-0015/20261218-191646/ingest.md). User confirmed a new stored LIN01 session and authenticated feed visibility via check.py. Docker held laptop port 18041. PowerShell dashboard.ps1 -CheckOnly selected 18141 and -LocalPort 18041 fell back to a free port. The CT still uses 18041. User confirmed successful analyst dashboard access from the laptop over the SSH tunnel. Full CT smoke and unit test evidence remains pending.
-- **Update 2026-12-26** Runs as systemd services in CT 4110, not in Docker. All 63 unit tests pass there ([output](../evidence/live/T-0012/20261226/unit-tests.txt)). `smoke.py` expects the Docker fixture data, so it was not run on blue-soc.
+- **Update 2026-12-26** Runs as systemd services in CT 4110, not in Docker. All 69 unit tests pass there ([output](../evidence/live/T-0012/20261226/unit-tests.txt)) and so does the lab smoke test with TLS ([output](../evidence/live/T-0012/20261226/smoke-lab.txt)). `smoke.py` expects the Docker fixture data. It ran with every other Docker file of the repo in a temporary VM on the server ([output](../evidence/live/T-0012/20261226/docker.txt)). That test found two faults, both fixed: the GRC image did not build, and Compose reported Blue as ready too early.
 - **Do:**
   - [ ] Install Docker + Python on blue-soc, clone `blue/live-incidents`.
   - [ ] `setup_lab.py`, `docker compose up -d --build`, `smoke.py`, unit tests.
@@ -248,9 +248,9 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 - **Done when:** test output saved; ready to show in the oral defense.
 
 ### T-0018 · Correlation rules on live events
-- **Status:** 🟨 · **Owner:** Ziad · **Req:** M06-01 · **Ref:** TDR 5.5 · **Old card:** T-0010
+- **Status:** ✅ · **Owner:** Ziad · **Req:** M06-01 · **Ref:** TDR 5.5 · **Old card:** T-0010
 - **Execution** `blue/correlation.py` implements four TDR rules, configured limits required. No validated N/E/U or authorized maintenance context. PRD T1557.002 lacks a TDR rule definition.
-- **Update 2026-12-26** R-WIN-1, R-LIN-1 and R-LIN-2 each fired once on their live self-test and stayed quiet on the look-alike. R-NET-1 was not run live, because it needs test traffic through the production FortiGate. [Evidence](../evidence/live/T-0018/20261226/README.md).
+- **Update 2026-12-26** All four rules fired on their live self-test and stayed quiet on the look-alike. R-NET-1 reads the names from the OPNsense resolver instead of the FortiGate, which is production. TDR 5.5 asks for two firewalls, here both records come from one. The admin list of R-LIN-2 is not set. [Evidence](../evidence/live/T-0018/20261226/README.md).
 - **Do:** [x] R-NET-1, R-WIN-1, R-LIN-1, R-LIN-2 (R-WIN-2 optional) on canonical events [x] benign controls, live [x] reversed and expired controls (local tests).
 - **Done when:** each rule fires on its attack and stays quiet on its look-alike.
 
@@ -317,15 +317,17 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 ## Phase 7 — Data
 
 ### T-0019 · Collect labeled lab dataset
-- **Status:** ⛔ · **Owner:** Youssef · **Req:** M06-02, M06-05 · **Ref:** TDR 5.6
+- **Status:** ✅ · **Owner:** Youssef · **Req:** M06-02, M06-05 · **Ref:** TDR 5.6
 - **Execution** `evaluate_lab.py` checks manifest IDs, tags, minute boundaries and split isolation. Zero witnessed labeled runs supplied.
-- **Do:** [ ] benign baseline runs (logons, browsing, maintenance cron) [ ] malicious runs for S1–S3 [ ] label 60 s windows; ground truth stored separately [ ] split by whole run: train / validation / held-out.
+- **Update 2026-12-26** 228 planned runs, 276 windows, 25,429 records. Blue self-tests, not Red Team runs. [Counts](../evidence/live/T-0019/20261226/README.md).
+- **Do:** [x] benign baseline runs (logons, DNS of a busy page, maintenance cron) [x] malicious runs for S1–S3 [x] label 60 s windows; ground truth stored separately [x] split by whole run: train / validation / held-out.
 - **Done when:** class counts per platform recorded.
 
 ### T-0020 · Retrain ML, confusion matrix, threshold
-- **Status:** 🟨 · **Owner:** Ziad / Youssef · **Req:** M06-02, M06-05 · **Ref:** TDR 5.6 · **Old cards:** T-0011, T-0013
+- **Status:** ✅ · **Owner:** Ziad / Youssef · **Req:** M06-02, M06-05 · **Ref:** TDR 5.6 · **Old cards:** T-0011, T-0013
 - **Execution** Added balanced training guard, seed 411, validation sweep and held-out evaluation (`evaluate_lab.py`). No metrics or response threshold without T-0019.
-- **Do:** [ ] retrain on lab data, record seed and versions [ ] rules vs ML vs combined [ ] sweep ≥3 thresholds, choose within FP budget, freeze [ ] TP/TN/FP/FN, precision, recall, F1, accuracy, FPR on held-out.
+- **Update 2026-12-26** Rules or model on 84 held-out windows: precision 0.967, recall 0.690, one false alarm. [Table and plot](../evidence/live/T-0020/20261226/README.md).
+- **Do:** [x] retrain on lab data, record seed and versions [x] rules vs ML vs combined [x] sweep ≥3 thresholds, choose within FP budget, freeze [x] TP/TN/FP/FN, precision, recall, F1, accuracy, FPR on held-out.
 - **Done when:** metrics table and threshold plot ready for the report body.
 
 ## Phase 8 — Integration
@@ -342,9 +344,10 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 Each scenario follows WF Phase 7 (snapshot → tag → attack + benign control → alert → policy → driver → probes → rollback → API-04 → evidence).
 
 ### T-0030 · Scenario S1 — network DNS tunneling (T1071.004)
-- **Status:** ⛔ · **Owner:** All · **Req:** B§2.4 · **Ref:** PRD §8, WF Phase 7 · **Old card:** T-0018
+- **Status:** 🟨 · **Owner:** All · **Req:** B§2.4 · **Ref:** PRD §8, WF Phase 7 · **Old card:** T-0018
 - **Execution** M05-01, M06-01, M07-01, B§2.4. Missing LIN02, both feeds, DNS control, validated threshold and probes. No S1 run.
-- **Do:** [ ] DNS tunnel from LIN02 to a red-controlled DNS server in VLAN 50 [ ] R-NET-1 + DNS entropy alert from FortiGate + OPNsense [ ] auto `block_ip` (Tier 4) on FortiGate, then on OPNsense [ ] normal DNS as control.
+- **Update 2026-12-26** Self-test from LIN01 to the lab resolver: alert, human approval, block on OPNsense, two probes, rollback and both GRC revisions. Ordinary DNS stayed quiet. [Evidence](../evidence/live/T-0030/20261226/README.md). Open: a Red attack, the FortiGate leg and automatic blocking.
+- **Do:** [ ] DNS tunnel from LIN02 to a red-controlled DNS server in VLAN 50 [ ] R-NET-1 + DNS entropy alert from FortiGate + OPNsense [ ] auto `block_ip` (Tier 4) on FortiGate, then on OPNsense [x] normal DNS as control.
 - **Done when:** full evidence set saved.
 
 ### T-0031 · Scenario S2 — Windows/AD password spray (T1110.003)
