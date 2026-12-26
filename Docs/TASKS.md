@@ -24,7 +24,7 @@ All 39 tasks have execution notes. On 2026-12-26 the board has 8 done, 24 partia
 
 Local reproduction for T-0012 through T-0029 and T-0033 through T-0039 is in [RUNBOOK.md](RUNBOOK.md). [Unit output](../evidence/local-review/tests.txt) includes historical fixture cases with older numbering. The new test names in `test_lab_mode.py` cover T-0013/14 parsing, T-0015/18 Linux ordering, T-0016/17/18/33 ingest and tags, T-0021 provider order and T-0027 policy boundaries. 45 local tests passed, including two-way broker failover using HTTP mocks and supervised rollback failure handling. [HTTP output](../evidence/local-review/smoke.txt) checks T-0012 and T-0015 access boundaries. No live vendor tests are implied by the fixture names.
 
-T-0002–0006 · NFR-1, M01-01, M05-01..03. Local templates in [pve-bridge.sh](../lab/pve-bridge.sh), [fortigate-base.cli](../lab/fortigate-base.cli) and [fortigate-syslog.cli](../lab/fortigate-syslog.cli). `bash -n lab/pve-bridge.sh` passed. No device changes. The baseline permits telemetry only. Existing policies must be reviewed before applying it. Firmware, isolation, DNS visibility and reachability remain unverified.
+T-0002–0006 · NFR-1, M01-01, M05-01..03. Local template in [pve-bridge.sh](../lab/pve-bridge.sh). No command file for the FortiGate is kept here, because it is a production firewall. `bash -n lab/pve-bridge.sh` passed. No device changes. Firmware, isolation, DNS visibility and reachability remain unverified.
 
 ## Summary board
 
@@ -112,7 +112,7 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 
 ### T-0004 · FortiGate VLANs, routing and logged policies
 - **Status:** ⛔ · **Owner:** Ahmed · **Req:** M05-01 · **Ref:** WF 2.1–2.2
-- **Execution** WF 2.1–2.2 pending. The FortiGate is a production firewall, so no VLAN, route or policy is created on it for this project. [Optional address objects](../lab/fortigate-ct-objects.cli) only, no forwarding path. No network changes.
+- **Execution** WF 2.1–2.2 pending. The FortiGate is a production firewall, so no VLAN, route or policy is created on it for this project. The project only receives its logs. No network changes.
 - **Do:**
   - [ ] VLAN interfaces vl20/30/40/60 on the trunk port.
   - [ ] Static route to 10.41.50.0/24 via OPNsense 10.41.60.2.

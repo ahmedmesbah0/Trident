@@ -47,6 +47,8 @@ After installing everything: `qm snapshot <vmid> clean-baseline` for every VM.
 
 ## Phase 2 — FortiGate configuration **[VERIFY all CLI on your FortiOS]**
 
+> Example design for a spare or virtual FortiGate. It was never applied and holds no setting of the real one, which is a production firewall. The project only receives its logs.
+
 ### 2.1 VLAN interfaces
 
 ```text

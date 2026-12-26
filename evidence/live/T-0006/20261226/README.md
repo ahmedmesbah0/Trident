@@ -2,7 +2,7 @@
 
 T-0006 and T-0013, SRS M05-01. Checked on the live system on 2026-12-26.
 
-The FortiGate is a production firewall on another system. None of its log lines, serial number or settings are published here. In the screenshots its rows and its total traffic counters are hidden. Only the number of stored lab events is visible. The events can be shown live on the SOC console.
+The FortiGate is a production firewall on another system. None of its log lines, serial number or settings are published here. In the screenshots its rows, its counters and every total that includes it are hidden. The events can be shown live on the SOC console.
 
 - Path: FortiGate, then the OPNsense WAN port 514, then blue-soc UDP 5514 (`trident-syslog`).
 - The collector keeps an event only if it touches a lab address. Everything else is dropped in memory.
