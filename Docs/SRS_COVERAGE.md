@@ -9,23 +9,24 @@ Checked on 2026-12-26 against `Requirments_Docs/CNC_418_411_419_Enterprise_SRS.d
 | **PARTIAL** | Part of the requirement works. The note says what is missing |
 | **MISSING** | Not built, or needs something we do not have |
 
-Of the 38 Blue, GRC and shared features below, 25 are live, 11 are partial, 1 is tested offline only and 1 is missing. The seven bonus modules are listed separately.
+Of the 38 Blue, GRC and shared features below, 29 are live, 8 are partial, 1 is tested offline only and none is missing. The seven bonus modules are listed separately.
 
 ## How to repeat the checks
 
 | Check | Command | Last result |
 |---|---|---|
-| Blue unit tests | `python -m unittest discover -s tests` | 59 passed |
+| Blue unit tests | `python -m unittest discover -s tests` | 62 passed, on the laptop and on blue-soc |
 | GRC unit tests | `python GRC/tests/test_domain.py`, `test_knowledge.py`, `test_resilience.py` | 58 passed |
 | GRC live checks | `bash lab/ct/grc-deploy.sh --check` | 125 passed, on an empty database beside the live one |
 | Attack, alert, block, rollback | `bash lab/ct/containment-e2e.sh` | see [evidence](../evidence/live/T-0027/20261226/README.md) |
+| Password spray on the domain controller, refused block | `lab/win/spray.ps1`, then `lab/ct/protected-e2e.py` | see [evidence](../evidence/live/T-0018/20261226/README.md) |
 | Screens | `python lab/ct/screenshots.py OUT` | [evidence/screens](../evidence/screens) |
 
 ## M01 Shared exchange
 
 | ID | Status | Notes |
 |---|---|---|
-| M01-01 Asset registry | LIVE | 13 synthetic assets with owner, role, tier and dependencies. The list is a reviewed file, not editable in the console |
+| M01-01 Asset registry | LIVE | 16 synthetic assets, four of them real lab machines, with owner, role, tier and dependencies. The list is a reviewed file, not editable in the console |
 | M01-02 Asset profile API | LIVE | All seven fields, p95 under 500 ms. Blue uses it for host and firewall events |
 | M01-03 Exercise tags | OFFLINE | Tags are stored apart from events and never reach the model. No tagged Red traffic has been seen live |
 | M01-04 Findings API | LIVE | JSON and SARIF 2.1.0. Findings without proof are refused. Tested with fixtures, not yet with the Red team's own export |
@@ -37,17 +38,17 @@ Of the 38 Blue, GRC and shared features below, 25 are live, 11 are partial, 1 is
 | ID | Status | Notes |
 |---|---|---|
 | M05-01 Two perimeter sources | LIVE | FortiGate and OPNsense send syslog. Only events that touch a lab address are kept, without device identifiers |
-| M05-02 Windows and AD | **MISSING** | The parser exists. The AD server is off and has no Blue collector |
-| M05-03 Linux and auditd | PARTIAL | LIN01 login and `su` events are live. auditd is not installed on it, so cron, systemd and socket events are not |
-| M05-04 One event schema | PARTIAL | Works for FortiGate, OPNsense and Linux. Windows is tested offline only |
-| M06-01 Correlation rules | PARTIAL | Four rules pass offline tests. Live alerts today come from the per-minute scoring, not from a multi-stage rule |
+| M05-02 Windows and AD | LIVE | DC01 and WS01 in the domain `trident.lab` send logon, Kerberos, process and Sysmon events. The collector and Sysmon used 1.4 to 3.5 % CPU on WS01. WMI events are collected but none was triggered. Both systems are not activated |
+| M05-03 Linux and auditd | LIVE | LIN02 sends logins, sudo, cron and sudoers changes, root commands and outbound connections. The systemd rule is loaded but was not triggered. LIN01 is a container, so it sends logins only |
+| M05-04 One event schema | LIVE | FortiGate, OPNsense, Windows and Linux events share one schema and one GRC asset ID. The original record is kept for all but the FortiGate, where identifiers are removed |
+| M06-01 Correlation rules | PARTIAL | Password spray, cron change and sudoers change each opened one live case and stayed quiet on harmless activity. The DNS tunnel rule is tested offline only, because it needs test traffic through the production FortiGate |
 | M06-02 Behavioural ML | PARTIAL | The live model compares each minute with earlier ones of the same feed. The trained forest uses synthetic data. No lateral movement graph |
 | M06-03 Explanations | LIVE | Every alert names the strongest signal, the comparison and its evidence IDs. Feature differences are used, not SHAP |
 | M06-04 LLM triage | PARTIAL | OpenRouter writes a summary from counts only. ATT&CK notes and the asset tier are added by local code. There is no vector retrieval |
 | M06-05 Confusion matrix | PARTIAL | All metrics and thresholds are reported in `evaluation-v2.json`, on synthetic data. No labelled set from the live lab |
 | M07-01 Neutral actions | PARTIAL | One "block IP" intent runs live on OPNsense. The FortiGate, Proxmox, AD and nftables drivers were never run against a real target |
 | M07-02 Tiered autonomy | PARTIAL | Human approval works live with a second person. Automatic action on tier 3 and 4 is off, because no live threshold has been validated |
-| M07-03 Protected list | PARTIAL | Gateways, SOC, GRC and hypervisor cannot be targeted. The check runs live before and after approval. The refusal itself is proven by unit tests only |
+| M07-03 Protected list | LIVE | Domain controller, gateways, SOC, GRC and hypervisor cannot be targeted. A live request to block DC01 was refused, with no approval and no driver call |
 | M07-04 Patch check and times | PARTIAL | MTTD, MTTC and MTTR reach GRC. A Red proof has not been re-run against a block |
 
 ## M08 to M12 GRC
@@ -99,7 +100,6 @@ Of the 38 Blue, GRC and shared features below, 25 are live, 11 are partial, 1 is
 
 ## What is needed to close the gaps
 
-1. The AD server switched on with an account for the lab, for M05-02 and the Windows scenario.
-2. A small Linux VM for auditd. An unprivileged container cannot run it.
-3. A spare or virtual FortiGate for the second firewall driver. The current one is production, so the project only receives its logs and never changes it.
-4. The Red team's own findings and one tagged attack run.
+1. A spare or virtual FortiGate for the second firewall driver. The current one is production, so the project only receives its logs and never changes it.
+2. The Red team's own findings and one tagged attack run.
+3. Labelled attack and normal runs from the live lab, for the forest, the threshold and the confusion matrix.

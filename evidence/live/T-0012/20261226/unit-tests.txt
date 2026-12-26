@@ -1,6 +1,6 @@
-Blue unit tests run inside CT 4110 (blue-soc) with the deployed Python and libraries, 2026-12-26.
-...........................................................
+Blue unit tests run inside CT 4110 (blue-soc) with the deployed Python and libraries, 2026-12-26. The deployed code was compared with the repo first and is the same.
+..............................................................
 ----------------------------------------------------------------------
-Ran 59 tests in 3.966s
+Ran 62 tests in 5.163s
 
 OK

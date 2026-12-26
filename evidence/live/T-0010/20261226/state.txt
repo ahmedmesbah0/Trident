@@ -1,0 +1,11 @@
+DC01, 2026-12-26
+domain trident.lab
+users in Lab-TestUsers 20
+spn MSSQLSvc/sql.trident.lab:1433
+Logon: Success and Failure
+Process Creation: Success
+User Account Management: Success
+Kerberos Authentication Service: Success and Failure
+Kerberos Service Ticket Operations: Success and Failure
+command line in 4688: 1
+sysmon 15.31.0.0

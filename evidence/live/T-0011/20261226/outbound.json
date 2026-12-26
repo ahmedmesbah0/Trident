@@ -1,0 +1,19 @@
+{
+ "event_id": "218311b3-9e01-5b01-91f9-b32ab0ddd1cc",
+ "source": "Linux auditd",
+ "device": "LIN02",
+ "timestamp_utc": "2026-12-26T02:22:17.862000Z",
+ "received_utc": "2026-12-26T02:22:30.319218Z",
+ "code": 0,
+ "kind": "connection",
+ "user": "1001",
+ "process": "/usr/bin/bash",
+ "src_ip": null,
+ "dst_ip": "203.0.113.10",
+ "dstport": 443,
+ "audit_key": "outbound",
+ "host_id": "cf5de239-82de-5d8d-ba36-62af5e4bd873",
+ "criticality_tier": 3,
+ "profile_stale": false,
+ "raw_log": "type=SYSCALL msg=audit(1798251737.862:1135): arch=c000003e syscall=42 success=no exit=-101 a0=3 a1=583f245f06e0 a2=10 a3=1 items=0 ppid=4108 pid=4109 auid=1001 uid=1001 gid=1001 euid=1001 suid=1001 fsuid=1001 egid=1001 sgid=1001 fsgid=1001 tty=(none) ses=14 comm=\"bash\" exe=\"/usr/bin/bash\" subj=unconfined key=\"outbound\" type=SOCKADDR msg=audit(1798251737.862:1135): saddr=020001BBCB00710A0000000000000000"
+}

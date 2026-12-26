@@ -1,0 +1,13 @@
+LIN02, auditctl -l
+-w /etc/crontab -p wa -k cron
+-w /etc/cron.d -p wa -k cron
+-w /var/spool/cron -p wa -k cron
+-w /etc/systemd/system -p wa -k systemd
+-w /etc/sudoers -p wa -k sudoers
+-w /etc/sudoers.d -p wa -k sudoers
+-a always,exit -F arch=b64 -S connect -F a2=0x10 -F auid>=1000 -F auid!=-1 -F key=outbound
+-a always,exit -F arch=b64 -S execve -F euid=0 -F auid>=1000 -F auid!=-1 -F key=rootcmd
+
+ausearch -k cron, then -k sudoers (the last write by the test)
+type=SYSCALL msg=audit(12/26/26 01:46:41.809:795) : arch=x86_64 syscall=openat success=yes exit=3 a0=AT_FDCWD a1=0x7fff45ca5ebb a2=O_WRONLY|O_CREAT|O_TRUNC a3=0x1b6 items=2 ppid=3005 pid=3006 auid=labuser01 uid=root gid=root euid=root suid=root fsuid=root egid=root sgid=root fsgid=root tty=(none) ses=4 comm=tee exe=/usr/bin/tee subj=unconfined key=cron 
+type=SYSCALL msg=audit(12/26/26 02:09:30.117:1012) : arch=x86_64 syscall=openat success=yes exit=3 a0=AT_FDCWD a1=0x7ffcfcec3eb5 a2=O_WRONLY|O_CREAT|O_TRUNC a3=0x1b6 items=2 ppid=3677 pid=3678 auid=labuser01 uid=root gid=root euid=root suid=root fsuid=root egid=root sgid=root fsgid=root tty=(none) ses=10 comm=tee exe=/usr/bin/tee subj=unconfined key=sudoers 

@@ -1,0 +1,16 @@
+[
+ {
+  "id": "be61cc69-f11c-4720-aa2f-578b4ea1b2fa",
+  "case": "9fbb5215-f826-5f50-afce-bfb4af32a9dc",
+  "target": "a16af00e-7a48-5f53-b906-69e00107db43",
+  "state": "deny",
+  "policy": "Protected or outside lab",
+  "requested": null,
+  "requested_by": "analyst",
+  "technique": "T1110.003",
+  "tier": 1,
+  "signed": null,
+  "before": null,
+  "during": null
+ }
+]

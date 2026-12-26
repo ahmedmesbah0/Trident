@@ -20,7 +20,7 @@ Update a task by changing its Status line and ticking its checkboxes. Do not cha
 
 ## Acceptance record
 
-All 39 tasks have execution notes. On 2026-12-26 the board has 1 done, 24 partial, 13 blocked and 1 deferred. The Phase 6 and Phase 7 sections below keep the supplied grouping. A checked implementation substep only means code exists unless live evidence is linked. The user provided real startup and bidirectional ping output for CTs 4110 and 4113. The user requested two AI providers (OQ-01). ADR-5 remains opt-in.
+All 39 tasks have execution notes. On 2026-12-26 the board has 4 done, 26 partial, 8 blocked and 1 deferred. The Phase 6 and Phase 7 sections below keep the supplied grouping. A checked implementation substep only means code exists unless live evidence is linked. The user provided real startup and bidirectional ping output for CTs 4110 and 4113. The user requested two AI providers (OQ-01). ADR-5 remains opt-in.
 
 Local reproduction for T-0012 through T-0029 and T-0033 through T-0039 is in [RUNBOOK.md](RUNBOOK.md). [Unit output](../evidence/local-review/tests.txt) includes historical fixture cases with older numbering. The new test names in `test_lab_mode.py` cover T-0013/14 parsing, T-0015/18 Linux ordering, T-0016/17/18/33 ingest and tags, T-0021 provider order and T-0027 policy boundaries. 45 local tests passed, including two-way broker failover using HTTP mocks and supervised rollback failure handling. [HTTP output](../evidence/local-review/smoke.txt) checks T-0012 and T-0015 access boundaries. No live vendor tests are implied by the fixture names.
 
@@ -38,13 +38,13 @@ T-0002–0006 · NFR-1, M01-01, M05-01..03. Local templates in [pve-bridge.sh](.
 | T-0006 | FortiGate syslog to blue-soc | 2 Infra | Ahmed | 🟨 | T-0004, T-0012 |
 | T-0007 | FortiGate SOAR objects and API user | 2 Infra | Ahmed | ⛔ | T-0004 |
 | T-0008 | Second perimeter (OPNsense) | 3 Infra | Ahmed | 🟨 | T-0003 |
-| T-0009 | NTP and UTC everywhere | 2 Infra | Ahmed | ⛔ | T-0003 |
-| T-0010 | AD domain, synthetic users, audit policy, Sysmon | 4 Endpoints | Ziad | ⛔ | T-0003 |
-| T-0011 | Linux auditd rules | 4 Endpoints | Youssef | ⛔ | T-0003 |
+| T-0009 | NTP and UTC everywhere | 2 Infra | Ahmed | 🟨 | T-0003 |
+| T-0010 | AD domain, synthetic users, audit policy, Sysmon | 4 Endpoints | Ziad | ✅ | T-0003 |
+| T-0011 | Linux auditd rules | 4 Endpoints | Youssef | ✅ | T-0003 |
 | T-0012 | Deploy Blue stack on blue-soc | 5 Platform | Ahmed | 🟨 | T-0003 |
 | T-0013 | Upgrade FortiGate parser | 6 Code | Ahmed | 🟨 | T-0006 |
 | T-0014 | OPNsense parser | 6 Code | Ahmed | ✅ | T-0008 |
-| T-0015 | Remote host collectors (Windows + native Linux) | 6 Code | Ziad / Youssef | 🟨 | T-0010, T-0011, T-0012 |
+| T-0015 | Remote host collectors (Windows + native Linux) | 6 Code | Ziad / Youssef | ✅ | T-0010, T-0011, T-0012 |
 | T-0016 | Canonical schema and IP → asset mapping | 6 Code | Ahmed | 🟨 | T-0013, T-0015 |
 | T-0017 | Exercise tags kept out of ML (live) | 6 Code | Ahmed | 🟨 | T-0016 |
 | T-0018 | Correlation rules on live events | 6 Code | Ziad | 🟨 | T-0016 |
@@ -60,8 +60,8 @@ T-0002–0006 · NFR-1, M01-01, M05-01..03. Local templates in [pve-bridge.sh](.
 | T-0028 | Virtual patch validation + KPI export | 6 Code | Youssef | 🟨 | T-0027 |
 | T-0029 | Witnessed API exchange with Red and GRC | 8 Integration | All | 🟨 | T-0028 |
 | T-0030 | Scenario S1 — network DNS tunneling | 9 Live | All | ⛔ | T-0021, T-0027 |
-| T-0031 | Scenario S2 — Windows/AD password spray | 9 Live | All | ⛔ | T-0021, T-0027 |
-| T-0032 | Scenario S3 — Linux cron + sudo | 9 Live | All | ⛔ | T-0021, T-0027 |
+| T-0031 | Scenario S2 — Windows/AD password spray | 9 Live | All | 🟨 | T-0021, T-0027 |
+| T-0032 | Scenario S3 — Linux cron + sudo | 9 Live | All | 🟨 | T-0021, T-0027 |
 | T-0033 | Failure, drift and unseen-variant tests | 9 Live | Ziad | 🟨 | T-0020, T-0030..32 |
 | T-0034 | Endpoint overhead measurement | 9 Live | Youssef | 🟨 | T-0015 |
 | T-0035 | Optional n8n alert/approval glue | 10 Optional | Ahmed | ⬜ | T-0027 |
@@ -160,29 +160,32 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 - **Done when:** the same red → LIN01 attempt is logged by both OPNsense and FortiGate.
 
 ### T-0009 · NTP and UTC everywhere
-- **Status:** ⛔ · **Owner:** Ahmed · **Req:** NFR-3 · **Ref:** WF 2.6
+- **Status:** 🟨 · **Owner:** Ahmed · **Req:** NFR-3 · **Ref:** WF 2.6
 - **Execution** No shared NTP source confirmed. Compare `chronyc tracking`, `w32tm /query /status`, `diagnose sys ntp status` against WF 2.6.
+- **Update 2026-12-26** WS01 takes its time from DC01. DC01 and LIN02 take theirs from OPNsense. The containers use the clock of the Proxmox host. The FortiGate is production and is not changed or measured, so the task stays partial.
 - **Do:** [ ] same NTP source on FortiGate, OPNsense, Proxmox, Linux VMs; Windows via DC01. [ ] Record clock offsets.
 - **Done when:** all offsets < 1 s recorded in evidence.
 
 ## Phase 4 — Endpoints
 
 ### T-0010 · AD domain, synthetic users, audit policy, Sysmon
-- **Status:** ⛔ · **Owner:** Ziad · **Req:** M05-02, M01-01 · **Ref:** WF 4.1, TDR 5.2 · **Old card:** T-0006
+- **Status:** ✅ · **Owner:** Ziad · **Req:** M05-02, M01-01 · **Ref:** WF 4.1, TDR 5.2 · **Old card:** T-0006
 - **Execution** WF 4.1 pending. Need DC01/WS01 access, confirmed domain, delegated OU and approved Sysmon config. Check `auditpol /get /category:*`.
+- **Update 2026-12-26** DC01 and WS01 run in `trident.lab` with 20 synthetic users, the audit GPO and Sysmon 15.31. All five event types are recorded for a test action. The disable right for a service account moves to T-0025. [Evidence](../evidence/live/T-0010/20261226/README.md).
 - **Do:**
-  - [ ] Promote DC01, OU `Lab-TestUsers` with 20 synthetic users.
-  - [ ] GPO Advanced Audit: Logon, Kerberos Auth Service, Kerberos Service Ticket Ops, Process Creation (+command line), User Account Mgmt.
-  - [ ] Sysmon on WS01 with a community config; record version.
-  - [ ] Test SPN account (optional Kerberoast).
+  - [x] Promote DC01, OU `Lab-TestUsers` with 20 synthetic users.
+  - [x] GPO Advanced Audit: Logon, Kerberos Auth Service, Kerberos Service Ticket Ops, Process Creation (+command line), User Account Mgmt.
+  - [x] Sysmon on WS01 with a community config; record version.
+  - [x] Test SPN account (optional Kerberoast).
   - [ ] Delegate disable/enable on the OU to `svc-blue-soar`; WinRM on DC01 limited to blue-soc.
 - **Done when:** 4624, 4625, 4769, 4688 and Sysmon 1 visible in Event Viewer for a test action.
 
 ### T-0011 · Linux auditd rules
-- **Status:** ⛔ · **Owner:** Youssef · **Req:** M05-03 · **Ref:** WF 4.2, TDR 5.3 · **Old card:** T-0007
+- **Status:** ✅ · **Owner:** Youssef · **Req:** M05-03 · **Ref:** WF 4.2, TDR 5.3 · **Old card:** T-0007
 - **Execution** WF 4.2 pending. Check `sudo auditctl -l` and `sudo ausearch -k cron -i` on both hosts. Sudo scope conflicts with timer requirements.
 - **Update 2026-12-26** LIN01 is an unprivileged container and has no auditd. The kernel audit interface needs a VM.
-- **Do:** [ ] install auditd on LIN01/LIN02 [ ] load `blue.rules` (cron, systemd, sudoers, rootcmd) [ ] user `svc-blue` with sudo limited to `nft`.
+- **Update 2026-12-26** LIN02 is a VM with the rules loaded, and `ausearch -k cron` finds the test edit. A rule for outbound connections was added. `svc-blue` moves to T-0026. [Evidence](../evidence/live/T-0011/20261226/README.md).
+- **Do:** [x] install auditd on LIN02 (LIN01 is a container) [x] load `blue.rules` (cron, systemd, sudoers, rootcmd) [ ] user `svc-blue` with sudo limited to `nft`.
 - **Done when:** `ausearch -k cron` shows a hit after editing a test cron file.
 
 ## Phase 5 — Platform
@@ -190,7 +193,7 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 ### T-0012 · Deploy Blue stack on blue-soc
 - **Status:** 🟨 · **Owner:** Ahmed · **Req:** NFR-2, NFR-7, M01-06 · **Ref:** WF Phase 5 · **Old card:** T-0003
 - **Execution** Local Docker Desktop `docker compose -f compose.lab.yaml up -d --build` and `python smoke_lab.py` passed. See `evidence/local-review/smoke.txt`. Offline CT package prepared under `lab/ct/`. User transcript confirms CT preflight, package checksums and HTTP/HTTPS readiness. After the SQLite open error and restart, six HTTPS inserts succeeded and three session IDs matched the database. [CT evidence](../evidence/live/T-0015/20261218-191646/ingest.md). User confirmed a new stored LIN01 session and authenticated feed visibility via check.py. Docker held laptop port 18041. PowerShell dashboard.ps1 -CheckOnly selected 18141 and -LocalPort 18041 fell back to a free port. The CT still uses 18041. User confirmed successful analyst dashboard access from the laptop over the SSH tunnel. Full CT smoke and unit test evidence remains pending.
-- **Update 2026-12-26** Runs as systemd services in CT 4110, not in Docker. All 59 unit tests pass there ([output](../evidence/live/T-0012/20261226/unit-tests.txt)). `smoke.py` expects the Docker fixture data, so it was not run on blue-soc.
+- **Update 2026-12-26** Runs as systemd services in CT 4110, not in Docker. All 62 unit tests pass there ([output](../evidence/live/T-0012/20261226/unit-tests.txt)). `smoke.py` expects the Docker fixture data, so it was not run on blue-soc.
 - **Do:**
   - [ ] Install Docker + Python on blue-soc, clone `blue/live-incidents`.
   - [ ] `setup_lab.py`, `docker compose up -d --build`, `smoke.py`, unit tests.
@@ -219,8 +222,9 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 - **Done when:** a live OPNsense block line becomes a normalized event with src/dst IP.
 
 ### T-0015 · Remote host collectors (Windows + native Linux)
-- **Status:** 🟨 · **Owner:** Ziad (Windows), Youssef (Linux) · **Req:** M05-02, M05-03 · **Ref:** TDR 5.2–5.3 · **Old cards:** T-0006, T-0007
+- **Status:** ✅ · **Owner:** Ziad (Windows), Youssef (Linux) · **Req:** M05-02, M05-03 · **Ref:** TDR 5.2–5.3 · **Old cards:** T-0006, T-0007
 - **Execution** Added host-specific HTTPS client, optional TLS listener config, Windows XML, native journal and audit reads. Added systemd and scheduled task definitions. CT-only su journal collector prepared in `lab/ct/auth.py`. Initial timeout followed by [verified LIN01 ingestion](../evidence/live/T-0015/20261218-191646/ingest.md). Six initial 201 receipts, three matching session IDs and a subsequent successful session and dashboard check. pam_systemd warning unresolved. Other hosts and auditd pending. Tail polling can miss bursts.
+- **Update 2026-12-26** DC01, WS01, LIN01 and LIN02 all show in the console with host names and GRC tiers. The Windows collector is `lab/win/collector.ps1`, the Linux one `lab/ct/auth.py`. [Evidence](../evidence/live/T-0015/20261226/README.md).
 - **Do:**
   - [ ] Add `--server` to `collect.py`; expose ingest only on the SOC VLAN interface with per-host credentials.
   - [ ] Windows: add `TargetUserName`, `IpAddress`, `ProcessName` to `read_events.ps1`; run as a scheduled task.
@@ -230,7 +234,7 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 ### T-0016 · Canonical schema and IP → asset mapping
 - **Status:** 🟨 · **Owner:** Ahmed · **Req:** M05-04, M01-02 · **Ref:** TDR 5.4, ADR-5 · **Old card:** T-0008
 - **Execution** `blue/ingest.py` gates ADR-5, normalizes, quarantines and checks mapped API-01 identity and latency. Unknown profiles stay stale. GRC map and approval pending.
-- **Update 2026-12-26** Firewall events (by address) and host events (by name) now reach the same GRC asset. The Windows family is missing.
+- **Update 2026-12-26** Firewall events (by address) and host events (by name) now reach the same GRC asset. Windows and auditd events arrive in the same schema too ([evidence](../evidence/live/T-0015/20261226/README.md)). A FortiGate event cannot be shown here, because that firewall is production, so the task stays partial.
 - **Do:**
   - [ ] Team decision ADR-5: store IP/user in lab mode (synthetic data).
   - [ ] Every source maps to `timestamp_utc, src_ip, dst_ip, host_id, user, process, mitre_hint, raw_log`.
@@ -246,7 +250,8 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 ### T-0018 · Correlation rules on live events
 - **Status:** 🟨 · **Owner:** Ziad · **Req:** M06-01 · **Ref:** TDR 5.5 · **Old card:** T-0010
 - **Execution** `blue/correlation.py` implements four TDR rules, configured limits required. No validated N/E/U or authorized maintenance context. PRD T1557.002 lacks a TDR rule definition.
-- **Do:** [x] R-NET-1, R-WIN-1, R-LIN-1, R-LIN-2 (R-WIN-2 optional) on canonical events [ ] reversed, expired and benign controls.
+- **Update 2026-12-26** R-WIN-1, R-LIN-1 and R-LIN-2 each fired once on their live self-test and stayed quiet on the look-alike. R-NET-1 was not run live, because it needs test traffic through the production FortiGate. [Evidence](../evidence/live/T-0018/20261226/README.md).
+- **Do:** [x] R-NET-1, R-WIN-1, R-LIN-1, R-LIN-2 (R-WIN-2 optional) on canonical events [x] benign controls, live [x] reversed and expired controls (local tests).
 - **Done when:** each rule fires on its attack and stays quiet on its look-alike.
 
 ### T-0021 · Explanations and RAG brief on live alerts
@@ -294,6 +299,7 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 - **Status:** 🟨 · **Owner:** Youssef · **Req:** M07-02, M07-03 · **Ref:** TDR ADR-3, 5.7 · **Old card:** T-0014
 - **Execution** Extended protected roles and added supervised verification with independent probe callback and immediate rollback. No active dispatch, durable TTL worker, AD login probe or independent probe hosts.
 - **Update 2026-12-26** Request, second-person approval, signed token, separate worker, two independent probes, timed rollback and replay refusal ran live on LIN01. Automatic action for tier 3 and 4 stays off until a live threshold is validated. [Evidence](../evidence/live/T-0027/20261226/README.md).
+- **Update 2026-12-26** A live request to block DC01 was refused by policy, with no approval and no driver call. [Evidence](../evidence/live/T-0027/20261226/README.md).
 - **Do:**
   - [x] Add `opnsense`, `proxmox` to the protected roles.
   - [ ] Connect real drivers behind `policy.decide()`.
@@ -342,14 +348,16 @@ Each scenario follows WF Phase 7 (snapshot → tag → attack + benign control �
 - **Done when:** full evidence set saved.
 
 ### T-0031 · Scenario S2 — Windows/AD password spray (T1110.003)
-- **Status:** ⛔ · **Owner:** All · **Old card:** T-0018
+- **Status:** 🟨 · **Owner:** All · **Old card:** T-0018
 - **Execution** M05-02, M06-01, M07-02, B§2.4. No DC01, verified Red event stream, login control, approval or AD recovery evidence.
+- **Update 2026-12-26** Blue ran the spray itself from WS01, with mistyped logons as control. One R-WIN-1 case opened. The Red team run, the approval to disable the user and the recovery are still open. [Evidence](../evidence/live/T-0018/20261226/README.md).
 - **Do:** [ ] spray from red-agent against DC01 with test users [ ] R-WIN-1 alert [ ] approval → `disable_user` + `block_ip` red source [ ] mistyped logins as control.
 - **Done when:** full evidence set saved.
 
 ### T-0032 · Scenario S3 — Linux cron + sudo (T1053.003 / T1548.003)
-- **Status:** ⛔ · **Owner:** All · **Old card:** T-0018
+- **Status:** 🟨 · **Owner:** All · **Old card:** T-0018
 - **Execution** M05-03, M06-01, M07-02, B§2.4. No LIN01 audit records, maintenance baseline, approval or NIC recovery evidence.
+- **Update 2026-12-26** Blue ran the cron and sudoers steps itself on LIN02, with harmless root commands as control. R-LIN-1 and R-LIN-2 opened one case each. The Red team run and the host isolation are still open. [Evidence](../evidence/live/T-0018/20261226/README.md).
 - **Do:** [ ] cron job + sudo abuse on LIN01 [ ] R-LIN-1/2 alert [ ] approval → Proxmox `isolate_host` [ ] maintenance cron as control.
 - **Done when:** full evidence set saved.
 
@@ -362,6 +370,7 @@ Each scenario follows WF Phase 7 (snapshot → tag → attack + benign control �
 ### T-0034 · Endpoint overhead measurement
 - **Status:** 🟨 · **Owner:** Youssef · **Req:** M05-02, NFR-8
 - **Execution** Added `measure.ps1 -Phase before` and `sh measure.sh before`, repeat with `after`. No WS01 or LIN01 samples, ingest latency or drop totals collected.
+- **Update 2026-12-26** WS01 was measured three times. Sysmon and the collector used 1.4 to 3.5 % CPU and under 100 MB. LIN01 was not measured. [Evidence](../evidence/live/T-0034/20261226/README.md).
 - **Do:** [ ] CPU/RAM on WS01 and LIN01 with and without collectors, same workload [ ] dropped records and ingest latency.
 - **Done when:** numbers table saved.
 

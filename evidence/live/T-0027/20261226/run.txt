@@ -1,7 +1,9 @@
-PASS benign control raised no alert 1 failure stored in 2026-12-26T01:05
+/root/.bashrc: line 20: cmatrix: command not found
+/root/.bashrc: line 20: cmatrix: command not found
+PASS benign control raised no alert 1 failure stored in 2026-12-26T01:54
 PASS repeated failures raised an alert 
       Authentication failures accumulated | score 0.96 | failures 6 | tier 3
-      Learning from 11 earlier non-alerting minutes. Signal rules apply while the local model gathers 12 minutes. The strongest signal scored 0.960 against the 0.80 review threshold.
+      The nearest-neighbor score was 0.71 against 14 earlier non-alerting minutes. Largest increase in failures was from 1 to 6. The strongest signal scored 0.960 against the 0.80 review threshold.
 PASS alert carries evidence and explanation 
 PASS containment refused before investigation 
 PASS analyst takes the case 
@@ -18,6 +20,6 @@ PASS block verified, then rolled back
 PASS replayed approval refused 
 PASS OPNsense logged the blocked traffic 2 records
 PASS two incident revisions queued 
-      {'incident_id': 'ab905d61-4bc8-5f8f-955e-1a895608551b', 'revision': 1, 'mitre_technique_id': 'T1110.001', 'mttd_sec': 0.395346, 'mttc_sec': 19.408551, 'mttr_sec': None, 'residual_status': 'contained'}
-      {'incident_id': 'ab905d61-4bc8-5f8f-955e-1a895608551b', 'revision': 2, 'mitre_technique_id': 'T1110.001', 'mttd_sec': 0.395346, 'mttc_sec': 19.408551, 'mttr_sec': 50.22402, 'residual_status': 'restored'}
+      {'incident_id': 'c38cfcfb-8c08-5b3f-8ac3-1b133878b363', 'revision': 1, 'mitre_technique_id': 'T1110.001', 'mttd_sec': 1.610054, 'mttc_sec': 18.116967, 'mttr_sec': None, 'residual_status': 'contained'}
+      {'incident_id': 'c38cfcfb-8c08-5b3f-8ac3-1b133878b363', 'revision': 2, 'mitre_technique_id': 'T1110.001', 'mttd_sec': 1.610054, 'mttc_sec': 18.116967, 'mttr_sec': 48.932018, 'residual_status': 'restored'}
 RESULT PASS 0 failed
