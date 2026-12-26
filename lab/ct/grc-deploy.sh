@@ -8,7 +8,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 pve=(ssh -i ~/.ssh/trident_lab root@172.16.1.10)
 if [[ ${1:-} != --check && ${1:-} != --ai ]]; then
-    tar --owner=0 --group=0 -C GRC -c app.py console.py domain.py sarif.py knowledge.py rag.py advisor.py assist.py compliance.py resilience.py operations.py ui.html assets.json |
+    tar --owner=0 --group=0 -C grc -c app.py console.py domain.py sarif.py knowledge.py rag.py advisor.py assist.py compliance.py resilience.py operations.py ui.html assets.json |
         "${pve[@]}" 'pct exec 4114 -- sh -c "rm -rf /opt/grc/stage; mkdir -p /opt/grc/stage; tar -x -C /opt/grc/stage"'
     "${pve[@]}" 'pct exec 4114 -- bash -s' < lab/ct/grc-update.sh
 fi
