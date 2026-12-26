@@ -1,5 +1,6 @@
 """Local regression checks only. Never use as appliance evidence."""
 
+import json
 import hmac
 import os
 import tempfile
@@ -50,6 +51,23 @@ class Lab(unittest.TestCase):
         self.assertEqual(check()[0][0], "R-NET-1")
         flow["dst_ip"] = "10.0.0.4"
         self.assertFalse(check())
+
+    def test_real_device_lines(self):
+        """The FortiGate line is synthetic. Production lines never enter the repo. OPNsense lines come from the lab VM."""
+        f = fortigate('<190>date=2026-01-01 time=02:00:00 devname="SECRET-name" devid="SECRET-serial" eventtime=1767225600000000000 tz="+0200" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="SECRET-vdom" srcip=10.41.20.1 srcname="SECRET-host" srcmac="SECRET-mac" srcintf="SECRET-if" dstip=192.0.2.10 srcport=123 dstport=123 proto=17 policyid=99 policyname="SECRET-policy" poluuid="SECRET-uuid" sessionid=99 action="accept" service="NTP" msg="SECRET message"')
+        self.assertNotIn("SECRET", json.dumps(f))
+        self.assertNotIn("policyid", json.dumps(f))
+        self.assertEqual(f["device"], "FortiGate")
+        o = opnsense('<134>1 2026-12-26T00:00:43+00:00 OPNsense.internal filterlog 48232 - [meta sequenceId="145"] 82,,,460cb4d8-c293-4cef-b163-8a1aaf9a124c,vtnet0,match,block,in,4,0x0,,64,59137,0,DF,6,tcp,60,10.41.20.41,10.41.20.1,46690,53,0,S,278827435,,64240,,mss;sackOK;TS;nop;wscale')
+        self.assertEqual((f["src_ip"], f["dstport"], f["timestamp_utc"][:19]), ("10.41.20.1", "123", "2026-01-01T00:00:00"))
+        self.assertEqual((o["src_ip"], o["dst_ip"], o["dstport"], o["kind"]), ("10.41.20.41", "10.41.20.1", "53", "denied"))
+        icmp = opnsense(
+            '<134>1 2026-12-26T00:39:25+00:00 OPNsense.internal filterlog 1 - - 82,,,x,vtnet0,match,pass,in,4,0x0,,64,30864,0,DF,1,icmp,84,10.41.20.41,10.41.20.1,datalength=64'
+        )
+        self.assertEqual((icmp["srcport"], icmp["dstport"]), (None, None))
+        for parse, line in ((fortigate, "<190>date=2026-12-26 garbage"), (opnsense, "<134>1 broken")):
+            with self.assertRaises((ValueError, KeyError)):
+                parse(line)
 
     def test_linux_order(self):
         change = audit(

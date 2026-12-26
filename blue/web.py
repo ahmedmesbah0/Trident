@@ -433,6 +433,9 @@ def run_lab(action: str, ticket: str = Form(), actor=Depends(allow("approver")))
     return RedirectResponse("/lab", 303)
 
 
+LOCAL_ONLY = {"FortiGate"}  # production device: not even counts leave the lab
+
+
 def router_note(payload):
     import httpx
 
@@ -468,6 +471,8 @@ def summarize_incident(
         case = db.get("live_cases", key)
         if not case:
             raise HTTPException(404)
+        if case["source"] in LOCAL_ONLY:
+            raise HTTPException(403, "Production firewall data stays in the lab")
         if case["revision"] != revision:
             raise HTTPException(409)
         if case.get("ai", {}).get("suggestion"):

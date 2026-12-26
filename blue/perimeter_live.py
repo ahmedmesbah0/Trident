@@ -9,6 +9,14 @@ from datetime import datetime, timezone
 from .events import entropy, instant
 
 
+# The FortiGate is a production firewall. Only these fields are ever stored. Serial number, device name, policy,
+# session, MAC, interface and message fields are dropped here, before the record leaves the parser.
+FORTIGATE_KEEP = (
+    "date", "time", "eventtime", "tz", "logid", "type", "subtype", "level", "action", "proto", "service",
+    "srcip", "srcport", "dstip", "dstport", "user", "qname", "qtype",
+)
+
+
 def fields(line):
     return dict(t.split("=", 1) for t in shlex.split(line) if "=" in t)
 
@@ -42,10 +50,10 @@ def fortigate(line):
     )
     return dict(
         vendor="FortiGate",
-        device=f["devid"],
+        device="FortiGate",
         code=int(f["logid"]),
         timestamp_utc=stamp.isoformat(),
-        raw_log=line,
+        raw_log=" ".join(f"{k}={shlex.quote(f[k])}" for k in FORTIGATE_KEEP if k in f),
         user=f.get("user"),
         src_ip=address(f.get("srcip")),
         dst_ip=address(f.get("dstip")),
@@ -58,7 +66,6 @@ def fortigate(line):
                 "dstport",
                 "proto",
                 "action",
-                "policyid",
                 "qname",
                 "qtype",
                 "logid",
@@ -100,6 +107,7 @@ def opnsense(line):
     v = body.split(",")
     if v[8] != "4" or v[6] not in ("pass", "block"):
         raise ValueError("unsupported filterlog")
+    ports = v[16] in ("tcp", "udp") and len(v) > 21  # ICMP puts other data there
     return dict(
         vendor="OPNsense",
         device=device,
@@ -110,7 +118,7 @@ def opnsense(line):
         proto=v[16],
         src_ip=address(v[18]),
         dst_ip=address(v[19]),
-        srcport=v[20] if len(v) > 20 else None,
-        dstport=v[21] if len(v) > 21 else None,
+        srcport=v[20] if ports else None,
+        dstport=v[21] if ports else None,
         kind="denied" if v[6] == "block" else "connection",
     )

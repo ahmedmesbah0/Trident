@@ -32,8 +32,9 @@
 {% if case.ai and case.ai.suggestion %}<p>{{case.ai.suggestion}}</p><small>{{case.ai.provider}} {{case.ai.model}} · {{case.ai.ms}} ms · {{case.ai.tokens}} tokens · verify against local evidence</small>
 {% else %}
 {% if case.ai %}<p>{{case.ai.error}}</p>{% endif %}
+{% if case.source=='FortiGate' %}<small>External AI is off for this source. Production firewall data stays in the lab.</small>{% else %}
 <form method="post" action="/incident/{{case.id}}/summary"><input type="hidden" name="csrf" value="{{csrf}}"><input type="hidden" name="revision" value="{{case.revision}}"><label><input type="checkbox" name="consent" value="counts-only" required> Share the four counts in [E1] with OpenRouter and its model provider or Google Gemini, including automatic failover for this request</label><br><button>Request AI summary</button></form>
-{% endif %}
+{% endif %}{% endif %}
 <h3>Evidence</h3>{% if case.brief_local %}<p>{{case.brief_local}}</p>{% endif %}
 {% for r in case.evidence %}<p>[R{{loop.index}}] {{r.timestamp_utc}} · code {{r.code}} · {{r.kind}} · <code>{{r.event_id or r.fingerprint[:12]}}</code></p>{% if lab_mode %}<details><summary>{{r.device}} · {{r.src_ip}} → {{r.dst_ip}} · {{r.host_id or "unmapped"}}</summary><p>{{r.raw_log}}</p></details>{% endif %}{% endfor %}
 {% if case.state not in ['resolved','benign'] %}{% for vote in ['investigating','benign','resolved'] %}<form method="post" action="/incident/{{case.id}}/review"><input type=hidden name=csrf value="{{csrf}}"><input type=hidden name=revision value="{{case.revision}}"><button name=decision value="{{vote}}">{{vote|capitalize}}</button></form>{% endfor %}{% endif %}

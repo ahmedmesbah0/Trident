@@ -103,6 +103,18 @@ class LiveTests(TestCase):
             )
             Summary(**note.call_args.args[0])
 
+    def test_production_firewall_stays_local(self):
+        self.post(self.rows(5))
+        case = self.case()
+        with web.db.transaction():
+            web.db.put("live_cases", case["id"], dict(case, source="FortiGate"), True)
+        url = "/incident/" + case["id"]
+        self.assertNotIn("Request AI summary", self.client.get(url, auth=self.analyst).text)
+        with patch("blue.web.router_note") as note:
+            r = self.client.post(url + "/summary", auth=self.analyst, data=dict(self.form, consent="counts-only"))
+            self.assertEqual(r.status_code, 403)
+            note.assert_not_called()
+
     def test_learning(self):
         normal = self.rows(2, "event", "Windows Firewall")
         baseline = [vector(normal)] * 15
