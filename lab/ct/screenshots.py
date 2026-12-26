@@ -15,7 +15,7 @@ GRC = ["overview", "timeline", "risks", "methods", "threats", "sla", "breach", "
 HIDE = """() => {
   const sources = /^(FortiGate|OPNsense|Linux auth|Linux auditd|Windows Security|Windows Defender|Sysmon|Suricata)$/;
   const mixed = /^(\\d+ matching|\\d+[^\\d]\\d+ of \\d+|\\d+ events · Window.*)$/;
-  const totals = ['Stored events', 'connection', 'denied', 'dns'];
+  const totals = ['Stored events', 'connection', 'denied', 'dns', 'event'];
   let last = '', before = '';
   const walk = document.createTreeWalker(document.querySelector('main') || document.body, NodeFilter.SHOW_TEXT), nodes = [];
   while (walk.nextNode()) if (walk.currentNode.textContent.trim() && !walk.currentNode.parentElement.closest('table,select,script,style')) nodes.push(walk.currentNode);
@@ -26,11 +26,12 @@ HIDE = """() => {
     else if (mixed.test(t) || totals.includes(before) && /^\\d+$/.test(t)) n.textContent = 'hidden';
     before = t;
   }
-  // On the network page the chart is mostly firewall traffic.
-  if (location.search.includes('network')) for (const g of document.querySelectorAll('.graph')) g.textContent = 'Chart hidden in this image';
-  for (const r of document.querySelectorAll('tbody tr'))
-    if (r.cells.length > 3 && r.cells[1].textContent.trim() === 'FortiGate')
-      [...r.cells].forEach((c, i) => { if (i !== 1) c.textContent = 'hidden'; });
+  // The activity charts count every feed together, so their quiet minutes show the firewall.
+  for (const g of document.querySelectorAll('.graph')) g.textContent = 'Chart hidden in this image';
+  // One hidden row per table is enough to show that the feed arrives. How many there are is also a traffic figure.
+  for (const t of document.querySelectorAll('tbody'))
+    [...t.rows].filter(r => r.cells.length > 3 && r.cells[1].textContent.trim() === 'FortiGate')
+      .forEach((r, n) => n ? r.remove() : [...r.cells].forEach((c, i) => { if (i !== 1) c.textContent = 'hidden'; }));
   return document.body.innerText.match(/FG[T0-9][0-9A-Z]{10,}|devid=|devname=/) ? 'identifier' : '';
 }"""
 errors = []
