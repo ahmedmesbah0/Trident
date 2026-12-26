@@ -1,8 +1,10 @@
+# القواعد الثابتة للكشف: كل قاعدة بتدوّر على نمط زمني في نافذة قصيرة (سبراي، نفق DNS، حركة جانبية... إلخ).
 from collections import defaultdict
 
 from .events import entropy, instant
 
 
+# بيطابق الأحداث اللي بينها أقل من 60 ثانية عشان يمسك النمط المتتابع.
 def match(seq):
     for j, end in enumerate(seq):
         for start in seq[:j]:

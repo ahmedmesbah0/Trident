@@ -1,3 +1,4 @@
+# اللوب الرئيسي: بيربط الخمس أجزاء ببعض — يخطّط، يسمح، ينفّذ، يتأكد، يكتب. ولو الموديل قال خلصنا بيقف.
 """main.py - the loop that ties the five parts together.
 
 planner proposes -> guard decides -> executor acts -> verifier judges -> reporter writes.

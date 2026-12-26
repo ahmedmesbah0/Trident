@@ -1,3 +1,4 @@
+# مساعدة الـ LLM للـ GRC: كل مسار بيجمّع المصادر، يسأل الوسيط، يتأكد من الرد، ويخزّنه متعلّم عليه "AI"، من غير ما يغيّر أي درجة أو موافقة.
 """LLM assistance for GRC (SRS M08-02, M08-03, M09-02, M10-02, M12-04).
 
 Every route here follows the same steps: collect sources, ask the broker, check the answer in advisor.py, store it marked as

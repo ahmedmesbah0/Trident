@@ -1,3 +1,4 @@
+# الفيريفاير: بيبصّ على الدليل بس وبيطبّق قواعد ثابتة. من غير دليل مفيش فايندنج، مهما الموديل قال.
 """verifier.py - the part that decides whether anything actually happened.
 
 The model is optimistic: it will call a 403 a finding and move on. The

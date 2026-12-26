@@ -1,3 +1,4 @@
+# خط التجميع: بياخد الأحداث ويعدّيها على الكشف ثم التقييم ثم الشرح ثم القرار لحد ما يطلّع كيسات جاهزة للكونسول.
 from .baseline import scenario, scores
 from .brief import explain
 from .evaluation import tune
@@ -11,6 +12,7 @@ from .rules import match, windows
 from .store import now, uid
 
 
+# بيكتشف: يطابق القواعد + الموديل على الأحداث، يحسب درجة لكل حاجة، ويرجّع التنبيهات.
 def detect(db, events, visible=True, threshold=None, llm=None):
     groups = list(windows(events))
     if not groups:

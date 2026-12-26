@@ -1,3 +1,4 @@
+# الوسيط اللي بيكلّم الـ AI: بيبعت تقنية ودرجة وأرقام بس، عمره ما بيبعت نص لوج أو اسم أو عنوان.
 """Fixed-destination AI broker. It accepts a technique ID, a tier and counts, never text.
 
 The notes in a prompt come from the reviewed file in this package, so a caller cannot put a log line, a name or an

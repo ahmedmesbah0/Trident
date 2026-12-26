@@ -1,3 +1,4 @@
+# البحث في بنود اللوائح: بحث بالكلمات (BM25) وبحث بالمعنى (embeddings محلي) مع بعض، وكله بيفضل على الجهاز.
 """Hybrid retrieval over the regulatory clauses (SRS M08-02). The R in the RAG pipeline.
 
 Two searches run side by side: BM25 finds the same words, and a local embedding model with pgvector finds the same meaning.

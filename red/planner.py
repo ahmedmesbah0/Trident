@@ -1,3 +1,4 @@
+# البلانر: جزء الـ AI. بيقرأ الحالة ويقترح خطوة واحدة بس في JSON وبيقف. الحارس هو اللي بيقرّر تحصل ولا لأ.
 """planner.py - the AI part. It proposes exactly one step, and nothing else.
 
 The model never touches the network. It reads the state, answers with one step

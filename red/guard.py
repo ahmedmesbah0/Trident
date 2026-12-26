@@ -1,3 +1,4 @@
+# الحارس: الموديل بيقترح والحارس بيقرّر. قواعد بسيطة وواضحة، ولو مش متأكد إن الخطوة مسموحة بيرفضها.
 """TRIDENT Red Team - the guard.
 
 The model proposes. The guard decides. The model never touches the network.

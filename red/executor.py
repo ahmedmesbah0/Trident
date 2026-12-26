@@ -1,3 +1,4 @@
+# المنفّذ: الحاجة الوحيدة اللي بتلمس الهدف. كل حاجة بيعملها بتتسجّل كدليل بوقت وبصمة.
 """executor.py - the only part of the system that touches the target.
 
 The guard decides. This file acts. Everything it does is recorded as Evidence:

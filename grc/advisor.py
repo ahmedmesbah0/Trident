@@ -1,3 +1,4 @@
+# بيحدّد إيه اللي الـ GRC يبعته للـ AI وإيه اللي يقبله من الرد: الموديل يقترح، الكود يتأكد، والشخص هو اللي بيقرّر.
 """What GRC sends to the AI broker and which part of an answer it accepts. Pure functions, no database.
 
 The model reads and drafts, code checks, a person decides (SRS A-03, M09-02). An entry without a valid citation, with a

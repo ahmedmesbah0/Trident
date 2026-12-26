@@ -1,3 +1,4 @@
+# جهة الـ GRC في الوسيط: خمس مهام ثابتة بس، بيتأكد من كل اقتباس في الرد، ومفيش أسماء أجهزة أو عناوين بتطلع بره.
 """The GRC side of the AI broker (SRS M08-02, M08-03, M10-02, M12-04).
 
 GRC has no internet access. It sends one of five fixed tasks here, and this process holds the provider key and the shared

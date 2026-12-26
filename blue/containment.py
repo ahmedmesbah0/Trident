@@ -1,3 +1,4 @@
+# الاحتواء: بعد موافقة شخصين، بينفّذ إجراء واحد قابل للتراجع، يتأكد منه ببروبين، ولو فشل بيرجّع كل حاجة زي ما كانت.
 """Time-limited containment for live cases (M07-01..04).
 
 The console only records requests and signed approvals. A separate worker holds the credentials, repeats every policy
