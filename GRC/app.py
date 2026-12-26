@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 import console
 import sarif
 import compliance
+import operations
 from jsonschema import Draft202012Validator
 from psycopg.types.json import Jsonb
 
@@ -42,12 +43,14 @@ async def lifespan(app):
             received_at timestamptz DEFAULT now(), PRIMARY KEY(source,event_id,revision))""")
     console.init(assets)
     compliance.init()
+    operations.init()
     yield
 
 
 app = FastAPI(title="TRIDENT GRC exchange pilot", version="1.0", lifespan=lifespan)
 app.include_router(console.router)
 app.include_router(compliance.router)
+app.include_router(operations.router)
 
 
 @app.get("/health")

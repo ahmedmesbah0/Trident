@@ -8,10 +8,13 @@ Seed clauses are short paraphrases written for this project, not the licensed te
 """
 
 import base64
+import io
 import math
 import re
+import zipfile
 import zlib
 from collections import Counter
+from xml.etree import ElementTree
 
 FRAMEWORKS = {
     "ISO27001": "ISO/IEC 27001:2022", "ISO42001": "ISO/IEC 42001:2023", "PCI-DSS": "PCI DSS v4.0",
@@ -141,12 +144,14 @@ def pdf_pages(data):
 
     Uses pypdf when installed. Object streams, scanned pages and CID fonts are not supported and raise ValueError.
     """
+    pages = []
     try:
-        import io
         from pypdf import PdfReader
-        return [(p.extract_text() or "") for p in PdfReader(io.BytesIO(data)).pages]
+        pages = [(p.extract_text() or "") for p in PdfReader(io.BytesIO(data)).pages]
     except Exception:
         pass  # pypdf missing or unable to read: use the built-in extractor below
+    if any(p.strip() for p in pages):
+        return pages
     if not data.startswith(b"%PDF"):
         raise ValueError("Not a PDF file")
     objs = {int(m.group(1)): m.group(2) for m in re.finditer(rb"(\d+)\s+\d+\s+obj(.*?)endobj", data, re.S)}
@@ -227,16 +232,43 @@ def split_clauses(pages):
     return out
 
 
+def docx_pages(data):
+    """Paragraph text of a Word file. Word stores no page numbers, so only explicit page breaks split pages."""
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            info = z.getinfo("word/document.xml")
+            if info.file_size > 20_000_000:
+                raise ValueError("Document text is too large")
+            xml = z.read(info).decode("utf-8")
+    except (zipfile.BadZipFile, KeyError, UnicodeDecodeError):
+        raise ValueError("Not a readable DOCX file")
+    if "<!DOCTYPE" in xml or "<!ENTITY" in xml:
+        raise ValueError("DOCX with entity declarations is refused")
+    w, out = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}", []
+    for p in ElementTree.fromstring(xml).iter(w + "p"):
+        for n in p.iter():
+            if n.tag == w + "t":
+                out.append(n.text or "")
+            elif n.tag == w + "tab":
+                out.append(" ")
+            elif n.tag == w + "br":
+                out.append("\f" if n.get(w + "type") == "page" else "\n")
+        out.append("\n")
+    return "".join(out).split("\f")
+
+
 def read_document(name, content_b64):
     data = base64.b64decode(content_b64, validate=True)
     if len(data) > 5_000_000:
         raise ValueError("Document is larger than 5 MB")
     if data.startswith(b"%PDF"):
         return pdf_pages(data)
+    if data.startswith(b"PK"):
+        return docx_pages(data)
     try:
         text = data.decode("utf-8")
     except UnicodeDecodeError:
-        raise ValueError("Only PDF or UTF-8 text documents are supported")
+        raise ValueError("Only PDF, DOCX or UTF-8 text documents are supported")
     return text.split("\f") if "\f" in text else [text]
 
 

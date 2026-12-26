@@ -5,7 +5,7 @@ set -euo pipefail
 umask 077
 cd /opt/grc
 [[ $(hostname -s) == trident-grc && -d stage ]]
-files=(app.py console.py domain.py sarif.py knowledge.py compliance.py ui.html assets.json)
+files=(app.py console.py domain.py sarif.py knowledge.py compliance.py resilience.py operations.py ui.html assets.json)
 backup=$(mktemp -d /opt/grc/backup.XXXXXX)
 for f in "${files[@]}" contracts; do [[ -e $f ]] && cp -a "$f" "$backup/"; done
 echo "Previous version saved in $backup"
@@ -48,10 +48,12 @@ results = []
 pw = {r: os.environ[r.upper() + "_PASSWORD"] for r in ("analyst", "riskowner", "ciso", "auditor")}
 for role, secret in pw.items():
     results.append(ok(call("/", role, secret)[0] == 200, f"{role}: page"))
-    for view in ("overview", "risks", "bia", "optimizer", "treatments", "integration", "incidents", "assets", "status", "audit", "kb", "mappings", "gaps", "trace", "policies", "ai-models"):
+    for view in ("overview", "risks", "bia", "optimizer", "treatments", "integration", "incidents", "assets", "status", "audit", "kb", "mappings", "gaps", "trace", "policies", "ai-models",
+                 "methodology", "threat-model", "sla", "breaches", "aar", "timeline", "recovery-site?budget=25000"):
         results.append(ok(call("/ui/api/" + view, role, secret)[0] == 200, f"{role}: {view}"))
 results.append(ok(call("/ui/api/documents", "auditor", pw["auditor"], body={}, csrf="x")[0] == 403, "auditor cannot upload"))
 results.append(ok(call("/ui/api/conflicts/1/decision", "analyst", pw["analyst"], body={})[0] == 403, "conflict decision needs CSRF and CISO"))
+results.append(ok(call("/ui/api/breaches/x/approve", "analyst", pw["analyst"], body={}, csrf="x")[0] == 403, "only the CISO approves a breach notice"))
 results.append(ok(call("/")[0] == 401, "anonymous page denied"))
 results.append(ok(call("/ui/api/overview", token=os.environ["BLUE_TOKEN"])[0] == 401, "service token denied on UI"))
 results.append(ok(call("/api/v1/incidents", "ciso", pw["ciso"], body={})[0] in (401, 403), "human login denied on exchange API"))

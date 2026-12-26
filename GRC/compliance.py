@@ -1,6 +1,8 @@
 """Compliance intelligence routes (SRS M08, M09): knowledge base, upload, mappings, gaps, drift, conflicts,
 traceability, policy hierarchy and the AI model registry. All logic lives in knowledge.py. No LLM is called."""
 
+import base64
+import hashlib
 import uuid
 
 import psycopg
@@ -16,6 +18,9 @@ CREATE TABLE IF NOT EXISTS kb_documents (id uuid PRIMARY KEY, name text, framewo
   obligations int, created_at timestamptz DEFAULT now());
 CREATE TABLE IF NOT EXISTS kb_clauses (id text PRIMARY KEY, fw text, ref text, title text, text text, facets jsonb, params jsonb,
   direction text, page int, doc_id uuid, source text, citation text, citation_status text, obligation boolean DEFAULT true);
+ALTER TABLE kb_documents ADD COLUMN IF NOT EXISTS sha256 text;
+ALTER TABLE kb_clauses ADD COLUMN IF NOT EXISTS review text;
+ALTER TABLE kb_clauses ADD COLUMN IF NOT EXISTS reviewed_by text;
 CREATE TABLE IF NOT EXISTS kb_mappings (id bigserial PRIMARY KEY, a text NOT NULL, b text, relation text NOT NULL, rationale text NOT NULL,
   origin text, status text DEFAULT 'proposed', decided_by text, decided_at timestamptz, note text, UNIQUE(a,b));
 CREATE TABLE IF NOT EXISTS org_controls (id text PRIMARY KEY, name text, owner text, implements jsonb, params jsonb, evidence jsonb, provenance text);
@@ -32,10 +37,10 @@ MODELS = [
          data_categories="Normalised log counts, no message bodies", data_minimization="Only counts and rates are used",
          autonomy="advisory", autonomy_limit="Scores only. Containment goes through response policy", untrusted_input=False,
          prompt_injection_controls="", pii_leaves_boundary=False, last_evaluation="evaluation-v2.json confusion matrices", status="active"),
-    dict(name="Blue external LLM summary router", owner="Blue", provider="disabled (AI_PROVIDER)", purpose="Counts-only explanation of an alert",
+    dict(name="Blue external LLM summary router", owner="Blue", provider="OpenRouter, free Nemotron model", purpose="Counts-only explanation of an alert",
          data_categories="Anonymised counts", data_minimization="Counts only, no hostnames or users", autonomy="advisory",
          autonomy_limit="Text only, cannot trigger actions", untrusted_input=True, prompt_injection_controls="Log text is never sent. Only counts",
-         pii_leaves_boundary=False, last_evaluation="", status="disabled"),
+         pii_leaves_boundary=False, last_evaluation="Live check in evidence/live", status="active"),
     dict(name="GRC deterministic mapper", owner="GRC", provider="none (BM25 and rules)", purpose="Propose clause mappings, gaps and policies",
          data_categories="Public regulatory text, synthetic controls", data_minimization="No personal data", autonomy="advisory",
          autonomy_limit="Proposals only. A human confirms every mapping", untrusted_input=True,
@@ -68,12 +73,13 @@ def init():
             db.execute("""INSERT INTO ai_models(name,owner,provider,purpose,data_categories,data_minimization,autonomy,autonomy_limit,untrusted_input,
                 prompt_injection_controls,pii_leaves_boundary,last_evaluation,status,updated_by) VALUES
                 (%(name)s,%(owner)s,%(provider)s,%(purpose)s,%(data_categories)s,%(data_minimization)s,%(autonomy)s,%(autonomy_limit)s,%(untrusted_input)s,
-                %(prompt_injection_controls)s,%(pii_leaves_boundary)s,%(last_evaluation)s,%(status)s,'seed') ON CONFLICT DO NOTHING""", m)
+                %(prompt_injection_controls)s,%(pii_leaves_boundary)s,%(last_evaluation)s,%(status)s,'seed') ON CONFLICT (name) DO UPDATE SET
+                provider=EXCLUDED.provider, last_evaluation=EXCLUDED.last_evaluation, status=EXCLUDED.status WHERE ai_models.updated_by='seed'""", m)
         sync_conflicts(db)
 
 
 def all_clauses(db):
-    return rows(db, "SELECT * FROM kb_clauses ORDER BY fw, id")
+    return rows(db, "SELECT * FROM kb_clauses WHERE review IS DISTINCT FROM 'rejected' ORDER BY fw, id")
 
 
 def sync_conflicts(db):
@@ -122,11 +128,11 @@ def upload(body: dict, user=Depends(write("analyst", "ciso"))):
         raise HTTPException(422, "Cannot read document: " + str(e)[:200])
     if not parsed:
         raise HTTPException(422, "No clauses found. Expected headings such as 'Article 5' or '4.2.1 Title'")
-    doc = uuid.uuid4()
+    doc, digest = uuid.uuid4(), hashlib.sha256(base64.b64decode(content)).hexdigest()
     proposals = 0
     with psycopg.connect() as db:
         existing = all_clauses(db)
-        db.execute("INSERT INTO kb_documents VALUES (%s,%s,%s,%s,%s,%s,%s)", (doc, name, fw, user, len(pages), len(parsed), sum(c["obligation"] for c in parsed)))
+        db.execute("INSERT INTO kb_documents(id,name,framework,uploaded_by,pages,clauses,obligations,sha256) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)", (doc, name, fw, user, len(pages), len(parsed), sum(c["obligation"] for c in parsed), digest))
         new = []
         for i, c in enumerate(parsed):
             cid = f"{fw}:{c['ref']}" if not any(x["id"] == f"{fw}:{c['ref']}" for x in existing + new) else f"{fw}:{c['ref']}#{str(doc)[:4]}{i}"
@@ -144,8 +150,41 @@ def upload(body: dict, user=Depends(write("analyst", "ciso"))):
                            (p["a"], p["b"], p["relation"], p["rationale"]))
                 proposals += 1
         sync_conflicts(db)
-        audit(db, user, user, "document.ingest", name, dict(document=str(doc), framework=fw, clauses=len(parsed), proposals=proposals))
-    return dict(id=str(doc), pages=len(pages), clauses=len(parsed), obligations=sum(c["obligation"] for c in parsed), proposals=proposals)
+        audit(db, user, user, "document.ingest", name, dict(document=str(doc), framework=fw, clauses=len(parsed), proposals=proposals, sha256=digest))
+    return dict(id=str(doc), sha256=digest, pages=len(pages), clauses=len(parsed), obligations=sum(c["obligation"] for c in parsed), proposals=proposals)
+
+
+@router.post("/ui/api/clauses/review")
+def clause_review(body: dict, user=Depends(write("analyst", "ciso"))):
+    """An analyst confirms, corrects or rejects what the parser extracted (PRD-01). Seed clauses are not editable here."""
+    decision, cid = body.get("decision"), body.get("clause_id")
+    if decision not in ("confirm", "correct", "reject"):
+        raise HTTPException(422, "decision must be confirm, correct or reject")
+    new = str(body.get("text") or "").strip()
+    if decision == "correct" and not 10 <= len(new) <= 4000:
+        raise HTTPException(422, "Corrected text must be 10 to 4000 characters")
+    with psycopg.connect() as db:
+        row = db.execute("SELECT text,title FROM kb_clauses WHERE id=%s AND source LIKE 'upload:%%' FOR UPDATE", (cid,)).fetchone()
+        if not row:
+            raise HTTPException(404, "Unknown uploaded clause")
+        if decision == "correct":
+            db.execute("UPDATE kb_clauses SET text=%s, facets=%s, params=%s, direction=%s WHERE id=%s",
+                       (new, Jsonb(kb.tag_facets(row[1] + " " + new)), Jsonb(kb.extract_params(new)), kb.direction_of(new), cid))
+        state = dict(confirm="confirmed", correct="corrected", reject="rejected")[decision]
+        db.execute("UPDATE kb_clauses SET review=%s, reviewed_by=%s WHERE id=%s", (state, user, cid))
+        if decision != "confirm":  # proposals were built from the old text
+            db.execute("UPDATE kb_mappings SET status='rejected', decided_by=%s, decided_at=now(), note=%s WHERE status='proposed' AND (a=%s OR b=%s)",
+                       (user, "source clause " + state, cid, cid))
+        if decision == "correct":
+            others = all_clauses(db)
+            fixed = next(c for c in others if c["id"] == cid)
+            for p in kb.propose(fixed, [c for c in others if c["fw"] != fixed["fw"]]):
+                db.execute("""INSERT INTO kb_mappings(a,b,relation,rationale,origin) VALUES (%s,%s,%s,%s,'proposed from corrected clause') ON CONFLICT (a,b) DO UPDATE
+                              SET relation=EXCLUDED.relation, rationale=EXCLUDED.rationale, origin=EXCLUDED.origin, status='proposed', decided_by=NULL, decided_at=NULL, note=NULL
+                              WHERE kb_mappings.status='rejected'""", (p["a"], p["b"], p["relation"], p["rationale"]))
+            sync_conflicts(db)
+        audit(db, user, user, "clause." + state, cid, dict(before=row[0][:500], after=new[:500]) if decision == "correct" else {})
+    return dict(status=state)
 
 
 # ---- mappings (M09-01, M09-02) -------------------------------------------------------------------------------------------------

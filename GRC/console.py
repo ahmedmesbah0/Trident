@@ -10,6 +10,7 @@ import json
 import os
 import secrets
 import uuid
+from datetime import date, timedelta
 from pathlib import Path
 
 import psycopg
@@ -23,7 +24,9 @@ import domain
 router = APIRouter()
 basic = HTTPBasic(auto_error=False)
 ROLES = {"analyst": "GRC Analyst", "riskowner": "Risk Owner", "ciso": "CISO / GRC Admin", "auditor": "Read-only Auditor"}
-STRATEGIES = ("mitigate", "transfer", "avoid", "accept")
+STRATEGIES = ("mitigate", "transfer", "avoid", "accept", "policy_exception")
+CISO_ONLY = ("accept", "policy_exception")  # M11-03
+WAITING = "PENDING_CISO_APPROVAL"
 assets = {}
 
 RECOVERY = [  # synthetic assumptions, minutes and synthetic currency per year
@@ -54,6 +57,9 @@ CREATE TABLE IF NOT EXISTS risk_history (id bigserial PRIMARY KEY, risk_id text,
   residual_before real, residual_after real, likelihood int, causes jsonb);
 CREATE TABLE IF NOT EXISTS treatments (id uuid PRIMARY KEY, risk_id text, strategy text, rationale text, requested_by text,
   status text DEFAULT 'pending', decided_by text, decided_at timestamptz, note text, created_at timestamptz DEFAULT now());
+ALTER TABLE treatments ADD COLUMN IF NOT EXISTS control_id text;
+ALTER TABLE treatments ADD COLUMN IF NOT EXISTS expires_on date;
+UPDATE treatments SET status='PENDING_CISO_APPROVAL' WHERE status='pending' AND strategy IN ('accept','policy_exception');
 CREATE TABLE IF NOT EXISTS recommendations (id uuid PRIMARY KEY, created_by text, budget numeric, result jsonb,
   status text DEFAULT 'suggested', decided_by text, decided_at timestamptz, created_at timestamptz DEFAULT now());
 CREATE TABLE IF NOT EXISTS audit_events (id bigserial PRIMARY KEY, at timestamptz DEFAULT now(), actor text, role text,
@@ -184,7 +190,7 @@ def overview(user=Depends(human())):
             b = r["assessment"]["residual_band"]
             bands[b] = bands.get(b, 0) + 1
         counts = rows(db, "SELECT source, count(*) n FROM receipts GROUP BY source")
-        pending = db.execute("SELECT (SELECT count(*) FROM treatments WHERE status='pending')+(SELECT count(*) FROM recommendations WHERE status='suggested')").fetchone()[0]
+        pending = db.execute("SELECT (SELECT count(*) FROM treatments WHERE status IN ('pending','PENDING_CISO_APPROVAL'))+(SELECT count(*) FROM recommendations WHERE status='suggested')").fetchone()[0]
         bia = sum(1 for a in assets.values() if domain.recovery_options(a["mtd_minutes"], a["rpo_minutes"], RECOVERY)[1] is None)
         last = rows(db, "SELECT at,actor,action,subject FROM audit_events ORDER BY id DESC LIMIT 6")
         top = sorted(risks, key=lambda r: -r["residual"])[:5]
@@ -215,7 +221,7 @@ def risk_list(user=Depends(human())):
     recompute("system")
     with psycopg.connect() as db:
         data = rows(db, """SELECT r.id,r.asset_id,r.scenario,r.source,s.likelihood,s.effectiveness,s.inherent,s.residual,s.assessment,s.causes,s.updated_at,
-                           (SELECT count(*) FROM treatments t WHERE t.risk_id=r.id AND t.status='pending') pending
+                           (SELECT count(*) FROM treatments t WHERE t.risk_id=r.id AND t.status IN ('pending','PENDING_CISO_APPROVAL')) pending
                            FROM risks r JOIN risk_state s ON s.risk_id=r.id ORDER BY s.residual DESC, r.id""")
     for d in data:
         d["host"] = assets[d["asset_id"]]["hostname"]
@@ -256,21 +262,20 @@ def audit_list(user=Depends(human())):
 @router.get("/ui/api/status")
 def status(user=Depends(human())):
     return dict(pending=[
-        dict(id="ADR-002/003", title="LLM provider and embeddings", blocked_by="Not selected",
-             note="Not needed for M08/M09. Mapping, retrieval and policies are deterministic code (BM25 and rules). A model could later rank candidates but is never the justification."),
-        dict(id="ADR-004", title="Egypt PDPL source text", blocked_by="Official Gazette edition not confirmed", note="PDPL clauses are marked: article number not yet verified."),
+        dict(id="ADR-004", title="Egypt PDPL source text", blocked_by="Official Gazette edition not confirmed", note="PDPL clauses and deadlines are marked as not verified."),
         dict(id="ADR-005", title="ISO/IEC 27001 and 42001 licensed texts", blocked_by="Licensed edition access", note="Seed clauses are project paraphrases with citations, not the standard text."),
-        dict(id="GRC-0201", title="SSO / external identity", blocked_by="ADR-008", note="Local development logins are used."),
-        dict(id="M09-02", title="PDF with compressed object streams or scanned pages", blocked_by="No OCR and no pypdf in the CT", note="Upload the text version. The parser says so instead of guessing."),
+        dict(id="GRC-0201", title="SSO or external identity", blocked_by="ADR-008", note="Local development logins are used."),
+        dict(id="M08-02", title="Scanned PDF pages", blocked_by="No OCR", note="Upload the text version. The parser says so instead of guessing."),
+        dict(id="M08/M09", title="LLM assistance", blocked_by="Project decision", note="Retrieval, mapping and policies are deterministic code (BM25 and rules). A model never justifies a mapping."),
     ], outcomes=[
-        dict(id="PRD-04", title="Configurable risk register", state="Implemented", evidence="domain.py scoring, 13 unit tests, runtime recalculation from receipts"),
-        dict(id="PRD-05", title="Budget optimizer", state="Implemented", evidence="Exhaustive solver with known-optimum, dependency and exclusion tests"),
-        dict(id="PRD-06", title="BIA validation", state="Implemented", evidence="Boundary tests: equality passes, one-unit violation fails, RPO independent"),
-        dict(id="PRD-07", title="Red/Blue exchange", state="Implemented", evidence="JSON and SARIF 2.1.0 intake, idempotency and rejection tests, native delivery from blue-soc"),
-        dict(id="PRD-08", title="Audit-ready evidence", state="Implemented", evidence="Hash-chained append-only audit, provenance labels, every decision recorded"),
-        dict(id="PRD-01", title="Upload and extract requirements", state="Partial", evidence="Text and simple PDF upload, page-cited clauses, immediate index. Scanned or compressed PDFs unsupported"),
-        dict(id="PRD-02", title="Cross-framework mapping", state="Partial", evidence="28 curated mappings with rationale, proposals for uploads, human confirm/reject. Not validated by a legal reviewer"),
+        dict(id="PRD-01", title="Upload and extract requirements", state="Partial", evidence="PDF, DOCX and text upload with page-cited clauses and an immediate index. Scanned pages need OCR"),
+        dict(id="PRD-02", title="Cross-framework mapping", state="Partial", evidence="28 curated mappings with rationale, proposals for uploads, human confirm or reject. Not validated by a legal reviewer"),
         dict(id="PRD-03", title="Gaps and conflicts", state="Partial", evidence="Numeric gap analysis, drift from verified Red findings, retention conflicts with CISO adjudication"),
+        dict(id="PRD-04", title="Configurable risk register", state="Implemented", evidence="Six selectable methodology profiles with visible parameters, dependency and STRIDE review, recalculation from receipts"),
+        dict(id="PRD-05", title="Budget optimizer", state="Implemented", evidence="Exhaustive solver with known-optimum, dependency and exclusion tests. Accept and policy exception wait for the CISO"),
+        dict(id="PRD-06", title="BIA, recovery and SLA", state="Implemented", evidence="Hard RTO + WRT <= MTD gate, independent RPO, site choice by MTD and budget, supplier SLA audit"),
+        dict(id="PRD-07", title="Red/Blue exchange", state="Implemented", evidence="JSON and SARIF 2.1.0 intake, idempotency and rejection tests, native delivery from blue-soc"),
+        dict(id="PRD-08", title="Audit-ready evidence", state="Implemented", evidence="Hash-chained audit, one trace per asset, breach clock, scored after-action review with sign-off"),
     ])
 
 
@@ -281,26 +286,38 @@ def request_treatment(body: dict, user=Depends(write("analyst", "riskowner", "ci
     strategy, rid, why = body.get("strategy"), body.get("risk_id"), (body.get("rationale") or "").strip()
     if strategy not in STRATEGIES or not why or len(why) > 1000:
         raise HTTPException(422, "Strategy and rationale are required")
+    control, expires = None, None
+    if strategy == "policy_exception":
+        try:
+            expires = date.fromisoformat(str(body.get("expires_on")))
+        except ValueError:
+            raise HTTPException(422, "A policy exception needs an end date")
+        if not date.today() < expires <= date.today() + timedelta(days=365):
+            raise HTTPException(422, "A policy exception must end within one year")
+        control = body.get("control_id")
+    state = WAITING if strategy in CISO_ONLY else "pending"
     with psycopg.connect() as db:
+        if strategy == "policy_exception" and not db.execute("SELECT 1 FROM org_controls WHERE id=%s", (control,)).fetchone():
+            raise HTTPException(422, "A policy exception needs the control it departs from")
         if not db.execute("SELECT 1 FROM risks WHERE id=%s", (rid,)).fetchone():
             raise HTTPException(404, "Unknown risk")
         tid = str(uuid.uuid4())
-        db.execute("INSERT INTO treatments(id,risk_id,strategy,rationale,requested_by) VALUES (%s,%s,%s,%s,%s)", (tid, rid, strategy, why, user))
-        audit(db, user, ROLES[user], "treatment.requested", rid, dict(strategy=strategy, id=tid))
-    return dict(id=tid, status="pending")
+        db.execute("INSERT INTO treatments(id,risk_id,strategy,rationale,requested_by,status,control_id,expires_on) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)", (tid, rid, strategy, why, user, state, control, expires))
+        audit(db, user, ROLES[user], "treatment.requested", rid, dict(strategy=strategy, id=tid, control=control, expires_on=str(expires) if expires else None))
+    return dict(id=tid, status=state)
 
 
 @router.get("/ui/api/treatments")
 def treatment_list(user=Depends(human())):
     with psycopg.connect() as db:
-        return rows(db, "SELECT id,risk_id,strategy,rationale,requested_by,status,decided_by,decided_at,note,created_at FROM treatments ORDER BY created_at DESC LIMIT 100")
+        return rows(db, "SELECT id,risk_id,strategy,rationale,requested_by,status,decided_by,decided_at,note,created_at,control_id,expires_on FROM treatments ORDER BY created_at DESC LIMIT 100")
 
 
 def decide_rules(strategy, requester, user):
     if user == requester:
         raise HTTPException(403, "You cannot decide your own request")
-    if strategy == "accept" and user != "ciso":
-        raise HTTPException(403, "Risk acceptance requires CISO approval")
+    if strategy in CISO_ONLY and user != "ciso":
+        raise HTTPException(403, "Risk acceptance and policy exceptions require CISO approval")
 
 
 @router.post("/ui/api/treatments/{tid}/decision")
@@ -312,9 +329,11 @@ def decide_treatment(tid: str, body: dict, user=Depends(write("riskowner", "ciso
         t = db.execute("SELECT strategy,requested_by,status,risk_id FROM treatments WHERE id=%s FOR UPDATE", (tid,)).fetchone()
         if not t:
             raise HTTPException(404, "Unknown request")
-        if t[2] != "pending":
+        if t[2] not in ("pending", WAITING):
             raise HTTPException(409, "Already decided")
         decide_rules(t[0], t[1], user)
+        if t[0] in CISO_ONLY and not note:
+            raise HTTPException(422, "The CISO must record a written rationale")
         state = "approved" if verdict == "approve" else "rejected"
         db.execute("UPDATE treatments SET status=%s,decided_by=%s,decided_at=now(),note=%s WHERE id=%s", (state, user, note, tid))
         audit(db, user, ROLES[user], "treatment." + state, t[3], dict(strategy=t[0], requested_by=t[1], id=tid, note=note))

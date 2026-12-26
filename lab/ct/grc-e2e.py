@@ -6,7 +6,7 @@ ctx = ssl.create_default_context(cafile="/opt/grc/tls/grc.crt")
 BASE = "https://10.41.20.30:8443"
 ASSET = "5f4d9ade-4caa-528d-a289-05ff3a63580b"  # lin01
 RISK = "R-5f4d9ade"
-fixture = json.loads(open("/opt/grc/e2e-fixture.json").read())
+fixture = json.loads(open("e2e-fixture.json").read())
 
 
 def call(path, user=None, token=None, body=None):
@@ -62,7 +62,9 @@ step("analyst requests risk acceptance", code == 200)
 tid = req["id"]
 step("risk owner cannot approve an acceptance", call(f"/ui/api/treatments/{tid}/decision", "riskowner", body=dict(decision="approve"))[0] == 403)
 step("analyst cannot decide", call(f"/ui/api/treatments/{tid}/decision", "analyst", body=dict(decision="approve"))[0] == 403)
-step("CISO approves the acceptance", call(f"/ui/api/treatments/{tid}/decision", "ciso", body=dict(decision="approve"))[0] == 200)
+step("acceptance waits in PENDING_CISO_APPROVAL", req["status"] == "PENDING_CISO_APPROVAL")
+step("CISO cannot approve without a written rationale", call(f"/ui/api/treatments/{tid}/decision", "ciso", body=dict(decision="approve"))[0] == 422)
+step("CISO approves the acceptance", call(f"/ui/api/treatments/{tid}/decision", "ciso", body=dict(decision="approve", note="Synthetic: residual is inside appetite"))[0] == 200)
 step("decision cannot be repeated", call(f"/ui/api/treatments/{tid}/decision", "ciso", body=dict(decision="reject"))[0] == 409)
 own = call("/ui/api/treatments", "ciso", body=dict(risk_id=RISK, strategy="accept", rationale="Synthetic: self-approval check"))[1]["id"]
 step("CISO cannot approve their own request", call(f"/ui/api/treatments/{own}/decision", "ciso", body=dict(decision="approve"))[0] == 403)
