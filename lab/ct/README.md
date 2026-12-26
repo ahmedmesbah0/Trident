@@ -49,8 +49,9 @@ Copy the script to `/root` on the Proxmox host and run it from there through the
 | `lab/win/spray.ps1` on WS01 | One wrong password for six users, then a correct logon | One R-WIN-1 case |
 | `lab/win/benign.ps1` on WS01 | Two users mistype once, then log on | No case |
 | `lab/win/activity.ps1` on WS01 | A user starts a program and asks for a service ticket | 4688, 4769 and Sysmon 1 with the user's name |
+| `lab/win/wmi.ps1` on WS01 | A harmless WMI subscription, removed at once | Sysmon 19, 20 and 21 |
 | `lab/win/overhead.ps1` on WS01 | CPU and memory with and without Sysmon and the collector | Two result lines |
-| `lab/lin02/scenario.sh cron` or `sudoers` on LIN02 | A change through sudo that is removed again | One R-LIN-1 or R-LIN-2 case |
+| `lab/lin02/scenario.sh cron`, `systemd` or `sudoers` on LIN02 | A change through sudo that is removed again | One R-LIN-1 case, or R-LIN-2 for sudoers |
 | `lab/lin02/scenario.sh benign` or `outbound` on LIN02 | Harmless root commands, or one outbound connection | No case |
 | `lab/ct/protected-e2e.py` on blue-soc, after the spray | Asks to block DC01 | Refused by policy |
 

@@ -26,6 +26,8 @@ HIDE = """() => {
     else if (mixed.test(t) || totals.includes(before) && /^\\d+$/.test(t)) n.textContent = 'hidden';
     before = t;
   }
+  // On the network page the chart is mostly firewall traffic.
+  if (location.search.includes('network')) for (const g of document.querySelectorAll('.graph')) g.textContent = 'Chart hidden in this image';
   for (const r of document.querySelectorAll('tbody tr'))
     if (r.cells.length > 3 && r.cells[1].textContent.trim() === 'FortiGate')
       [...r.cells].forEach((c, i) => { if (i !== 1) c.textContent = 'hidden'; });

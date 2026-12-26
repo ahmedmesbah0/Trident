@@ -123,6 +123,13 @@ class Lab(unittest.TestCase):
         self.assertEqual((option["code"], option["src_ip"], option["dst_ip"], option["kind"]), (0, "::", "ff02::16", "denied"))
         self.assertIsNone(opnsense(head + "ICMPv6,58,16,fe80::1,ff02::2,")["dstport"])
 
+    def test_technique_hint(self):
+        base = dict(raw_log="x", kind="event", timestamp_utc="2026-01-01T00:00:00Z", code=0)
+        hint = lambda actor, **k: ingest.canonical(dict(base, device=actor, **k), actor)["mitre_hint"]
+        self.assertEqual(hint("LIN02", vendor="Linux auditd", audit_key="cron"), "T1053.003")
+        self.assertEqual(hint("WS01", vendor="Sysmon", code=20), "T1546.003")
+        self.assertIsNone(hint("LIN02", vendor="Linux auditd", audit_key="rootcmd"))
+
     def test_audit_destination_address(self):
         self.assertEqual(endpoint("type=SOCKADDR msg=audit(1.0:1): saddr=020001BBCB00710A0000000000000000"), ("203.0.113.10", 443))
         for other in ("saddr=0A0001BB0000000000", "saddr=0200", "saddr=020", "nothing"):

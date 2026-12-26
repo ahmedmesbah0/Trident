@@ -40,6 +40,17 @@ def authenticate(c=Depends(HTTPBasic())):
     return c.username
 
 
+# What a single record can point to. A hint is context for the analyst, not a detection, and no score uses it.
+HINTS = {
+    "cron": "T1053.003",
+    "systemd": "T1543.002",
+    "sudoers": "T1548.003",
+    ("Sysmon", 19): "T1546.003",
+    ("Sysmon", 20): "T1546.003",
+    ("Sysmon", 21): "T1546.003",
+}
+
+
 def canonical(row, actor):
     if row["vendor"] not in sources[actor] or not row["device"] or not row["raw_log"]:
         raise ValueError
@@ -93,6 +104,11 @@ def canonical(row, actor):
     )
     if not 0 <= event["dns_entropy"] <= 8:
         raise ValueError
+    event["mitre_hint"] = (
+        event["mitre_hint"]
+        or HINTS.get(event["audit_key"])
+        or HINTS.get((event["vendor"], event["code"]))
+    )
     digest = hashlib.sha256(encode(event).encode()).hexdigest()
     event.update(
         event_id=str(uuid5(NAMESPACE_URL, digest)),
