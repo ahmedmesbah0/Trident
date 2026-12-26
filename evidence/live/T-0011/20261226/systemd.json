@@ -1,0 +1,20 @@
+{
+ "event_id": "24e465c4-30bb-59b2-995b-5ae0fcad43a6",
+ "source": "Linux auditd",
+ "device": "LIN02",
+ "timestamp_utc": "2026-12-26T02:40:06.938000Z",
+ "received_utc": "2026-12-26T02:40:14.559741Z",
+ "code": 0,
+ "kind": "event",
+ "user": "1001",
+ "process": "/usr/bin/tee",
+ "src_ip": null,
+ "dst_ip": null,
+ "dstport": null,
+ "audit_key": "systemd",
+ "mitre_hint": "T1543.002",
+ "host_id": "cf5de239-82de-5d8d-ba36-62af5e4bd873",
+ "criticality_tier": 3,
+ "profile_stale": false,
+ "raw_log": "type=SYSCALL msg=audit(1798252806.938:414): arch=c000003e syscall=257 success=yes exit=3 a0=ffffff9c a1=7ffc4e00ce9b a2=241 a3=1b6 items=2 ppid=1402 pid=1403 auid=1001 uid=0 gid=0 euid=0 suid=0 fsuid=0 egid=0 sgid=0 fsgid=0 tty=(none) ses=4 comm=\"tee\" exe=\"/usr/bin/tee\" subj=unconfined key=\"systemd\""
+}

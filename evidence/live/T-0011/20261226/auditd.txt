@@ -1,4 +1,5 @@
-LIN02, auditctl -l
+LIN02, 2026-12-26T02:40:41Z
+$ auditctl -l
 -w /etc/crontab -p wa -k cron
 -w /etc/cron.d -p wa -k cron
 -w /var/spool/cron -p wa -k cron
@@ -8,6 +9,14 @@ LIN02, auditctl -l
 -a always,exit -F arch=b64 -S connect -F a2=0x10 -F auid>=1000 -F auid!=-1 -F key=outbound
 -a always,exit -F arch=b64 -S execve -F euid=0 -F auid>=1000 -F auid!=-1 -F key=rootcmd
 
-ausearch -k cron, then -k sudoers (the last write by the test)
-type=SYSCALL msg=audit(12/26/26 01:46:41.809:795) : arch=x86_64 syscall=openat success=yes exit=3 a0=AT_FDCWD a1=0x7fff45ca5ebb a2=O_WRONLY|O_CREAT|O_TRUNC a3=0x1b6 items=2 ppid=3005 pid=3006 auid=labuser01 uid=root gid=root euid=root suid=root fsuid=root egid=root sgid=root fsgid=root tty=(none) ses=4 comm=tee exe=/usr/bin/tee subj=unconfined key=cron 
+$ ausearch --input-logs -k cron -i | grep type=SYSCALL | grep auid=labuser01 | tail -n 1
+type=SYSCALL msg=audit(12/26/26 02:38:50.860:305) : arch=x86_64 syscall=openat success=yes exit=3 a0=AT_FDCWD a1=0x7ffd2521eebb a2=O_WRONLY|O_CREAT|O_TRUNC a3=0x1b6 items=2 ppid=1250 pid=1251 auid=labuser01 uid=root gid=root euid=root suid=root fsuid=root egid=root sgid=root fsgid=root tty=(none) ses=2 comm=tee exe=/usr/bin/tee subj=unconfined key=cron 
+
+$ ausearch --input-logs -k systemd -i | grep type=SYSCALL | grep auid=labuser01 | tail -n 1
+type=SYSCALL msg=audit(12/26/26 02:40:06.938:414) : arch=x86_64 syscall=openat success=yes exit=3 a0=AT_FDCWD a1=0x7ffc4e00ce9b a2=O_WRONLY|O_CREAT|O_TRUNC a3=0x1b6 items=2 ppid=1402 pid=1403 auid=labuser01 uid=root gid=root euid=root suid=root fsuid=root egid=root sgid=root fsgid=root tty=(none) ses=4 comm=tee exe=/usr/bin/tee subj=unconfined key=systemd 
+
+$ ausearch --input-logs -k sudoers -i | grep type=SYSCALL | grep auid=labuser01 | tail -n 1
 type=SYSCALL msg=audit(12/26/26 02:09:30.117:1012) : arch=x86_64 syscall=openat success=yes exit=3 a0=AT_FDCWD a1=0x7ffcfcec3eb5 a2=O_WRONLY|O_CREAT|O_TRUNC a3=0x1b6 items=2 ppid=3677 pid=3678 auid=labuser01 uid=root gid=root euid=root suid=root fsuid=root egid=root sgid=root fsgid=root tty=(none) ses=10 comm=tee exe=/usr/bin/tee subj=unconfined key=sudoers 
+
+$ ausearch --input-logs -k outbound -i | grep type=SYSCALL | grep auid=labuser01 | tail -n 1
+type=SYSCALL msg=audit(12/26/26 02:22:17.862:1135) : arch=x86_64 syscall=connect success=no exit=ENETUNREACH(Network is unreachable) a0=0x3 a1=0x583f245f06e0 a2=0x10 a3=0x1 items=0 ppid=4108 pid=4109 auid=labuser01 uid=labuser01 gid=labuser01 euid=labuser01 suid=labuser01 fsuid=labuser01 egid=labuser01 sgid=labuser01 fsgid=labuser01 tty=(none) ses=14 comm=bash exe=/usr/bin/bash subj=unconfined key=outbound 

@@ -12,6 +12,7 @@
  "dst_ip": "203.0.113.10",
  "dstport": 443,
  "audit_key": "outbound",
+ "mitre_hint": null,
  "host_id": "cf5de239-82de-5d8d-ba36-62af5e4bd873",
  "criticality_tier": 3,
  "profile_stale": false,

@@ -193,7 +193,7 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 ### T-0012 · Deploy Blue stack on blue-soc
 - **Status:** 🟨 · **Owner:** Ahmed · **Req:** NFR-2, NFR-7, M01-06 · **Ref:** WF Phase 5 · **Old card:** T-0003
 - **Execution** Local Docker Desktop `docker compose -f compose.lab.yaml up -d --build` and `python smoke_lab.py` passed. See `evidence/local-review/smoke.txt`. Offline CT package prepared under `lab/ct/`. User transcript confirms CT preflight, package checksums and HTTP/HTTPS readiness. After the SQLite open error and restart, six HTTPS inserts succeeded and three session IDs matched the database. [CT evidence](../evidence/live/T-0015/20261218-191646/ingest.md). User confirmed a new stored LIN01 session and authenticated feed visibility via check.py. Docker held laptop port 18041. PowerShell dashboard.ps1 -CheckOnly selected 18141 and -LocalPort 18041 fell back to a free port. The CT still uses 18041. User confirmed successful analyst dashboard access from the laptop over the SSH tunnel. Full CT smoke and unit test evidence remains pending.
-- **Update 2026-12-26** Runs as systemd services in CT 4110, not in Docker. All 62 unit tests pass there ([output](../evidence/live/T-0012/20261226/unit-tests.txt)). `smoke.py` expects the Docker fixture data, so it was not run on blue-soc.
+- **Update 2026-12-26** Runs as systemd services in CT 4110, not in Docker. All 63 unit tests pass there ([output](../evidence/live/T-0012/20261226/unit-tests.txt)). `smoke.py` expects the Docker fixture data, so it was not run on blue-soc.
 - **Do:**
   - [ ] Install Docker + Python on blue-soc, clone `blue/live-incidents`.
   - [ ] `setup_lab.py`, `docker compose up -d --build`, `smoke.py`, unit tests.

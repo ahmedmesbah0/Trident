@@ -15,7 +15,7 @@ Of the 38 Blue, GRC and shared features below, 29 are live, 8 are partial, 1 is 
 
 | Check | Command | Last result |
 |---|---|---|
-| Blue unit tests | `python -m unittest discover -s tests` | 62 passed, on the laptop and on blue-soc |
+| Blue unit tests | `python -m unittest discover -s tests` | 63 passed, on the laptop and on blue-soc |
 | GRC unit tests | `python GRC/tests/test_domain.py`, `test_knowledge.py`, `test_resilience.py` | 58 passed |
 | GRC live checks | `bash lab/ct/grc-deploy.sh --check` | 125 passed, on an empty database beside the live one |
 | Attack, alert, block, rollback | `bash lab/ct/containment-e2e.sh` | see [evidence](../evidence/live/T-0027/20261226/README.md) |
@@ -38,10 +38,10 @@ Of the 38 Blue, GRC and shared features below, 29 are live, 8 are partial, 1 is 
 | ID | Status | Notes |
 |---|---|---|
 | M05-01 Two perimeter sources | LIVE | FortiGate and OPNsense send syslog. Only events that touch a lab address are kept, without device identifiers |
-| M05-02 Windows and AD | LIVE | DC01 and WS01 in the domain `trident.lab` send logon, Kerberos, process and Sysmon events. The collector and Sysmon used 1.4 to 3.5 % CPU on WS01. WMI events are collected but none was triggered. Both systems are not activated |
-| M05-03 Linux and auditd | LIVE | LIN02 sends logins, sudo, cron and sudoers changes, root commands and outbound connections. The systemd rule is loaded but was not triggered. LIN01 is a container, so it sends logins only |
-| M05-04 One event schema | LIVE | FortiGate, OPNsense, Windows and Linux events share one schema and one GRC asset ID. The original record is kept for all but the FortiGate, where identifiers are removed |
-| M06-01 Correlation rules | PARTIAL | Password spray, cron change and sudoers change each opened one live case and stayed quiet on harmless activity. The DNS tunnel rule is tested offline only, because it needs test traffic through the production FortiGate |
+| M05-02 Windows and AD | LIVE | DC01 and WS01 in the domain `trident.lab` send logon, Kerberos, process, registry and WMI events. The collector and Sysmon used 1.4 to 3.5 % CPU on WS01. Both systems are not activated |
+| M05-03 Linux and auditd | LIVE | LIN02 sends logins, sudo, cron, systemd and sudoers changes, root commands and outbound connections. LIN01 is a container, so it sends logins only |
+| M05-04 One event schema | LIVE | FortiGate, OPNsense, Windows and Linux events share one schema and one GRC asset ID. The ATT&CK hint is filled for the few records that point to one technique, such as cron, systemd, sudoers and WMI. The original record is kept for all but the FortiGate, where identifiers are removed |
+| M06-01 Correlation rules | PARTIAL | Password spray, cron change and sudoers change each opened one live case and stayed quiet on harmless activity. The admin list for the second half of the sudo rule is not set. The DNS tunnel rule is tested offline only, because it needs test traffic through the production FortiGate |
 | M06-02 Behavioural ML | PARTIAL | The live model compares each minute with earlier ones of the same feed. The trained forest uses synthetic data. No lateral movement graph |
 | M06-03 Explanations | LIVE | Every alert names the strongest signal, the comparison and its evidence IDs. Feature differences are used, not SHAP |
 | M06-04 LLM triage | PARTIAL | OpenRouter writes a summary from counts only. ATT&CK notes and the asset tier are added by local code. There is no vector retrieval |
