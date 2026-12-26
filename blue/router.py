@@ -67,8 +67,10 @@ def complete(data, client, key, model, provider="openrouter"):
                 "messages": [{"role": "user", "content": prompt}],
                 "max_tokens": 300,
                 "temperature": 0,
+                # reasoning models would spend the whole token budget thinking and return no text
+                **({"reasoning": {"enabled": False}} if provider == "openrouter" else {}),
             },
-            timeout=5,
+            timeout=float(os.getenv("AI_TIMEOUT", "5")),
         )
         .raise_for_status()
         .json()

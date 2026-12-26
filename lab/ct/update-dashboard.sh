@@ -10,7 +10,8 @@ sha256sum -c SHA256SUMS
 cd /opt/trident
 if ! cmp -s "$stage/web.py" blue/web.py; then
     old=$(tr -d '\r' < blue/web.py | sha256sum | cut -d' ' -f1)
-    if [[ $old != 311b8c3cb217fe23090bf6a7d47d1f5dbaab2b3bf4188b8403188af800efe711 ]]; then
+    known=" 311b8c3cb217fe23090bf6a7d47d1f5dbaab2b3bf4188b8403188af800efe711 f1f8698c648e662d0579da769a7c2ef9426120d2d2be75add615e7d1c7dc5690 314361614beb595365dc5bc5536a2fb9619f9e7e40eea38744ee714b762f8ff4 "
+    if [[ $known != *" $old "* ]]; then
         echo 'Unexpected web.py version, no changes applied.' >&2
         exit 1
     fi

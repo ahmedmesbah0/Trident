@@ -345,7 +345,7 @@ def router_note(payload):
 
     try:
         with httpx.Client(trust_env=False) as client:
-            answer = client.post("http://router:8000/summary", json=payload, timeout=25)
+            answer = client.post(os.getenv("ROUTER_URL", "http://router:8000") + "/summary", json=payload, timeout=float(os.getenv("ROUTER_TIMEOUT", "25")))
             if answer.status_code == 503:
                 result = {
                     "error": "No validated provider response. Using the local explanation."

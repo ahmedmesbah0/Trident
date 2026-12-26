@@ -3,7 +3,8 @@ import os, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-EDGE = r"C:\Program Files (x86)\Microsoft\EdgeCore\159.0.4402.55\msedge.exe"
+import glob
+EDGE = sorted(glob.glob(r"C:\Program Files (x86)\Microsoft\EdgeCore\*\msedge.exe") + glob.glob(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"))[-1]
 out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
 BLUE = ["overview", "events", "network", "incidents", "detection", "mitre", "ai", "response", "sources", "reports", "settings"]
 GRC = ["overview", "risks", "bia", "optimizer", "approvals", "incidents", "integration", "assets", "knowledge", "mapping", "compliance", "policies", "frameworks", "audit"]

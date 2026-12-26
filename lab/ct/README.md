@@ -48,3 +48,11 @@ GRC runs in its own unprivileged CT `4114` (`trident-grc`, 10.41.20.30) on vmbr4
 4. Stream the public certificate and `blue-share.env` to blue-soc, then run `lab/ct/grc-link.sh` there. It backs up `config.env`, sets `GRC_URL`, `GRC_TOKEN`, `GRC_CA`, `ASSET_MAP`, and enables `trident-grc-delivery.timer` (one-shot outbox delivery every minute).
 
 Verified: a new LIN01 event carries `host_id` and `criticality_tier` from GRC, and `GRC/tests/native.py` run on blue-soc returned 201 with a receipt in GRC. LIN01 is an explicit lab asset in `GRC/assets.json`. Certificate expires after 90 days; regenerate and re-copy it. Debian note: hosts with slow IPv6 should prefer IPv4 (`Acquire::ForceIPv4`, `gai.conf`).
+
+## OPNsense lab firewall (VM 4111) and the AI broker
+
+- VM 4111 `opnsense-lab`: OPNsense 26.7 nano image (SHA256 checked, fetched inside a temporary CT that was then destroyed). LAN `vtnet0` on vmbr411 = 10.41.20.1/24, WAN `vtnet1` on vmbr0 by DHCP (172.16.1.4; reserve it for MAC BC:24:11:57:53:49). Default root password replaced; it and the API key live only on blue-soc in `/opt/trident/opnsense-root.txt` and `/opt/trident/opnsense-api.env` (mode 600). Serial console automation: `lab/ct/opn-console.py`.
+- `lab/ct/opn-configure.py` (run on blue-soc, idempotent): factory allow-any LAN rules disabled; lab LAN is deny-by-default and logged; only blue-soc may use the firewall's DNS and reach `openrouter.ai:443`; `BLUE_BLOCK` alias + block rule for approved responses; WAN UDP 514 from 172.16.1.1 (FortiGate) forwarded to blue-soc UDP 5514; OPNsense filterlog sent to blue-soc (RFC 5424). Verified: example.com, 1.1.1.1 and pypi.org are blocked from blue-soc; lin01 and GRC keep no default route.
+- blue-soc: gateway 10.41.20.1. `trident-syslog` (`lab/ct/syslog-collector.py`) parses FortiGate/OPNsense by sender IP, rate-capped, and posts to the ingest API. `trident-router` (`lab/ct/ai-enable.sh`) runs the counts-only broker on 127.0.0.1:18043; key in `/opt/trident/ai.env` (root only), model `nvidia/nemotron-3.5-super-vl:free`, reasoning disabled so the answer fits the 300-token cap.
+- Response driver check: `OPNsenseBlock` applied, read back and rolled back a block of 10.41.20.99 with the OPNsense certificate pinned (`OPN_CA=/opt/trident/opnsense.crt`).
+- Snapshots: VM 4111 `baseline-trident`, CT 4110 `opnsense-ai`.

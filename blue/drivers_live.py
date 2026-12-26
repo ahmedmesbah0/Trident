@@ -16,6 +16,13 @@ def client(name):
     args = {"base_url": url, "timeout": 5, "trust_env": False}
     if name == "OPN":
         args["auth"] = (os.environ["OPN_KEY"], os.environ["OPN_SECRET"])
+        if os.getenv("OPN_CA"):
+            # self-signed lab certificate pinned exactly; it names the appliance, not the IP, so hostname checks are off
+            import ssl
+
+            ctx = ssl.create_default_context(cafile=os.environ["OPN_CA"])
+            ctx.check_hostname = False
+            args["verify"] = ctx
     else:
         prefix = "Bearer " if name == "FGT" else "PVEAPIToken="
         args["headers"] = {"Authorization": prefix + os.environ[name + "_TOKEN"]}
