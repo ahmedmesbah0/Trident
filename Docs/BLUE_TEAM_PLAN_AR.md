@@ -1,5 +1,7 @@
 # خطة الـ Blue Team بالظبط (FortiGate + Proxmox)
 
+> **State on 2026-12-26.** دي الخطة الأصلية. اللي اتنفذ فعلًا مكتوب في [SRS_COVERAGE](SRS_COVERAGE.md) و[TASKS](TASKS.md). الفايروال التاني بقى OPNsense وشغال، والحجب الحقيقي شغال عليه بموافقة شخص تاني.
+
 الملف ده ملخص بالعربي. التفاصيل والأوامر في [TECHNICAL_WORKFLOW.md](TECHNICAL_WORKFLOW.md)، والتاسكات بأرقامها في [TASKS.md](TASKS.md).
 
 ## الفكرة في سطرين

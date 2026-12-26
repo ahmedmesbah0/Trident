@@ -1,6 +1,6 @@
 # TRIDENT deployment and evidence guide
 
-**Current boundary** · 2026-12-18. The workstation is the only machine tested. No external messages, deployments or containment actions occurred. The user confirmed the lab is unbuilt. The lab console has no seed data, fixture endpoints, action buttons or production credentials. Use [TASKS](TASKS.md) for each individual outcome and [WF](TECHNICAL_WORKFLOW.md) for reviewed device configuration. Any implementation choice beyond the four supplied documents is an assumption pending review.
+**State on 2026-12-26.** The lab runs on the server, see [lab/ct/README](../lab/ct/README.md) for the daily commands. Sections below about VLANs, AD, red-agent and FortiGate drivers describe work that has not been done. Use [TASKS](TASKS.md) for each outcome.
 
 ## T-0001–0009 · M01-01, M05-01, M07-01/03, NFR-1/3
 
@@ -174,7 +174,7 @@ Never enable external connectivity during an isolated exercise. No API calls to 
 
 ## T-0022–0027 · M07-01..03
 
-The five adapters in blue/drivers_live.py are uncommissioned. They have no CLI or HTTP mutation route. Do not treat the old soar.py examples as available. WF 2.5 and TDR §5.7 require firmware validation and a reviewed inventory. The [OPNsense AliasUtil reference](https://docs.opnsense.org/development/api/core/firewall.html) specifies list/add/delete. Confirm returned row shape and alias persistence on the installed version. A FortiGate member readback proves neither policy placement nor session termination.
+Of the five adapters in blue/drivers_live.py only `OPNsenseBlock` is in use, by the approved containment worker (`lab/ct/response-worker.py`). The other four have never run against a real target. Do not treat the old soar.py examples as available. WF 2.5 and TDR §5.7 require firmware validation and a reviewed inventory. The [OPNsense AliasUtil reference](https://docs.opnsense.org/development/api/core/firewall.html) specifies list/add/delete. Confirm returned row shape and alias persistence on the installed version. A FortiGate member readback proves neither policy placement nor session termination.
 
 The following PVE role preparation assumes existing approved VM IDs and a new service account. Run on PVE only after confirming the names with `qm config`. Keep the token output outside terminal recordings.
 

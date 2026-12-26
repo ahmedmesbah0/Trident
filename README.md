@@ -1,26 +1,46 @@
-## TRIDENT lab · T-0012 / NFR-2, NFR-7, M01-06
+# TRIDENT, Blue Team (CNC 411) and GRC (CNC 419)
 
-Linux on blue-soc during maintenance, from this checkout
+TRIDENT collects logs from two firewalls and a Linux host, finds attacks and explains them, blocks an attacker after a second person approves, and updates the risk register.
 
-```bash
-sudo apt-get update
-sudo apt-get install -y docker.io docker-compose-v2 python3-venv git
-umask 077
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements-local.txt
-.venv/bin/python setup_lab.py
-.venv/bin/python -m unittest discover -s tests -v
-docker compose -f compose.lab.yaml up -d --build
-```
+| Part | Runs on | Code |
+|---|---|---|
+| SOC console, detection, response | CT 4110 `blue-soc` | [blue/](blue) |
+| GRC console and exchange API | CT 4114 `trident-grc` | [GRC/](GRC/README.md) |
+| Test host | CT 4113 `lin01` | [lab/ct/](lab/ct/README.md) |
+| Lab firewall | VM 4111 `opnsense-lab` | [lab/ct/opn-configure.py](lab/ct/opn-configure.py) |
 
-Windows lab-mode commands are in [the workstation section](Docs/RUNBOOK.md). Keep setup output private. See [the execution runbook](Docs/RUNBOOK.md) for TLS ingest, provider selection and missing evidence. Use a separate Compose project for the historical fixture build below. Its smoke script expects seeded data and must never certify a lab deployment.
+[What works and what does not](Docs/SRS_COVERAGE.md), checked against the SRS, is the page to read first.
 
-# TRIDENT Blue | CNC 411
+## Open the live consoles
 
-**Live incident scoring and isolated Docker containment.** See [live operation, AI and response verification](LIVE.md). See [live collection, updated ML results and OpenRouter setup](TELEMETRY.md). Start with the [task results](evidence/README.md),
+Run `lab\ct\open-soc.ps1` in PowerShell on a laptop that has the server's SSH key. It opens the SOC at `http://127.0.0.1:18141/telemetry` and GRC at `https://localhost:18443/`. The tunnels close after one hour. Passwords stay on the servers.
+
+## Change something
+
+| Task | Command |
+|---|---|
+| Blue tests | `python -m unittest discover -s tests` |
+| GRC tests | `python GRC/tests/test_domain.py`, `test_knowledge.py`, `test_resilience.py` |
+| Install Blue on the server | `bash lab/ct/response-deploy.sh` |
+| Install GRC on the server and check it | `bash lab/ct/grc-deploy.sh` |
+| Run the attack demo | `bash lab/ct/containment-e2e.sh` |
+
+Both installers keep the previous files and restore them if a check fails.
+
+## Rules
+
+Synthetic data only. Never commit `.env`, tokens or passwords. The lab hosts have no internet access except the SOC, which may reach OpenRouter and sends counts only.
+
+---
+
+# Standalone build with sample data
+
+SRS A-04 asks for a version that runs without the other teams. This is it. It uses Docker and seeded events, and it is separate from the live lab above.
+
+See [incident scoring and the Docker response lab](LIVE.md) and [collection and ML results](TELEMETRY.md). Start with the [task results](evidence/README.md),
 [9-page report](release/Blue.pdf) or [narrated demo](release/Blue.mp4).
 The [drift study](evidence/T-0020/README.md) shows why automatic containment
-remains disabled. This is a review build. Physical appliance and peer integrations are pending. The report and video describe the earlier fixture build.
+remains disabled. The report and video describe this build, not the live lab.
 
 ## Start on Windows
 
@@ -56,6 +76,17 @@ DATABASE_URL. The original fixture pipeline refuses other modes. Live scoring ru
 For an offline CLI replay use .venv/Scripts/python -m blue.pipeline.
 Stop with docker compose down. To reset **only after saving any needed evidence**,
 docker compose down -v discards the project database. Start again to reseed.
+
+## Lab mode in Docker
+
+`compose.lab.yaml` starts the same code without sample data. The servers use systemd instead. See [the runbook](Docs/RUNBOOK.md).
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-local.txt
+.venv/bin/python setup_lab.py
+docker compose -f compose.lab.yaml up -d --build
+```
 
 ## Contracts and roles
 

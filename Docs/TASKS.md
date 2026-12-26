@@ -1,7 +1,7 @@
 # TASKS — TRIDENT Blue Team (CNC 411) live lab
 
-**Status:** v0.1 — 2026-12-18 · Built only from [PRD.md](PRD.md), [TDR.md](TDR.md) and [TECHNICAL_WORKFLOW.md](TECHNICAL_WORKFLOW.md)
-**Rule against hallucination:** a task is ✅ only when its evidence file exists. Nothing in the live lab is ✅ yet.
+**Status:** v0.2, updated 2026-12-26 · Built only from [PRD.md](PRD.md), [TDR.md](TDR.md) and [TECHNICAL_WORKFLOW.md](TECHNICAL_WORKFLOW.md)
+**Rule against hallucination:** a task is ✅ only when its evidence file exists.
 
 ## How to use this file
 
@@ -20,7 +20,7 @@ Update a task by changing its Status line and ticking its checkboxes. Do not cha
 
 ## Acceptance record
 
-All 39 tasks have execution notes. The board has 23 partial, 15 blocked and one deferred optional task. The Phase 6 and Phase 7 sections below keep the supplied grouping. A checked implementation substep only means code exists unless live evidence is linked. The user provided real startup and bidirectional ping output for CTs 4110 and 4113. No lab task has passed. The user requested two AI providers (OQ-01). ADR-5 remains opt-in.
+All 39 tasks have execution notes. On 2026-12-26 the board has 3 done, 22 partial, 13 blocked and 1 deferred. The Phase 6 and Phase 7 sections below keep the supplied grouping. A checked implementation substep only means code exists unless live evidence is linked. The user provided real startup and bidirectional ping output for CTs 4110 and 4113. The user requested two AI providers (OQ-01). ADR-5 remains opt-in.
 
 Local reproduction for T-0012 through T-0029 and T-0033 through T-0039 is in [RUNBOOK.md](RUNBOOK.md). [Unit output](../evidence/local-review/tests.txt) includes historical fixture cases with older numbering. The new test names in `test_lab_mode.py` cover T-0013/14 parsing, T-0015/18 Linux ordering, T-0016/17/18/33 ingest and tags, T-0021 provider order and T-0027 policy boundaries. 45 local tests passed, including two-way broker failover using HTTP mocks and supervised rollback failure handling. [HTTP output](../evidence/local-review/smoke.txt) checks T-0012 and T-0015 access boundaries. No live vendor tests are implied by the fixture names.
 
@@ -35,15 +35,15 @@ T-0002–0006 · NFR-1, M01-01, M05-01..03. Local templates in [pve-bridge.sh](.
 | T-0003 | Proxmox course containers and internal bridge | 1 Infra | Ahmed | 🟨 | T-0002 |
 | T-0004 | FortiGate VLANs, routing and logged policies | 2 Infra | Ahmed | ⛔ | T-0003 |
 | T-0005 | FortiGate DNS visibility | 2 Infra | Ahmed | ⛔ | T-0004 |
-| T-0006 | FortiGate syslog to blue-soc | 2 Infra | Ahmed | ⛔ | T-0004, T-0012 |
+| T-0006 | FortiGate syslog to blue-soc | 2 Infra | Ahmed | ✅ | T-0004, T-0012 |
 | T-0007 | FortiGate SOAR objects and API user | 2 Infra | Ahmed | ⛔ | T-0004 |
-| T-0008 | Second perimeter (OPNsense) | 3 Infra | Ahmed | ⛔ | T-0003 |
+| T-0008 | Second perimeter (OPNsense) | 3 Infra | Ahmed | 🟨 | T-0003 |
 | T-0009 | NTP and UTC everywhere | 2 Infra | Ahmed | ⛔ | T-0003 |
 | T-0010 | AD domain, synthetic users, audit policy, Sysmon | 4 Endpoints | Ziad | ⛔ | T-0003 |
 | T-0011 | Linux auditd rules | 4 Endpoints | Youssef | ⛔ | T-0003 |
 | T-0012 | Deploy Blue stack on blue-soc | 5 Platform | Ahmed | 🟨 | T-0003 |
-| T-0013 | Upgrade FortiGate parser | 6 Code | Ahmed | 🟨 | T-0006 |
-| T-0014 | OPNsense parser | 6 Code | Ahmed | 🟨 | T-0008 |
+| T-0013 | Upgrade FortiGate parser | 6 Code | Ahmed | ✅ | T-0006 |
+| T-0014 | OPNsense parser | 6 Code | Ahmed | ✅ | T-0008 |
 | T-0015 | Remote host collectors (Windows + native Linux) | 6 Code | Ziad / Youssef | 🟨 | T-0010, T-0011, T-0012 |
 | T-0016 | Canonical schema and IP → asset mapping | 6 Code | Ahmed | 🟨 | T-0013, T-0015 |
 | T-0017 | Exercise tags kept out of ML (live) | 6 Code | Ahmed | 🟨 | T-0016 |
@@ -78,7 +78,7 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 
 ### T-0001 · Confirm scope, vendor and versions
 - **Status:** 🟨 · **Owner:** Ahmed · **Req:** M05-01, `OQ-01`, `OQ-03` · **Ref:** PRD §12 · **Old card:** T-0001
-- **Execution** Details of the production firewall are not kept in this repo.
+- **Execution** Recorded provider, vendor and the FortiOS and Proxmox versions from the user capture. The values are kept out of this repo. Ownership pending in `decisions.md`.
 - **Do:**
   - [x] Perimeter vendor #2 = OPNsense (decided by Ahmed, 2026-12-18).
   - [x] Run `get system status` on the FortiGate 80E and write down the FortiOS version.
@@ -101,6 +101,7 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 ### T-0003 · Proxmox course containers and internal bridge
 - **Status:** 🟨 · **Owner:** Ahmed · **Req:** M01-01 · **Ref:** WF Phase 1, TDR §2
 - **Execution** Revised CT-only deployment per user. [ct-start.sh](../lab/ct-start.sh) creates two new unprivileged guests on isolated vmbr411. [PVE output summary](../evidence/live/T-0003/20261218T164452Z/ct-start.md) confirms both running with bidirectional connectivity. Legacy VM steps below are inactive. Pending isolation verification and snapshots.
+- **Update 2026-12-26** Every guest has a baseline or earlier snapshot plus `pre-containment`. LIN01 and the GRC container have no default route. The VM list below is not built.
 - [x] Start CTs 4110 and 4113 and check both directions.
 - [ ] Verify no physical uplink or default gateway and save clean CT snapshots.
 - **Do:**
@@ -111,7 +112,7 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 
 ### T-0004 · FortiGate VLANs, routing and logged policies
 - **Status:** ⛔ · **Owner:** Ahmed · **Req:** M05-01 · **Ref:** WF 2.1–2.2
-- **Execution** Details of the production firewall are not kept in this repo.
+- **Execution** WF 2.1–2.2 pending. The FortiGate is a production firewall, so no VLAN, route or policy is created on it for this project. [Optional address objects](../lab/fortigate-ct-objects.cli) only, no forwarding path. No network changes.
 - **Do:**
   - [ ] VLAN interfaces vl20/30/40/60 on the trunk port.
   - [ ] Static route to 10.41.50.0/24 via OPNsense 10.41.60.2.
@@ -128,8 +129,9 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 - **Done when:** a lookup from LIN02 creates a FortiGate DNS log with a `qname` field.
 
 ### T-0006 · FortiGate syslog to blue-soc
-- **Status:** ⛔ · **Owner:** Ahmed · **Req:** M05-01 · **Ref:** WF 2.4
+- **Status:** ✅ · **Owner:** Ahmed · **Req:** M05-01 · **Ref:** WF 2.4
 - **Execution** WF 2.4 pending. Capture `sudo tcpdump -nn -A -i any -c 5 udp port 5514` only on blue-soc.
+- **Update 2026-12-26** The FortiGate 80E sends to the OPNsense WAN address, which forwards to blue-soc UDP 5514. The path differs from WF 2.4 because no lab VLAN exists on the FortiGate. Only events that touch a lab address are stored. No production log line is published. [Evidence](../evidence/live/T-0006/20261226/README.md).
 - **Do:**
   - [ ] `config log syslogd setting` → server 10.41.20.20, UDP 5514, source-ip 10.41.20.1, format default.
   - [ ] Filter: severity information, forward + local traffic.
@@ -147,8 +149,9 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 - **Done when:** a read-only `curl` GET of the group returns 200 from blue-soc and fails from any other host.
 
 ### T-0008 · Second perimeter (OPNsense)
-- **Status:** ⛔ · **Owner:** Ahmed · **Req:** M05-01 · **Ref:** WF Phase 3, TDR 5.1 · **Old card:** T-0005
+- **Status:** 🟨 · **Owner:** Ahmed · **Req:** M05-01 · **Ref:** WF Phase 3, TDR 5.1 · **Old card:** T-0005
 - **Execution** WF 3 pending. Need OPNsense version and routed source preservation. Capture `sudo tcpdump -nn -A -i any -c 5 udp port 5515` on SOC.
+- **Update 2026-12-26** OPNsense 26.7 runs as VM 4111 in front of the lab bridge. Deny by default, `BLUE_BLOCK` alias and rule, limited API user and syslog are live. Suricata, the VLAN 50/60 path and the red-agent test are not built, so the same attempt is not yet logged by both firewalls.
 - **Do:**
   - [ ] WAN 10.41.60.2/29, LAN 10.41.50.1/24, logged allow rules red → CORP.
   - [ ] Suricata IDS on WAN.
@@ -178,6 +181,7 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 ### T-0011 · Linux auditd rules
 - **Status:** ⛔ · **Owner:** Youssef · **Req:** M05-03 · **Ref:** WF 4.2, TDR 5.3 · **Old card:** T-0007
 - **Execution** WF 4.2 pending. Check `sudo auditctl -l` and `sudo ausearch -k cron -i` on both hosts. Sudo scope conflicts with timer requirements.
+- **Update 2026-12-26** LIN01 is an unprivileged container and has no auditd. The kernel audit interface needs a VM.
 - **Do:** [ ] install auditd on LIN01/LIN02 [ ] load `blue.rules` (cron, systemd, sudoers, rootcmd) [ ] user `svc-blue` with sudo limited to `nft`.
 - **Done when:** `ausearch -k cron` shows a hit after editing a test cron file.
 
@@ -186,6 +190,7 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 ### T-0012 · Deploy Blue stack on blue-soc
 - **Status:** 🟨 · **Owner:** Ahmed · **Req:** NFR-2, NFR-7, M01-06 · **Ref:** WF Phase 5 · **Old card:** T-0003
 - **Execution** Local Docker Desktop `docker compose -f compose.lab.yaml up -d --build` and `python smoke_lab.py` passed. See `evidence/local-review/smoke.txt`. Offline CT package prepared under `lab/ct/`. User transcript confirms CT preflight, package checksums and HTTP/HTTPS readiness. After the SQLite open error and restart, six HTTPS inserts succeeded and three session IDs matched the database. [CT evidence](../evidence/live/T-0015/20261218-191646/ingest.md). User confirmed a new stored LIN01 session and authenticated feed visibility via check.py. Docker held laptop port 18041. PowerShell dashboard.ps1 -CheckOnly selected 18141 and -LocalPort 18041 fell back to a free port. The CT still uses 18041. User confirmed successful analyst dashboard access from the laptop over the SSH tunnel. Full CT smoke and unit test evidence remains pending.
+- **Update 2026-12-26** Runs as systemd services in CT 4110, not in Docker. All 59 unit tests pass there ([output](../evidence/live/T-0012/20261226/unit-tests.txt)). `smoke.py` expects the Docker fixture data, so it was not run on blue-soc.
 - **Do:**
   - [ ] Install Docker + Python on blue-soc, clone `blue/live-incidents`.
   - [ ] `setup_lab.py`, `docker compose up -d --build`, `smoke.py`, unit tests.
@@ -196,8 +201,9 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 ## Phase 6 — Code
 
 ### T-0013 · Upgrade FortiGate parser
-- **Status:** 🟨 · **Owner:** Ahmed · **Req:** M05-01, M05-04 · **Ref:** TDR 5.1 · **Old card:** T-0005
+- **Status:** ✅ · **Owner:** Ahmed · **Req:** M05-01, M05-04 · **Ref:** TDR 5.1 · **Old card:** T-0005
 - **Execution** Implemented `blue/perimeter_live.py` device timestamps, original record, fields and entropy. See local tests. Real FortiGate samples absent.
+- **Update 2026-12-26** Live lines from the FortiGate 80E are normalised. `test_real_device_lines` uses a synthetic FortiGate line, a lab OPNsense line and corrupt lines. A corrupt line is stored as a hash in quarantine. [Evidence](../evidence/live/T-0006/20261226/README.md).
 - **Do:**
   - [x] Use device time (`eventtime` or `date`+`time`+`tz`), keep receive time separately.
   - [x] Keep `devid, srcip, dstip, srcport, dstport, proto, action, policyid, qname, raw_log`.
@@ -206,8 +212,9 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 - **Done when:** two valid lines → two normalized events, corrupt line → quarantine (old T-0005 acceptance).
 
 ### T-0014 · OPNsense parser
-- **Status:** 🟨 · **Owner:** Ahmed · **Req:** M05-01 · **Ref:** TDR 5.1
+- **Status:** ✅ · **Owner:** Ahmed · **Req:** M05-01 · **Ref:** TDR 5.1
 - **Execution** Added RFC5424 IPv4 filterlog and timestamped EVE parser. Confirm actual framing with T-0008 capture.
+- **Update 2026-12-26** A live blocked connection from LIN01 is stored with source, destination, port and action. [Evidence](../evidence/live/T-0014/20261226/README.md).
 - **Do:** [x] parser for OPNsense `filterlog` CSV and Suricata alerts [x] `--vendor OPNsense` option [x] tests (local only).
 - **Done when:** a live OPNsense block line becomes a normalized event with src/dst IP.
 
@@ -223,6 +230,7 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 ### T-0016 · Canonical schema and IP → asset mapping
 - **Status:** 🟨 · **Owner:** Ahmed · **Req:** M05-04, M01-02 · **Ref:** TDR 5.4, ADR-5 · **Old card:** T-0008
 - **Execution** `blue/ingest.py` gates ADR-5, normalizes, quarantines and checks mapped API-01 identity and latency. Unknown profiles stay stale. GRC map and approval pending.
+- **Update 2026-12-26** Firewall events (by address) and host events (by name) now reach the same GRC asset. The Windows family is missing.
 - **Do:**
   - [ ] Team decision ADR-5: store IP/user in lab mode (synthetic data).
   - [ ] Every source maps to `timestamp_utc, src_ip, dst_ip, host_id, user, process, mitre_hint, raw_log`.
@@ -244,6 +252,7 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 ### T-0021 · Explanations and RAG brief on live alerts
 - **Status:** 🟨 · **Owner:** Ahmed · **Req:** M06-03, M06-04 · **Ref:** TDR 5.5 · **Old card:** T-0012
 - **Execution** Added OpenRouter/Gemini selection, failover, counts-only consent and evidence-linked local context. No keys or external calls. Local rule notes only, full RAG and screenshots pending.
+- **Update 2026-12-26** Live counts-only summary through OpenRouter works. Every live alert stores its reason and evidence IDs. No vector retrieval.
 - **Do:** [ ] every live alert stores the XAI record (features vs baseline, evidence IDs, score, uncertainty) [ ] brief uses ATT&CK notes + asset tier [ ] fallback template on LLM failure.
 - **Done when:** no live alert exists without an explanation; one brief screenshot per scenario.
 
@@ -259,6 +268,7 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 ### T-0023 · Second-firewall block driver
 - **Status:** 🟨 · **Owner:** Ahmed · **Req:** M07-01 (same intent on 2 vendors) · **Ref:** TDR 5.7
 - **Execution** Added `OPNsenseBlock` with same block_ip intent. Verify alias type, response shape and state persistence on installed version.
+- **Update 2026-12-26** The OPNsense half ran live with read-back, two probes and rollback. The FortiGate half has no credentials. [Evidence](../evidence/live/T-0027/20261226/README.md).
 - **Do:** [ ] OPNsense alias add/remove via API [ ] same `block_ip` intent, no detection code change.
 - **Done when:** one intent executed on both vendors (old T-0015 acceptance).
 
@@ -283,6 +293,7 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 ### T-0027 · Policy wiring, protected list, independent probes
 - **Status:** 🟨 · **Owner:** Youssef · **Req:** M07-02, M07-03 · **Ref:** TDR ADR-3, 5.7 · **Old card:** T-0014
 - **Execution** Extended protected roles and added supervised verification with independent probe callback and immediate rollback. No active dispatch, durable TTL worker, AD login probe or independent probe hosts.
+- **Update 2026-12-26** Request, second-person approval, signed token, separate worker, two independent probes, timed rollback and replay refusal ran live on LIN01. Automatic action for tier 3 and 4 stays off until a live threshold is validated. [Evidence](../evidence/live/T-0027/20261226/README.md).
 - **Do:**
   - [x] Add `opnsense`, `proxmox` to the protected roles.
   - [ ] Connect real drivers behind `policy.decide()`.
@@ -293,6 +304,7 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 ### T-0028 · Virtual patch validation + KPI export
 - **Status:** 🟨 · **Owner:** Youssef · **Req:** M07-04, M01-05 · **Ref:** TDR 5.8 · **Old card:** T-0016
 - **Execution** Added explicit TLS `grc_delivery.py` for existing API-04 outbox. Live reassessment, incident assembly and delivery pending. Never replayed a PoC.
+- **Update 2026-12-26** The live containment sent MTTD, MTTC and MTTR to GRC in two revisions (contained, restored). No Red proof has been re-run.
 - **Do:** [ ] re-run Red's verified PoC after the block; link result to the finding [ ] compute mttd/mttc/mttr (null if missing) [ ] send API-04 via outbox.
 - **Done when:** GRC stores exactly one incident revision with the KPIs.
 
@@ -315,6 +327,7 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 ### T-0029 · Witnessed API exchange with Red and GRC
 - **Status:** 🟨 · **Owner:** All · **Req:** M01-02..05 · **Ref:** TDR 5.8 · **Old card:** T-0017
 - **Execution** API-03 now requires tag and target evidence joins in lab mode. API-01 and API-04 require peer URLs and credentials. API-02 transport agreement and witnessed receipts missing.
+- **Update 2026-12-26** API-01 and API-04 ran live between blue-soc and GRC. API-03 ran with fixtures. The Red team has not taken part yet.
 - **Do:** [ ] API-01 from GRC VM [ ] API-02 tags from red-agent [ ] API-03 finding (JSON + SARIF) [ ] API-04 to GRC [ ] repeat → 200, conflict → 409, invalid → 422.
 - **Done when:** receipts from both peers saved.
 

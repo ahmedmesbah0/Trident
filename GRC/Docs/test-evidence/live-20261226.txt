@@ -1,0 +1,138 @@
+== grc-e2e.py
+BEFORE  likelihood=2 effectiveness=0.5 residual=3.0 (Low) [Synthetic seed]
+PASS Red finding (2-step chain) accepted
+PASS Red finding replay is idempotent
+AFTER RED   likelihood=5 residual=7.5 (Medium) causes=['Red finding 473ab5d1']
+PASS verified chain sets likelihood to 5 and residual rose
+PASS Blue incident accepted
+AFTER BLUE  likelihood=5 effectiveness=0.65 residual=5.25 (Medium)
+PASS containment gives the one-time +0.15 effectiveness and residual matches the formula
+PASS assessment carries methodology and inputs
+PASS AAR draft generated with finding verified
+PASS risk history recorded both changes
+PASS analyst requests risk acceptance
+PASS risk owner cannot approve an acceptance
+PASS analyst cannot decide
+PASS acceptance waits in PENDING_CISO_APPROVAL
+PASS CISO cannot approve without a written rationale
+PASS CISO approves the acceptance
+PASS decision cannot be repeated
+PASS CISO cannot approve their own request
+PASS risk owner can approve a mitigation
+OPTIMIZER budget=60000 chosen=['S01', 'S02', 'S05', 'S06'] cost=59000 residual 54.25 -> 30.1 status=optimal
+PASS optimizer respects the budget
+PASS analyst cannot approve their own recommendation
+PASS CISO approves the recommendation (record only)
+PASS audit chain intact
+PASS audit records approvals, recalculation and optimizer
+== grc-probes.py
+PASS M01-02 profile latency p95 8.7 ms, max 10.5 ms (< 500): True
+PASS M01-02 profile returns required fields: ['applicable_standards', 'asset_id', 'criticality_tier']
+PASS M01-04 verified finding accepted: 201
+PASS E08 duplicate finding is idempotent: 200
+PASS E08 same id, changed content conflicts: 409
+PASS M04-03 unverified finding rejected: 422
+PASS E08 reversed chain rejected: 422
+PASS E08 malformed JSON rejected (422): 422
+PASS E08 unknown asset rejected: 422
+PASS E08 wrong schema_version rejected: 422
+PASS M01-04 SARIF 2.1.0 payload (not implemented, rejected cleanly): 422
+PASS M01-05 incident accepted: 201
+PASS E08 incident replay idempotent: 200
+PASS E08 stale revision rejected: 422
+PASS E08 new revision accepted: 201
+PASS E08 out-of-order timeline rejected: 422
+PASS E08 inconsistent MTTD rejected: 422
+PASS M01-02 service identity: Blue token cannot post findings: 401
+PASS M01-02 service identity: Red token cannot post incidents: 401
+PASS unauthenticated profile lookup denied: 401
+PASS unknown asset profile 404: 404
+== grc-m08m09.py
+EOF marker not found
+PASS M01-04 SARIF 2.1.0 accepted
+PASS M01-04 SARIF replay is idempotent
+PASS M04-03 SARIF without proof rejected
+PASS SARIF wrong version rejected
+PASS SARIF from Blue token denied
+PASS M08-01 all seven frameworks loaded [{"ISO27001": 14, "ISO42001": 6, "PCI-DSS": 8, "GDPR": 8, "NIST80053": 13, "NIST80030": 2, "PDPL": 4}]
+PASS M08-01 search returns breach clauses
+PASS M08-02 upload denied for auditor
+PASS M08-02 text circular parsed into 3 clauses, 2 obligations [{"id": "7ae97eb2-d62c-4cc9-b1e0-bbe915558ef9", "sha256": "7cdda11c287bef35a3ec5ece2233f54f544ea425891e242e89205266b6c7cceb", "pages": 1, "clauses": 3, "obligations": 2, "proposals": 10}]
+PASS M08-02 PDF circular parsed with page citations [{"id": "2db5b96d-8e1f-4606-b5f0-48a3ac1d5869", "sha256": "3c2c6a7c00669353d2e7bf333f75a1f57e5a90cfe23d1da57c5e8711a9183db8", "pages": 1, "clauses": 3, "obligations": 2, "proposals": 10}]
+PASS M08-02 garbage rejected
+PASS M08-02 empty document rejected
+PASS M08-02 uploaded clause searchable at once, cited by page [synthetic-circular.txt, Article 8, page 1]
+PASS M09-01 all four relation types present [{"Equivalent": 4, "Overlapping": 16, "Partially Overlapping": 26, "Framework-Specific": 2}]
+PASS M09-02 every mapping has a rationale and citations
+PASS M09-02 upload produced proposals with numeric-difference rationale
+PASS M09-01 no Equivalent proposed automatically
+PASS mapping confirm needs CSRF
+PASS mapping auditor cannot decide
+PASS mapping analyst confirms
+PASS E03 retention conflict shows both citations [16 conflicts]
+PASS conflict analyst cannot adjudicate
+PASS conflict needs written reason
+PASS conflict CISO adjudicates
+PASS M09-03 retention gap detected (90 < 365 days)
+PASS M09-03 gap inherited through mapping (breach 96 h > 72 h)
+PASS M09-03 drift raised by verified Red finding [7 items]
+PASS M09-04 trace rows link clause to control and evidence [51 rows]
+PASS M08-03 three-tier policy set generated
+PASS M08-03 auditor cannot generate
+PASS M08-03 tiers are Executive, Standard, SOP
+PASS M08-03 analyst cannot approve policy
+PASS M08-03 CISO approves
+PASS M08-03 repeat approval refused
+PASS M09-04 trace now shows the generated policy
+PASS M08-04 registry lists Red and Blue models with derived gaps
+PASS M08-04 risky model flagged with PDPL/GDPR, autonomy and injection gaps [5]
+PASS M08-04 invalid autonomy value rejected
+PASS E04 audit chain intact after all writes
+39/39 passed
+== grc-m10m12.py .
+PASS M10-01 six methodologies are offered
+PASS M10-01 NIST profile equals the risk register
+PASS M10-01 every method scores every risk
+PASS M10-01 auditor cannot change it
+PASS M10-01 bad parameters refused
+PASS M10-01 selection is recorded
+PASS M10-01 previous choice restored
+PASS M10-02 single points of failure found [3]
+PASS M10-02 STRIDE covers all six categories
+PASS M10-02 analyst review is stored
+PASS M10-02 a verified threat cannot be dismissed
+PASS M12-01 RTO + WRT = MTD is accepted
+PASS M12-01 one step over MTD is rejected [Rejected. RTO + WRT must not exceed MTD: 180 + 66.0 = 246.0 vs MTD 240 (minutes)]
+PASS M12-01 RPO is judged on its own
+PASS M12-01 negative and text values rejected
+PASS M12-02 site choice follows MTD and budget [['hot']]
+PASS M12-02 bad budget refused
+PASS M12-02 SLA audit flags vague, weak and missing clauses [{'Vague': 7, 'Weak position': 4, 'Missing': 4, 'Conflict with BIA': 1}]
+PASS M08-02 browser-made PDF parsed [{'id': 'fe46a7ae-ef6d-4154-8fec-1f280547f25d', 'sha256': 'f3bc07d334fb26f821d9dd8f38591248d7449f363fa78cbff7074e086c174b1a', 'pages': 1, 'clauses': 7, 'obligations': 6, 'proposals': 25}]
+PASS M08-02 Word file parsed
+PASS PRD-01 analyst corrects a clause
+PASS PRD-01 corrected limit is used
+PASS PRD-01 analyst rejects a clause
+PASS PRD-01 seed clauses cannot be edited
+PASS synthetic incident accepted
+PASS M12-03 future awareness refused
+PASS M12-03 clock starts
+PASS M12-03 one case per incident
+PASS M12-03 72 h from awareness [254399]
+PASS M12-03 draft and CSIRT escalation shown
+PASS M12-03 nothing can be recorded before approval
+PASS M12-03 analyst cannot approve
+PASS M12-03 CISO approves with a rationale
+PASS M12-03 subjects wait for the authority
+PASS M12-03 notice recorded once
+PASS M12-04 response times scored against targets [[('MTTD', 'Met'), ('MTTC', 'Missed'), ('MTTR', 'Met')]]
+PASS M12-04 policy updates suggested
+PASS M12-04 analyst cannot sign, CISO can, once
+PASS E07-01 one trace holds finding, alert, containment, risk and AAR [['AAR signed', 'Activity started', 'Blue alert', 'Containment', 'GRC receipt', 'Recovery', 'Red finding', 'Risk update']]
+PASS M11-03 exception needs an end date and a control
+PASS M11-03 exception is locked
+PASS M11-03 only the CISO, with a rationale
+PASS E04 audit chain intact
+43/43 passed
+
+Session terminated, killing shell... ...killed.

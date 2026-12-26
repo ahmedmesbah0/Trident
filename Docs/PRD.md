@@ -1,5 +1,7 @@
 # PRD — TRIDENT Blue Team (CNC 411)
 
+> **State on 2026-12-26.** OPNsense (VM 4111), blue-soc, LIN01 and GRC run on the server, and the FortiGate 80E sends its logs. The design below is the target. [SRS_COVERAGE](SRS_COVERAGE.md) says what works, what differs and why, and [TASKS](TASKS.md) holds the evidence.
+
 **Course lab revision · user direction** — New Linux CTs only. Existing personal guests are excluded. Historical VM plans below are inactive for this deployment. Initial assumption for T-0003 is two unprivileged Ubuntu 24.04 containers on an internal bridge with no uplink or gateway. LIN01 uses a temporary 10.41.20.41/24 alongside blue-soc 10.41.20.20/24. Windows AD, native OPNsense and physical FortiGate traversal remain uncovered by this topology.
 
 **Product:** Vendor-agnostic, AI-augmented Blue Team detection and response pipeline
@@ -151,6 +153,6 @@ Detection, response and governance usually run on disconnected tools. An attack 
 ## 12. Open questions
 
 1. ~~2nd perimeter vendor~~ Decided: OPNsense (Ahmed, 2026-12-18). Optional: tell the instructor, since SRS M05-01 lists Suricata/pfSense-type sources as valid.
-2. Details of the production firewall are not kept in this repo.
+2. The FortiGate is a production firewall. Its version and settings are kept out of this repo. The project only receives its logs.
 3. Decision by project request — selectable OpenRouter and Google Gemini, counts only, local fallback during isolation (`OQ-01`).
 4. Who owns the Windows collector vs. Linux collector (proposed: Ziad / Youssef per `REPO plan/plans.md`).

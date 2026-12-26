@@ -1,5 +1,7 @@
 # Read-only collection and OpenRouter
 
+> This page describes collection on a workstation. In the live lab FortiGate and OPNsense logs arrive through `lab/ct/syslog-collector.py`, LIN01 logs through `lab/ct/auth.py`, and OpenRouter summaries work. See [SRS coverage](Docs/SRS_COVERAGE.md).
+
 The main inbox simulates decisions. [Live telemetry](http://127.0.0.1:18041/telemetry)
 now opens [local incidents](LIVE.md) with optional counts-only AI summaries. No live observation authorizes a response. Use local analyst credentials from setup_lab.py. Run the following
 from the project directory with Docker Desktop running.

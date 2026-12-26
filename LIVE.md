@@ -1,5 +1,7 @@
 # Live incident review and disposable containment
 
+> This page describes the Docker build on a workstation. The live lab uses the same scoring, plus real containment on OPNsense. See [README](README.md) and [SRS coverage](Docs/SRS_COVERAGE.md).
+
 ## Run locally
 
 Use the [installation steps](README.md) with Docker Desktop in Linux mode.

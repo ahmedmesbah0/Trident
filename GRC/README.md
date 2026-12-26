@@ -1,4 +1,21 @@
-# TRIDENT GRC local exchange
+# TRIDENT GRC
+
+GRC keeps the asset list, receives Red findings and Blue incidents, recalculates risk, and records every human decision. It runs on CT 4114. [SRS coverage](../Docs/SRS_COVERAGE.md) lists what works.
+
+| File | Holds |
+|---|---|
+| `app.py`, `sarif.py` | Exchange API for Red and Blue |
+| `console.py`, `domain.py` | Logins, risk register, optimizer, approvals, audit log |
+| `compliance.py`, `knowledge.py` | Standards, uploads, mappings, gaps, conflicts, policies, AI registry |
+| `operations.py`, `resilience.py` | Risk methods, STRIDE and SPOF, SLA audit, breach clock, after-action review, trace |
+| `ui.html` | The console |
+| `samples/` | Synthetic regulation, SLA and test payloads |
+
+Sign in as `analyst`, `riskowner`, `ciso` or `auditor`. Passwords are in `config.env` on CT 4114. Human logins cannot call `/api/v1`, and service tokens cannot open the console. No number or decision comes from an LLM.
+
+Install and check with `bash lab/ct/grc-deploy.sh` from the repo root. Results: [live checks](Docs/test-evidence/live-20261226.txt).
+
+# Local copy in Docker
 
 GRC runs independently. The optional overlay joins the existing HatabaV2 lab network. Only synthetic fixtures are configured. No Blue database credentials or lab data are copied.
 
@@ -21,8 +38,5 @@ Open https://localhost:18443/docs locally. The Docker endpoint on trident-lab_is
 
 The tests require the sibling HatabaV2 checkout, trident-lab-blue-1 and trident-lab-blue:latest. The first test injects a client with explicit certificate trust into Blue's profile and outbox functions in a temporary process. The native check mounts the public certificate as the trust bundle only in a disposable Python 3.14 Blue test container because its HTTPX client disables environment trust. It uses a temporary SQLite outbox. Each complete smoke run adds three synthetic Blue receipts and one simulated Red receipt to GRC. No running Blue service is reconfigured.
 
-Continuous lab forwarding is pending approved asset inventory, ASSET_MAP, certificate trust and delivery scheduling. Blue ingest and grc_delivery need GRC_URL and GRC_TOKEN (the Blue token only). Do not point the pilot at real data. The pilot uses a privileged PostgreSQL bootstrap account, startup DDL and static synthetic assets. Replace with scoped roles, migrations, request limits and audited asset management before deployment. SARIF, independent evidence review, risk updates and the remaining GRC workflows are pending.
+Forwarding from the live lab is set up by `lab/ct/grc-link.sh`. Blue ingest and grc_delivery need GRC_URL and GRC_TOKEN (the Blue token only). Do not point the pilot at real data. The pilot uses a privileged PostgreSQL bootstrap account, startup DDL and static synthetic assets. Replace with scoped roles, migrations, request limits and audited asset management before deployment.
 
-## Console (CT 4114)
-
-An analyst console is served at `/` on the same service: overview, risk register, BIA and recovery options, budget optimizer, approvals, incidents with after-action drafts, the Red/Blue exchange log, assets, framework status and an audit trail. Sign in with `analyst`, `riskowner`, `ciso` or `auditor`; the passwords are generated into `config.env` on the GRC CT (read them there, never commit them). Human logins cannot call `/api/v1`, and service tokens cannot open the console. Scores use the project-defined PROJECT-NIST800-30-LITE v1 method. Knowledge base (7 frameworks), regulation upload with page citations, cross-framework mappings with rationale, gap/drift analysis, conflict adjudication, traceability, policy hierarchy and the AI model registry are in `knowledge.py` and `compliance.py` (deterministic BM25 and rules, no LLM); SARIF 2.1.0 is accepted on `/api/v1/findings` (`sarif.py`). Live checks: `lab/ct/grc-m08m09.py`. Update the running CT with `lab/ct/grc-update.sh` (takes a snapshot first elsewhere, restores on failure) and prove it with `lab/ct/grc-e2e.py`. Evidence: `Docs/test-evidence/console.md`.

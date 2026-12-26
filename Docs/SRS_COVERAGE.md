@@ -1,62 +1,105 @@
-# SRS coverage — Blue Team + GRC (verified 2026-12-18, updated after M08/M09)
+# SRS coverage, Blue Team and GRC
 
-Scope: only the Blue (CNC 411) and GRC (CNC 419) parts of `Requirments_Docs/CNC_418_411_419_Enterprise_SRS.docx`.
-Status words: **PASS** = verified live in the lab CTs; **OFFLINE** = verified by unit tests/fixtures only; **PARTIAL**; **NOT MET** = not built or needs hardware/keys we do not have. Nothing here is marked done without evidence.
+Checked on 2026-12-26 against `Requirments_Docs/CNC_418_411_419_Enterprise_SRS.docx`. IDs and names are the SRS ones. Red Team modules (M02 to M04, E01) are out of scope here.
 
-Live evidence: `lab/ct/grc-m08m09.py` (39 PASS: SARIF, M08, M09),  `lab/ct/grc-probes.py` (21 PASS, ran in CT 4114), `lab/ct/grc-e2e.py` (22 PASS), `lab/ct/grc-update.sh` (50 PASS), unit tests (49 Blue + 13 GRC), screenshots in `evidence/screens/` (`lab/ct/screenshots.py`).
+| Status | Meaning |
+|---|---|
+| **LIVE** | Works on the lab servers and was checked there |
+| **OFFLINE** | Works in tests or on synthetic data only |
+| **PARTIAL** | Part of the requirement works. The note says what is missing |
+| **MISSING** | Not built, or needs something we do not have |
 
-## Blue ↔ GRC integration
-| Check | Result | Evidence |
+Of the 38 Blue, GRC and shared features below, 26 are live, 10 are partial, 1 is tested offline only and 1 is missing. The seven bonus modules are listed separately.
+
+## How to repeat the checks
+
+| Check | Command | Last result |
 |---|---|---|
-| Blue enriches events with GRC asset profile over TLS (GRC_CA) | PASS | LIN01 `su` event carries host_id/tier, stale=False |
-| Blue delivers incident/KPI receipts to GRC (outbox timer) | PASS | `tests/native.py` → 201; receipts BLUE visible in GRC |
-| GRC down → Blue still ingests (fail-open, profile stale) | PASS | GRC stopped, 5 telemetry POSTs on blue-soc returned 201, GRC restarted |
-| Blue token cannot post findings, Red token cannot post incidents | PASS | probes |
-| Incident → risk likelihood ≥4 and containment raises control effectiveness | PASS | e2e |
+| Blue unit tests | `python -m unittest discover -s tests` | 59 passed |
+| GRC unit tests | `python GRC/tests/test_domain.py`, `test_knowledge.py`, `test_resilience.py` | 58 passed |
+| GRC live checks | `bash lab/ct/grc-deploy.sh --check` | 125 passed, on an empty database beside the live one |
+| Attack, alert, block, rollback | `bash lab/ct/containment-e2e.sh` | see [evidence](../evidence/live/T-0027/20261226/README.md) |
+| Screens | `python lab/ct/screenshots.py OUT` | [evidence/screens](../evidence/screens) |
 
-## GRC
+## M01 Shared exchange
+
 | ID | Status | Notes |
 |---|---|---|
-| M01-01/02 asset profile API, token identity, p95 < 500 ms | PASS | p95 17.8 ms over 100 calls |
-| M01-04 findings intake | PASS | JSON and SARIF 2.1.0 accepted; SARIF without proof, wrong version or wrong token rejected (`lab/ct/grc-m08m09.py`). Profile: every result needs the contract's evidence fields in `properties` |
-| M01-05 incident intake, idempotency (E08) | PASS | dup 200, conflict 409, stale revision / bad timeline / bad MTTD 422 |
-| M01-06 | PARTIAL | |
-| M10-01 risk methodology | PARTIAL | one methodology (NIST 800-30-lite) |
-| M10-03/04 residual risk + deterministic recompute from receipts | PASS | e2e |
-| M11-01/02/03 BIA RTO/WRT/MTD/RPO + optimizer | PASS | e2e: budget 60000 → S01,S02,S05,S06, 55.85→30.86 |
-| M12-01 AAR draft | PASS | facts only |
-| M12-02 SLA auditor | NOT MET | |
-| M12-03 breach clock | NOT MET | |
-| M12-04 AAR | PARTIAL | draft only |
-| M08-01 core knowledge base | PARTIAL | all 7 frameworks loaded (55 seed clauses, project paraphrases with citations, not licensed text); PDPL article numbers marked unverified |
-| M08-02 unseen PDF ingestion | PARTIAL | text and simple PDF, page-cited clauses, instant BM25 index, proposals; scanned/compressed PDFs refused with a clear message |
-| M08-03 policy hierarchy | PASS | Executive → Standard → SOP, clause-cited, deterministic template, CISO approval |
-| M08-04 AI model registry | PASS | Red and Blue models, derived ISO 42001/PDPL/GDPR gaps. Asset inventory itself stays static `assets.json` |
-| M09-01 many-to-many mapping | PASS | 28 curated mappings, all four relation types, human confirm/reject; Equivalent never auto-proposed |
-| M09-02 rationale | PASS | each mapping has written rationale; upload proposals justified by shared obligations and numeric differences, BM25 only orders |
-| M09-03 gap and drift | PASS | numeric gaps incl. inherited through mappings, drift from verified Red findings (control parameters are synthetic) |
-| M09-04 traceability | PASS | clause → control → policy → Red/Blue receipts → risk items |
-| M10-02 | NOT MET | |
-| E03 conflict adjudication (OQ-04) | PASS | retention conflicts show both citations, CISO decides with reason |
-| E03-01 STRIDE/SPOF, E07-01 trace timeline | NOT MET | |
-| E04-01 audit trail | PASS | hash chain intact, DB trigger blocks update/delete |
-| Roles / CSRF / least privilege | PASS | 50 checks in grc-update.sh |
+| M01-01 Asset registry | LIVE | 13 synthetic assets with owner, role, tier and dependencies. The list is a reviewed file, not editable in the console |
+| M01-02 Asset profile API | LIVE | All seven fields, p95 under 500 ms. Blue uses it for host and firewall events |
+| M01-03 Exercise tags | OFFLINE | Tags are stored apart from events and never reach the model. No tagged Red traffic has been seen live |
+| M01-04 Findings API | LIVE | JSON and SARIF 2.1.0. Findings without proof are refused. Tested with fixtures, not yet with the Red team's own export |
+| M01-05 Incident API | LIVE | Real LIN01 containment, two revisions, times and explanation stored in GRC |
+| M01-06 Separate workspaces | PARTIAL | Analyst, approver, risk owner, CISO and auditor have separate rights and logs. No Red operator or admin workspace |
 
-## Blue
+## M05 to M07 Blue Team
+
 | ID | Status | Notes |
 |---|---|---|
-| M05-01 FortiGate/OPNsense ingest | NOT MET | no device connected |
-| M05-02 Windows/AD | NOT MET | AD VM not running |
-| M05-03 Linux logs | PARTIAL | auth (PAM `su`) from LIN01 live; no auditd |
-| M05-04 normalizer | OFFLINE | unit tests |
-| M06-01/02 detection | PARTIAL | rules + forest; combined recall 0.258 / FPR 0 on test set (see detection page) |
-| M06-03 explanations | PARTIAL | nearest-neighbour / feature-increase, no SHAP |
-| M06-04 LLM triage | NOT MET | `AI_PROVIDER` disabled, no key |
-| M06-05 confusion matrix | OFFLINE | `evaluation-v2.json`, rendered on Detection page |
-| M07-01 response drivers | PARTIAL | dry-run/fixture drivers |
-| M07-02/03 response policy | OFFLINE | `policy.py` tests |
-| M07-04 KPIs to GRC | PASS | MTTD/MTTR in incident receipts accepted by GRC |
-| E02-01 drift | PARTIAL | measured offline |
+| M05-01 Two perimeter sources | LIVE | FortiGate and OPNsense send syslog. Only events that touch a lab address are kept, without device identifiers |
+| M05-02 Windows and AD | **MISSING** | The parser exists. The AD server is off and has no Blue collector |
+| M05-03 Linux and auditd | PARTIAL | LIN01 login and `su` events are live. auditd is not installed on it, so cron, systemd and socket events are not |
+| M05-04 One event schema | PARTIAL | Works for FortiGate, OPNsense and Linux. Windows is tested offline only |
+| M06-01 Correlation rules | PARTIAL | Four rules pass offline tests. Live alerts today come from the per-minute scoring, not from a multi-stage rule |
+| M06-02 Behavioural ML | PARTIAL | The live model compares each minute with earlier ones of the same feed. The trained forest uses synthetic data. No lateral movement graph |
+| M06-03 Explanations | LIVE | Every alert names the strongest signal, the comparison and its evidence IDs. Feature differences are used, not SHAP |
+| M06-04 LLM triage | PARTIAL | OpenRouter writes a summary from counts only. ATT&CK notes and the asset tier are added by local code. There is no vector retrieval |
+| M06-05 Confusion matrix | PARTIAL | All metrics and thresholds are reported in `evaluation-v2.json`, on synthetic data. No labelled set from the live lab |
+| M07-01 Neutral actions | PARTIAL | One "block IP" intent runs live on OPNsense. The FortiGate, Proxmox, AD and nftables drivers were never run against a real target |
+| M07-02 Tiered autonomy | PARTIAL | Human approval works live with a second person. Automatic action on tier 3 and 4 is off, because no live threshold has been validated |
+| M07-03 Protected list | LIVE | Gateways, SOC, GRC and hypervisor cannot be targeted. The check runs live before and after approval. The refusal itself is proven by unit tests only |
+| M07-04 Patch check and times | PARTIAL | MTTD, MTTC and MTTR reach GRC. A Red proof has not been re-run against a block |
 
-## Known gaps to close next
-M12-03 breach clock, FortiGate/OPNsense + AD connectivity, LLM key.
+## M08 to M12 GRC
+
+| ID | Status | Notes |
+|---|---|---|
+| M08-01 Core standards | LIVE | Seven frameworks, 55 clauses. They are project summaries with citations. ISO text is licensed. PDPL article numbers are not yet verified |
+| M08-02 Unseen regulation | LIVE | PDF, Word and text, page citations, SHA-256, instant search. An analyst can correct or reject a clause. Scanned pages need OCR, which is not included |
+| M08-03 Policy levels | LIVE | Executive policy, control standard and SOP, approved by the CISO |
+| M08-04 AI registry | LIVE | Red and Blue models with gaps worked out from the stated facts |
+| M09-01 Mapping | LIVE | All four relation types, many to many. A person confirms each one |
+| M09-02 Mapping reasons | LIVE | Shared duties and different limits are written out. Search score only sorts the list |
+| M09-03 Gaps and drift | LIVE | Numeric gaps, and drift from verified Red findings |
+| M09-04 Traceability | LIVE | Clause, control, policy, evidence, risk |
+| M10-01 Risk methods | LIVE | NIST 800-30, ISO 27005, OCTAVE Allegro, CRAMM, EBIOS and MEHARI, as simplified project profiles with visible weights |
+| M10-02 SPOF and STRIDE | LIVE | Rules propose, an analyst reviews. Verified findings cannot be dismissed. No LLM is used |
+| M10-03 Red raises risk | LIVE | LIN01 residual 3.0 to 7.5 after a verified two-step chain |
+| M10-04 Blue lowers risk | LIVE | 7.5 to 5.25 after containment |
+| M11-01 Four strategies | LIVE | Mitigate, transfer, avoid, accept |
+| M11-02 Budget optimizer | LIVE | Exact search. Budget 60000 gives S01, S02, S05, S06 |
+| M11-03 CISO sign-off | LIVE | Acceptance and policy exceptions wait in PENDING_CISO_APPROVAL and need a written reason |
+| M12-01 BIA maths | LIVE | A plan over RTO + WRT <= MTD is refused. RPO is checked on its own |
+| M12-02 Recovery site and SLA | LIVE | Site by MTD, RPO and budget. SLA audit finds vague, weak, missing and conflicting terms |
+| M12-03 Breach clock | LIVE | GDPR 72 h and PDPL countdowns, CSIRT roles, draft notice. The platform sends nothing. PDPL deadlines are not yet verified against the Official Gazette |
+| M12-04 After-action review | LIVE | Times scored against targets per tier, policy suggestions, sign-off |
+
+## Bonus modules
+
+| ID | Status | Notes |
+|---|---|---|
+| E02-01 Concept drift | OFFLINE | Measured on changed synthetic data. This is the reason automatic action stays off |
+| E03-01 Conflicting laws | LIVE | Both citations shown side by side, the CISO decides |
+| E04-01 RBAC and audit | PARTIAL | Each console enforces roles. The GRC log is hash-chained. There is no single sign-on |
+| E05-01 Token costs | PARTIAL | Tokens and latency per AI call, with a fixed cap. No unit economics |
+| E06-01 AI fallback | PARTIAL | Falls back to the local explanation. The second provider has no key |
+| E07-01 Trace view | LIVE | One timeline per asset, from finding to signed review |
+| E08-01 Failure handling | PARTIAL | Repeats, late events, bad JSON and a GRC outage are handled. No live evasion round |
+
+## Decisions that differ from the design documents
+
+| Design document says | Built | Why |
+|---|---|---|
+| pgvector and embeddings | BM25 plus rules | Every answer can be explained and repeated. No provider was approved |
+| LLM writes mapping reasons | Code writes them | The SRS forbids relying on similarity, and a wrong legal reason is worse than a plain one |
+| SQLAlchemy and Alembic | SQL created at start-up | Small schema. Changes must stay additive until migrations exist |
+| OPNsense inside a VLAN design | OPNsense guards the lab bridge, WAN on vmbr0 | New VLANs on the real FortiGate would touch the live network |
+| OPNsense syslog on UDP 5515 | Both firewalls on 5514, told apart by sender address | One listener |
+| Store all FortiGate logs | Only events that touch the lab, with a fixed field list | It is a production firewall. Its data stays inside the lab and never reaches the external AI |
+
+## What is needed to close the gaps
+
+1. The AD server switched on with an account for the lab, for M05-02 and the Windows scenario.
+2. A small Linux VM for auditd. An unprivileged container cannot run it.
+3. A spare or virtual FortiGate for the second firewall driver. The current one is production, so the project only receives its logs and never changes it.
+4. The Red team's own findings and one tagged attack run.

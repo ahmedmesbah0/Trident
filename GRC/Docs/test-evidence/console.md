@@ -1,5 +1,7 @@
 # GRC console evidence (CT 4114, synthetic data only)
 
+> Superseded by [live-20261226.txt](live-20261226.txt), 125 checks. This page records the first console release.
+
 Commands and results from 2026-12-18/19. Nothing here uses real data. Seeded risks, safeguards and recovery strategies are synthetic assumptions.
 
 ## Unit tests (pure domain rules)

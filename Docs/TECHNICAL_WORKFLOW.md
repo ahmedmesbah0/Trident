@@ -1,5 +1,7 @@
 # Technical Workflow — Blue Team lab on Proxmox + FortiGate
 
+> **State on 2026-12-26.** OPNsense (VM 4111), blue-soc, LIN01 and GRC run on the server, and the FortiGate 80E sends its logs. The design below is the target. [SRS_COVERAGE](SRS_COVERAGE.md) says what works, what differs and why, and [TASKS](TASKS.md) holds the evidence. Commands here for VLANs, AD and red-agent have not been run.
+
 **Status:** Draft v0.1 — 2026-12-18 · See [PRD.md](PRD.md) and [TDR.md](TDR.md)
 Addresses, VLAN IDs, VM IDs and interface names are **examples [ASSUMPTION]**. Commands marked **[VERIFY]** depend on your FortiOS / Proxmox / OPNsense version — check before pasting. Run `get system status` on the FortiGate and `pveversion` on Proxmox first and note both versions in the report.
 
