@@ -1,7 +1,7 @@
 """Contract, failure-flow and latency probes against the live GRC CT. Run inside CT 4114 with config.env loaded."""
 import json, os, ssl, statistics, time, urllib.error, urllib.request, uuid
 ctx = ssl.create_default_context(cafile="/opt/grc/tls/grc.crt")
-B = "https://10.41.20.30:8443"
+B = os.environ.get("GRC_BASE", "https://10.41.20.30:8443")
 fx = json.loads(open("e2e-fixture.json").read())
 ASSET = "5f4d9ade-4caa-528d-a289-05ff3a63580b"
 

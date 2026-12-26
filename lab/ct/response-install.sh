@@ -39,8 +39,10 @@ blue-soc)
     install -m 0644 "$stage/syslog-collector.py" syslog_collector.py
     install -m 0644 "$stage/response-worker.py" response_worker.py
     install -m 0644 "$stage/dns-probe.py" dns_probe.py
-    asset=$(sed -n "s/^ASSET_MAP='{\"LIN01\":\"\([0-9a-f-]*\)\"}'/\1/p" config.env)
+    asset=$(sed -n "s/^ASSET_MAP='{\"LIN01\":\"\([0-9a-f-]*\)\".*/\1/p" config.env)
     [[ -n $asset ]]
+    # Firewall events carry an address, host events carry a name. Both must reach the same GRC asset.
+    sed -i "s/^ASSET_MAP=.*/ASSET_MAP='{\"LIN01\":\"$asset\",\"10.41.20.41\":\"$asset\"}'/" config.env
     grep -q '^RESPONSE_TARGETS=' config.env || echo "RESPONSE_TARGETS='{\"LIN01\":{\"asset\":\"$asset\",\"ip\":\"10.41.20.41\",\"role\":\"linux\",\"criticality_tier\":3}}'" >> config.env
     grep -q '^OPN_URL=' response.env || { grep '^OPN_URL=' opnsense-api.env; echo OPN_CA=/opt/trident/opnsense.crt; } >> response.env
     chown root:root response.env opnsense-api.env opnsense-root.txt; chmod 600 response.env opnsense-api.env opnsense-root.txt

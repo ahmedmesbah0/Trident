@@ -1,7 +1,7 @@
 """Live checks for SARIF intake and M08/M09 on the GRC CT. Run inside CT 4114 with config.env loaded. Uses synthetic documents only."""
 import base64, hashlib, hmac, json, os, ssl, sys, urllib.error, urllib.request, uuid, zlib
 ctx = ssl.create_default_context(cafile="/opt/grc/tls/grc.crt")
-B = "https://10.41.20.30:8443"
+B = os.environ.get("GRC_BASE", "https://10.41.20.30:8443")
 res = []
 
 def call(path, user=None, body=None, token=None, csrf=True):

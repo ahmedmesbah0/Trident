@@ -4,7 +4,7 @@ import base64, hashlib, hmac, io, json, os, ssl, sys, urllib.error, urllib.reque
 from datetime import date, datetime, timedelta, timezone
 
 ctx = ssl.create_default_context(cafile="/opt/grc/tls/grc.crt")
-B, res = "https://10.41.20.30:8443", []
+B, res = os.environ.get("GRC_BASE", "https://10.41.20.30:8443"), []
 SAMPLES = sys.argv[1]
 assets = json.load(open("/opt/grc/assets.json"))
 ASSET = next(k for k, a in assets.items() if k == "5f4d9ade-4caa-528d-a289-05ff3a63580b")

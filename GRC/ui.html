@@ -155,13 +155,13 @@ document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset
 try{$("#view").innerHTML=await R[name]();$("#stamp").textContent="Updated "+new Date().toISOString().slice(11,19)+" UTC";bind()}catch(e){$("#view").innerHTML=`<section><div class="empty"><b>Could not load</b>${esc(e.message)}</div></section>`}}
 function bind(){
 clearInterval(ticker);const clocks=[...document.querySelectorAll("[data-left]")],t0=Date.now();if(clocks.length)ticker=setInterval(()=>clocks.forEach(c=>c.textContent=left(c.dataset.left-Math.floor((Date.now()-t0)/1000))),1000);
-const act=(sel,fn,done)=>document.querySelectorAll(sel).forEach(el=>{const run=async e=>{e.preventDefault();try{const t=await fn(el,e);if(t===false)return;toast(t||done||"Saved.");show(current)}catch(x){toast(x.message,1)}};el.tagName==="FORM"?el.onsubmit=run:el.onclick=run});
+const act=(sel,fn,done)=>document.querySelectorAll(sel).forEach(el=>{const run=async e=>{e.preventDefault();try{const t=await fn(el,e);if(t===false)return;toast(typeof t==="string"?t:done||"Saved.");show(current)}catch(x){toast(x.message,1)}};el.tagName==="FORM"?el.onsubmit=run:el.onclick=run});
 document.querySelectorAll("[data-dec] input,[data-th] input,[data-bap] input").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter")e.preventDefault()}); // a decision needs a click
 const ta=$("#ta");if(ta)ta.onchange=()=>{window._asset=ta.value;show("timeline")};
 const mm=$("#mm");if(mm)mm.onchange=()=>{window._method=mm.value;show("methods")};
 act("#mf",()=>send("/ui/api/methodology",{method:$("#mm").value,params:JSON.parse($("#mp").value),reason:$("#mr").value}).then(()=>"Methodology is active."));
 act("#rs",()=>{window._budget=Number($("#rsb").value);show("bia");return false});
-act("#bv",async f=>{const v=Object.fromEntries(new FormData(f));for(const k in v)if(k!=="unit")v[k]=Number(v[k]);try{const x=await send("/ui/api/bia/validate",v);$("#bvo").innerHTML=pill("Accepted","ok")+" "+esc(x.timeline)}catch(e){$("#bvo").innerHTML=pill("Rejected","fail")+" "+esc(e.message)}return false});
+act("#bv",async f=>{const v=Object.fromEntries(new FormData(f));for(const k in v)if(k!=="unit")v[k]=Number(v[k]);try{const x=await send("/ui/api/bia/validate",v);$("#bvo").innerHTML=pill("Accepted","ok")+" "+esc(x.timeline)}catch(e){$("#bvo").innerHTML=pill("Rejected","fail")+" "+esc(e.message.replace("Rejected. ",""))}return false});
 act("[data-th]",(f,e)=>send("/ui/api/threat-model/review",{threat_id:f.dataset.th,decision:e.submitter.name,note:f.querySelector("input").value}));
 act("#sf",async()=>{const f=$("#sff").files[0];const x=await send("/ui/api/sla",{name:f.name,asset_id:$("#sfa").value,content_b64:await file(f)});return x.flags.length+" items to review."});
 act("#bf",f=>{const v=Object.fromEntries(new FormData(f));return send("/ui/api/breaches",{...v,aware_at:v.aware_at+":00Z",regimes:v.regimes.split(",")})},"Clock started.");

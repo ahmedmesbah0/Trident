@@ -3,7 +3,7 @@ Adds clearly synthetic records to the lab database. Prints results only, never c
 import base64, json, os, ssl, urllib.error, urllib.request, uuid
 
 ctx = ssl.create_default_context(cafile="/opt/grc/tls/grc.crt")
-BASE = "https://10.41.20.30:8443"
+BASE = os.environ.get("GRC_BASE", "https://10.41.20.30:8443")
 ASSET = "5f4d9ade-4caa-528d-a289-05ff3a63580b"  # lin01
 RISK = "R-5f4d9ade"
 fixture = json.loads(open("e2e-fixture.json").read())

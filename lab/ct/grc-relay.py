@@ -37,7 +37,7 @@ if __name__ == "__main__":
     with Relay(path, Console) as server:
         server.timeout = 2
         try:
-            print(f"GRC ready: https://localhost:{local_port}/docs", flush=True)
+            print(f"GRC ready: https://localhost:{local_port}/", flush=True)
             end = time.monotonic() + 3600
             while os.getppid() == parent and time.monotonic() < end:
                 server.handle_request()

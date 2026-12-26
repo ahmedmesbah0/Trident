@@ -15,7 +15,7 @@ PY
 sed -i '/^GRC_\|^ASSET_MAP=/d' config.env
 cat grc-share.env >> config.env
 echo "GRC_CA=/opt/trident/grc.crt" >> config.env
-echo "ASSET_MAP='{\"LIN01\":\"$asset\"}'" >> config.env
+echo "ASSET_MAP='{\"LIN01\":\"$asset\",\"10.41.20.41\":\"$asset\"}'" >> config.env
 chown root:trident config.env; chmod 640 config.env
 chown root:trident grc.crt grc_delivery.py; rm -f grc-share.env
 

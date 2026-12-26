@@ -1,4 +1,24 @@
-# Two-CT bootstrap · T-0003, T-0012, T-0015
+# Lab on Proxmox
+
+## Daily commands, from the repo root on the laptop
+
+| Task | Command |
+|---|---|
+| Open both consoles | `lab\ct\open-soc.ps1` |
+| Install Blue code, collector, containment worker and probe | `bash lab/ct/response-deploy.sh` (add `--firewall` to apply `opn-configure.py`) |
+| Install GRC and run its 125 live checks | `bash lab/ct/grc-deploy.sh` (`--check` runs the checks only) |
+| Attack, alert, approval, block and rollback on LIN01 | `bash lab/ct/containment-e2e.sh` |
+| Screenshots of both consoles | `python lab/ct/screenshots.py OUT blue` and `... grc`, with the passwords in the environment |
+
+The GRC checks start a second copy of the app on port 8444 with an empty database and remove it afterwards. The live database is not changed. The records from earlier test runs are in the database `grc_archive_20261226` on CT 4114.
+
+## Containment
+
+`trident-response` on blue-soc carries out approved requests. It reads the OPNsense key from `/opt/trident/response.env` (root only). That key can change firewall aliases and nothing else. `trident-probe` on LIN01 answers blue-soc only and shows if LIN01 can reach the firewall. A block lasts 30 to 300 seconds and is always removed.
+
+The rest of this page records how the lab was first built.
+
+# First build, two containers · T-0003, T-0012, T-0015
 
 From the project root in Windows PowerShell, transfer only the prepared folder. The archives stay outside Git.
 
@@ -53,6 +73,6 @@ Verified: a new LIN01 event carries `host_id` and `criticality_tier` from GRC, a
 
 - VM 4111 `opnsense-lab`: OPNsense 26.7 nano image (SHA256 checked, fetched inside a temporary CT that was then destroyed). LAN `vtnet0` on vmbr411 = 10.41.20.1/24, WAN `vtnet1` on vmbr0 by DHCP (172.16.1.4; reserve it for MAC BC:24:11:57:53:49). Default root password replaced; it and the API key live only on blue-soc in `/opt/trident/opnsense-root.txt` and `/opt/trident/opnsense-api.env` (mode 600). Serial console automation: `lab/ct/opn-console.py`.
 - `lab/ct/opn-configure.py` (run on blue-soc, idempotent): factory allow-any LAN rules disabled; lab LAN is deny-by-default and logged; only blue-soc may use the firewall's DNS and reach `openrouter.ai:443`; `BLUE_BLOCK` alias + block rule for approved responses; WAN UDP 514 from 172.16.1.1 (FortiGate) forwarded to blue-soc UDP 5514; OPNsense filterlog sent to blue-soc (RFC 5424). Verified: example.com, 1.1.1.1 and pypi.org are blocked from blue-soc; lin01 and GRC keep no default route.
-- blue-soc: gateway 10.41.20.1. `trident-syslog` (`lab/ct/syslog-collector.py`) parses FortiGate/OPNsense by sender IP, rate-capped, and posts to the ingest API. `trident-router` (`lab/ct/ai-enable.sh`) runs the counts-only broker on 127.0.0.1:18043; key in `/opt/trident/ai.env` (root only), model `nvidia/nemotron-3.5-super-vl:free`, reasoning disabled so the answer fits the 300-token cap.
+- blue-soc: gateway 10.41.20.1. `trident-syslog` (`lab/ct/syslog-collector.py`) parses FortiGate/OPNsense by sender IP, rate-capped, and posts to the ingest API. It keeps only events that touch 10.41.0.0/16 or 172.16.1.4. `trident-router` (`lab/ct/ai-enable.sh`) runs the counts-only broker on 127.0.0.1:18043; key in `/opt/trident/ai.env` (root only), model `nvidia/nemotron-3.5-super-vl:free`, reasoning disabled so the answer fits the 300-token cap.
 - Response driver check: `OPNsenseBlock` applied, read back and rolled back a block of 10.41.20.99 with the OPNsense certificate pinned (`OPN_CA=/opt/trident/opnsense.crt`).
 - Snapshots: VM 4111 `baseline-trident`, CT 4110 `opnsense-ai`.
