@@ -93,6 +93,11 @@ def canonical(row, actor):
         raise ValueError
     if any(v is not None and type(v) not in (int, str) for v in event.values()):
         raise ValueError
+    for key in ("service", "etype"):  # Kerberos ticket requests only
+        if row.get(key) is not None:
+            if not isinstance(row[key], str):
+                raise ValueError
+            event[key] = row[key]
     for key in ("src_ip", "dst_ip"):
         event[key] = str(ipaddress.ip_address(row[key])) if row.get(key) else None
     event.update(

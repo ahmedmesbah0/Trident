@@ -7,7 +7,8 @@
 | Open both consoles | `lab\ct\open-soc.ps1` |
 | Install Blue code, collector, containment worker and probe | `bash lab/ct/response-deploy.sh` (add `--firewall` to apply `opn-configure.py`) |
 | Install GRC and run its 125 live checks | `bash lab/ct/grc-deploy.sh` (`--check` runs the checks only) |
-| Attack, alert, approval, block and rollback on LIN01 | `bash lab/ct/containment-e2e.sh` (add `tunnel` for the DNS scenario) |
+| Attack, alert, approval, block and rollback on LIN01 | `bash lab/ct/containment-e2e.sh` |
+| Seven attacks with a harmless control: alert, playbook, action, rollback | `bash lab/ct/playbook-e2e.sh tunnel` (or `sudoers`, `cron`, `spray`, `kerberoast`, `arp`, `lateral`, add `release` to end signed actions early) |
 | Labelled runs for the confusion matrix | [lab/dataset](../dataset/README.md) |
 | Start or stop DC01, WS01 and LIN02 | `bash lab/ct/endpoints.sh start` (or `stop`, `status`) |
 | Screenshots of both consoles | `python lab/ct/screenshots.py OUT blue` and `... grc`, with the passwords in the environment |

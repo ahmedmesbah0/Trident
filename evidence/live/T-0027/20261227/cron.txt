@@ -1,0 +1,37 @@
+2026-12-26T20:34:39Z
+0
+PASS harmless activity opened no case and no action from 2026-12-26T20:34:15Z
+PASS cron opened a R-LIN-1 case 
+      R-LIN-1 · T1053.003 | records 3 | tier 3 | A scheduler change preceded a different process by the same audit user. Binary match only.
+PASS the playbook proposed its actions isolate_host, block_ip
+PASS block_ip waits for a person Measured precision 0.81 is below 0.90. A person must approve.
+PASS isolate_host waits for a person High-impact action. A person must approve.
+PASS analyst cannot approve 
+PASS approver sees the reason 
+PASS approver signs 
+PASS approver ends it early 
+PASS block_ip LIN02 on opnsense proven, then rolled back 
+      LIN02      before True | during False | after True
+      control    before True | during True | after True
+PASS GRC gets both revisions 
+      block_ip LIN02 on opnsense, approved by approver
+      {'incident_id': '7fca4ed8-3b88-599a-93e5-ca00b7bb42fc', 'mitre_technique_id': 'T1053.003', 'mttd_sec': 4.703594, 'mttc_sec': 7.184124, 'mttr_sec': 18.058756, 'approval_id': 'f51cc317-d8da-4443-87ad-cd7eadc45022'}
+PASS replayed approval refused 
+PASS analyst cannot approve 
+PASS approver sees the reason 
+PASS approver signs 
+PASS approver ends it early 
+PASS isolate_host LIN02 on linux proven, then rolled back 
+      LIN02      before True | during False | after True
+      control    before True | during True | after True
+PASS GRC gets both revisions 
+      isolate_host LIN02 on linux, approved by approver
+      {'incident_id': 'fb94dd3d-cee2-54a9-9dd5-dc08cff3e383', 'mitre_technique_id': 'T1053.003', 'mttd_sec': 4.703594, 'mttc_sec': 25.458362, 'mttr_sec': 38.126682, 'approval_id': 'dd40f5d3-d09b-4f63-837d-ccbe70b19678'}
+PASS replayed approval refused 
+PASS one case and no extra action 
+RESULT PASS 0 failed
+      lin02 reaches firewall and GRC from 20:34:12Z
+      lin02 reaches GRC only from 20:34:51Z
+      lin02 reaches firewall and GRC from 20:35:04Z
+      lin02 reaches nothing from 20:35:09Z
+      lin02 reaches firewall and GRC from 20:35:22Z

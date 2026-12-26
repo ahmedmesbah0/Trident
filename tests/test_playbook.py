@@ -1,0 +1,297 @@
+"""Automatic tier, playbooks and the directory driver, all against fakes. Live proof is kept under evidence/live."""
+
+import json
+import os
+import socket
+import tempfile
+import threading
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from unittest.mock import patch
+
+from blue import containment, directory, ingest
+from blue.correlation import matches
+from blue.directory import DISABLED, Directory, items, may_log_on, number, tlv, word
+from blue.drivers_live import ADDisableUser
+from blue.lab import assets
+from blue.perimeter_live import opnsense
+from blue.store import Store, now
+
+HOST = next(k for k, a in assets.items() if a["role"] == "client")  # tier 3
+SERVER = next(k for k, a in assets.items() if a["role"] == "dc")  # tier 1, protected
+IP = assets[HOST]["ip_or_url"]
+LIMITS = {"U": 5, "N": 20, "E": 3.5}
+TARGETS = {
+    "LIN02": dict(asset=HOST, ip=IP, role="linux", criticality_tier=3, can=["block_ip", "isolate_host"]),
+    "DC01": dict(asset=SERVER, ip=assets[SERVER]["ip_or_url"], role="dc", criticality_tier=1, can=["disable_user"]),
+}
+
+
+def stamp(seconds):
+    return (datetime.now(timezone.utc) - timedelta(seconds=60 - seconds)).isoformat().replace("+00:00", "Z")
+
+
+def event(i, **more):
+    return dict(dict(event_id=f"e{i}", timestamp_utc=stamp(i), src_ip=None, dst_ip=None, user=None, process=None, audit_key=None, code=0), **more)
+
+
+def case(rule, technique, evidence):
+    return dict(id=rule, rule=rule, technique=technique, state="open", opened=now(), revision=1, title=rule, explanation="why", evidence=evidence)
+
+
+def tunnel():
+    names = [event(i, vendor="OPNsense", device="fw", kind="dns", src_ip=IP, dst_ip="10.0.0.1", dstport="53", qname=f"q{i}.x.test", dns_entropy=4.5) for i in range(20)]
+    return case("R-NET-1", "T1071.004", names + [event(21, vendor="OPNsense", device="fw", kind="connection", src_ip=IP, dst_ip="10.0.0.1", dstport="53")])
+
+
+def sudoers():
+    return case("R-LIN-2", "T1548.003", [event(1, vendor="Linux auditd", device="LIN02", kind="event", user="1001", audit_key="sudoers")])
+
+
+def cron():
+    base = dict(vendor="Linux auditd", device="LIN02", user="1001")
+    return case("R-LIN-1", "T1053.003", [event(1, kind="event", audit_key="cron", process="/a", **base), event(2, kind="process", process="/b", **base)])
+
+
+def spray():
+    base = dict(vendor="Windows Security", device="DC01", src_ip="10.9.9.9")
+    bad = [event(i, kind="failure", code=4625, user=f"labuser{i:02d}", **base) for i in range(11, 17)]
+    return case("R-WIN-1", "T1110.003", bad + [event(20, kind="session", code=4624, user="labuser16", **base)])
+
+
+class Fake:
+    def __init__(self, target):
+        self.target, self.on, self.calls = target, False, 0
+
+    def precheck(self):
+        pass
+
+    def apply(self):
+        self.on, self.calls = True, self.calls + 1
+
+    def readback(self):
+        return self.on
+
+    def rollback(self):
+        self.on = False
+        return True
+
+
+class Playbook(unittest.TestCase):
+    def setUp(self):
+        self.db = Store(str(Path(self.enterContext(tempfile.TemporaryDirectory())) / "p.db"))
+        auto = dict(hosts=["LIN02"], ttl=30, per_hour=2)
+        self.enterContext(patch.dict(os.environ, RESPONSE_TARGETS=json.dumps(TARGETS), AUTO_RESPONSE=json.dumps(auto)))
+
+    def context(self, key):
+        return dict(profile=dict(assets[key]), fetched=now(), ms=1)
+
+    def plan(self, *cases):
+        with self.db.transaction():
+            for c in cases:
+                self.db.put("live_cases", c["id"], c, True)
+        return {r["intent"]: r for r in containment.plan(self.db, self.context, containment.inventory(), LIMITS, set())}
+
+    def execute(self, row, driver, secret="s"):
+        ticks = iter(range(0, 100000, 20))
+        containment.run(self.db, row, driver, lambda: (not driver.on, True), self.context, containment.inventory(), secret,
+                        sleep=lambda s: None, clock=lambda: next(ticks))
+        with self.db.transaction():
+            return self.db.get(containment.KIND, row["id"])
+
+    def test_measured_rule_blocks_a_tier_three_host_alone_once(self):
+        row = self.plan(tunnel())["block_ip"]
+        self.assertEqual((row["state"], row["mode"]), ("approved", "automatic"))
+        self.assertEqual(self.plan(), {})  # one plan for each case
+        driver = Fake(IP)
+        done = self.execute(row, driver)
+        self.assertEqual((done["state"], done["during"], driver.calls), ("restored", [False, True], 1))
+        self.assertIsNone(done["incident"]["approval_id"])
+        self.assertIn("automatic policy", done["incident"]["containment_action"])
+        self.assertTrue(done["incident"]["exercise_run_id"].startswith("untagged-"))
+        self.assertEqual((self.execute(dict(row), driver)["state"], driver.calls), ("refused", 1))
+
+    def test_high_impact_and_unsure_rules_wait_for_a_person(self):
+        rows = self.plan(sudoers())
+        self.assertEqual((rows["block_ip"]["state"], rows["isolate_host"]["state"]), ("approved", "approval"))
+        rows = self.plan(cron())  # measured precision 0.81; the isolation is still waiting from the case before
+        self.assertNotIn("isolate_host", rows)
+        with self.db.transaction():
+            for r in self.db.all(containment.KIND):
+                self.db.put(containment.KIND, r["id"], dict(r, state="restored"), True)
+        row = self.plan(dict(cron(), id="again"))["block_ip"]
+        self.assertEqual(row["state"], "approval")
+        self.assertIn("0.81", row["policy"])
+
+    def test_brakes(self):
+        rows = lambda c: self.plan(c)["block_ip"]
+        with patch.object(containment, "settings", lambda: dict(hosts=[], ttl=30)):
+            self.assertEqual(rows(dict(tunnel(), id="a"))["state"], "approval")
+        with self.db.transaction():
+            self.db.sql("delete from records where kind=?", containment.KIND)
+            self.db.put("switch", "automatic", dict(paused=True))
+        self.assertIn("paused", rows(dict(tunnel(), id="b"))["policy"])
+        with self.db.transaction():
+            self.db.sql("delete from records where kind=?", containment.KIND)
+            self.db.put("switch", "automatic", dict(paused=False), True)
+            for i in range(2):
+                self.db.put(containment.KIND, str(i), dict(id=str(i), mode="automatic", state="restored", target="x", requested_at=now()))
+        self.assertIn("last hour", rows(dict(tunnel(), id="c"))["policy"])
+        self.assertEqual(self.plan(dict(tunnel(), id="d", opened="2026-01-01T00:00:00Z")), {})  # too old
+
+    def test_edited_evidence_and_protected_hosts_start_nothing(self):
+        weak = tunnel()
+        weak["evidence"] = weak["evidence"][-5:]
+        self.assertEqual(self.plan(weak), {})
+        with patch.object(containment, "PROTECTED", {IP}):
+            self.assertEqual(self.plan(dict(tunnel(), id="p"))["block_ip"]["state"], "deny")
+        row = self.plan(dict(tunnel(), id="q"))["block_ip"]
+        with self.db.transaction():
+            self.db.put("switch", "automatic", dict(paused=True))
+        driver = Fake(IP)
+        self.assertEqual((self.execute(row, driver)["state"], driver.calls), ("refused", 0))  # paused between plan and run
+
+    def test_account_is_disabled_only_with_a_signature(self):
+        row = self.plan(spray())["disable_user"]
+        self.assertEqual((row["state"], row["account"], row["tier"]), ("approval", "labuser16", 1))
+        driver = Fake("labuser16")
+        self.assertEqual((self.execute(dict(row, state="approved"), driver)["state"], driver.calls), ("refused", 0))
+        with self.db.transaction():
+            self.db.put(containment.KIND, row["id"], row, True)
+            signed = containment.decide(self.db, row["id"], "approve", "approver", "s")
+        self.assertEqual((self.execute(dict(signed, account="labuser17"), Fake("labuser17"))["state"]), "refused")
+        done = self.execute(signed, driver)
+        self.assertEqual((done["state"], driver.calls), ("restored", 1))
+        self.assertIn("disable_user labuser16 on ad, approved by approver", done["incident"]["containment_action"])
+        other = spray()
+        other["evidence"][-1]["user"] = "administrator"
+        with self.assertRaises(RuntimeError):
+            containment.draft(other, "disable_user", "T1110.003", 30, "analyst", containment.inventory())
+
+
+class Rules(unittest.TestCase):
+    def found(self, rows, **limits):
+        return [(rule, technique, len(group)) for rule, technique, group in matches(rows, dict(LIMITS, K=3, **limits), set())]
+
+    def test_kerberoasting(self):
+        ask = lambda i, service, etype="0x17", user="labuser07", **m: event(
+            i, vendor="Windows Security", device="DC01", kind="event", code=4769, user=user, src_ip="10.9.9.9", service=service, etype=etype, **m)
+        attack = [ask(1, "svc-a"), ask(2, "svc-b"), ask(3, "svc-c")]
+        self.assertEqual(self.found(attack), [("R-WIN-2", "T1558.003", 3)])
+        self.assertEqual(self.found(attack[:2] + [ask(3, "svc-a"), ask(4, "SVC-B")]), [])  # the same two services again
+        self.assertEqual(self.found([ask(i, f"svc-{i}", "0x12") for i in range(5)]), [])  # AES
+        self.assertEqual(self.found([ask(i, f"HOST{i}$") for i in range(5)]), [])  # machine accounts
+        self.assertEqual(self.found(attack[:2] + [ask(3, "svc-c", user="labuser08")]), [])
+        self.assertEqual(self.found(attack[:2] + [ask(75, "svc-c")]), [])
+        found = containment.account_of(case("R-WIN-2", "T1558.003", attack))
+        self.assertEqual(found, "labuser07")
+
+    def test_address_conflict(self):
+        line = lambda second, a, b: opnsense(
+            f"<6>1 2026-01-01T00:00:{second:02d}+00:00 OPNsense.internal kernel - - [meta sequenceId=\"9\"] <6>[1234] arp: 10.41.20.42 moved from bc:24:11:00:00:0{a} to bc:24:11:00:00:0{b} on vtnet0")
+        rows = [dict(line(s, a, b), event_id=str(s)) for s, a, b in ((1, 1, 2), (9, 2, 1))]
+        self.assertEqual((rows[0]["src_ip"], rows[0]["kind"]), ("10.41.20.42", "arp"))
+        self.assertEqual(self.found(rows), [("R-NET-2", "T1557.002", 2)])
+        self.assertEqual(self.found(rows[:1]), [])  # a replaced machine moves once
+        self.assertIsNone(opnsense("<6>1 2026-01-01T00:00:01+00:00 OPNsense.internal kernel - - - vtnet0: link state changed to UP"))
+
+    def test_ticket_fields_are_optional_text(self):
+        row = dict(vendor="Windows Security", device="DC01", raw_log="x", kind="event", timestamp_utc="2026-01-01T00:00:00Z", code=4769)
+        plain = ingest.canonical(dict(row), "DC01")
+        self.assertNotIn("etype", plain)  # older records keep their identity
+        self.assertEqual(ingest.canonical(dict(row, service="svc", etype="0x17"), "DC01")["etype"], "0x17")
+        with self.assertRaises(ValueError):
+            ingest.canonical(dict(row, etype=23), "DC01")
+
+
+def message(sock):
+    size = directory.exactly(sock, 2)[1]
+    if size > 127:
+        size = int.from_bytes(directory.exactly(sock, size - 128), "big")
+    return items(directory.exactly(sock, size))
+
+
+class Server(unittest.TestCase):
+    def test_kerberos_answers(self):
+        def answer(code):
+            here, there = socket.socketpair()
+
+            def serve():
+                size = int.from_bytes(directory.exactly(there, 4), "big")
+                ((tag, _),) = items(directory.exactly(there, size))
+                body = tlv(0x7E, tlv(0x30, tlv(0xA0, number(5)), tlv(0xA6, number(code)))) if tag == 0x6A else b""
+                there.sendall(len(body).to_bytes(4, "big") + body)
+
+            threading.Thread(target=serve).start()
+            with patch.object(socket, "create_connection", lambda *a: here):
+                return may_log_on("labuser01", "dc")
+
+        self.assertEqual([answer(c) for c in (25, 18, 6, 68)], [True, False, None, None])
+        with patch.object(socket, "create_connection", side_effect=OSError):
+            self.assertIsNone(may_log_on("labuser01", "dc"))
+
+    def test_ldap_changes_one_flag(self):
+        state = dict(flags=512, admin="0", ops=[])
+
+        def serve(sock):
+            while True:
+                try:
+                    (_, ident), (tag, value) = message(sock)
+                except OSError:
+                    return
+                n = tlv(2, ident)
+                done = lambda t, code=0: sock.sendall(tlv(0x30, n, tlv(t, number(code, 10), word(""), word(""))))
+                if tag == 0x60:
+                    done(0x61, 0 if items(value)[2][1] == b"pw" else 49)
+                elif tag == 0x63:
+                    held = lambda k, v: tlv(0x30, word(k), tlv(0x31, word(str(v))))
+                    sock.sendall(tlv(0x30, n, tlv(0x64, word("CN=x"), tlv(0x30, held("userAccountControl", state["flags"]), held("adminCount", state["admin"])))))
+                    done(0x65)
+                else:
+                    changes = [(items(c)[0][1][0], int(items(items(items(c)[1][1])[1][1])[0][1])) for _, c in items(items(value)[1][1])]
+                    state["ops"].append(changes)
+                    if changes[0] != (1, state["flags"]):
+                        done(0x67, 16)
+                    else:
+                        state["flags"] = changes[1][1]
+                        done(0x67)
+
+        def connect(*a):
+            here, there = socket.socketpair()
+            threading.Thread(target=serve, args=(there,), daemon=True).start()
+            return here
+
+        class Plain:
+            def wrap_socket(self, raw, server_hostname):
+                return raw
+
+        ad = Directory.__new__(Directory)
+        ad.host, ad.name, ad.root, ad.login, ad.tls = "h", "dc01.trident.lab", "OU=x", ("svc", "pw"), Plain()
+        with patch.object(socket, "create_connection", connect):
+            driver = ADDisableUser(ad, "labuser16")
+            driver.precheck()
+            driver.apply()
+            self.assertTrue(driver.readback())
+            self.assertEqual(state["ops"], [[(1, 512), (0, 514)]])
+            with self.assertRaises(RuntimeError):
+                ADDisableUser(ad, "labuser16").precheck()
+            self.assertTrue(driver.rollback())
+            self.assertEqual(state["flags"], 512)
+            driver.before = 66048  # someone changed the account meanwhile
+            with self.assertRaises(RuntimeError):
+                driver.apply()
+            state["admin"] = "1"
+            with self.assertRaises(RuntimeError):
+                driver.readback()
+            state["admin"], ad.login = "0", ("svc", "wrong")
+            with self.assertRaises(RuntimeError):
+                driver.readback()
+        self.assertEqual(DISABLED, 2)
+        for name in ("administrator", "labuser21", "labuser01)(cn=*"):
+            with self.assertRaises(ValueError):
+                ADDisableUser(ad, name)
+
+
+if __name__ == "__main__":
+    unittest.main()

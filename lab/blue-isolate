@@ -1,4 +1,5 @@
 #!/bin/sh
+# LIN02, root helper of the isolate driver. The SOC ends an isolation after 300 s at most, the timer below if the SOC is gone.
 set -eu
 PATH=/usr/sbin:/usr/bin
 case "$1" in
@@ -12,7 +13,7 @@ case "$1" in
  apply)
     test "$("$0" status)" = clear
     test -r /etc/blue-isolate.nft
-    systemd-run --collect --unit=blue-isolate-failsafe --on-active=60s /usr/sbin/nft delete table inet blue_isolate
+    systemd-run --collect --unit=blue-isolate-failsafe --on-active=330s /usr/sbin/nft delete table inet blue_isolate
     nft -f /etc/blue-isolate.nft ;;
  release)
     if test "$("$0" status)" = active; then nft delete table inet blue_isolate; fi

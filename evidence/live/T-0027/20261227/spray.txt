@@ -1,0 +1,29 @@
+2026-12-26T22:21:15Z
+labuser11 1326
+labuser12 1326
+labuser13 1326
+labuser14 1326
+labuser15 1326
+labuser16 1326
+labuser16 0
+PASS harmless activity opened no case and no action from 2026-12-26T22:19:31Z
+PASS spray opened a R-WIN-1 case 
+      R-WIN-1 · T1110.003 | records 7 | tier 1 | Distinct account failures preceded a session for one affected account. Binary match only.
+PASS the playbook proposed its actions disable_user
+PASS disable_user waits for a person High-impact action. A person must approve.
+PASS analyst cannot approve 
+PASS approver sees the reason 
+PASS approver signs 
+PASS approver ends it early 
+PASS disable_user labuser16 on ad proven, then rolled back 
+      labuser16  before True | during False | after True
+      control    before True | during True | after True
+PASS GRC gets both revisions 
+      disable_user labuser16 on ad, approved by approver
+      {'incident_id': '51d2662e-3477-59f2-8929-917e7ddcc8e2', 'mitre_technique_id': 'T1110.003', 'mttd_sec': 33.924033, 'mttc_sec': 4.226368, 'mttr_sec': 14.330444, 'approval_id': '95d31f13-4abe-4ba8-a8fa-75fb9e7ee73f'}
+PASS replayed approval refused 
+PASS one case and no extra action 
+RESULT PASS 0 failed
+      real log-on of labuser16 0 from 22:21:46Z
+      real log-on of labuser16 1331 from 22:21:54Z
+      real log-on of labuser16 0 from 22:22:04Z

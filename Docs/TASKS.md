@@ -251,14 +251,16 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 - **Status:** ✅ · **Owner:** Ziad · **Req:** M06-01 · **Ref:** TDR 5.5 · **Old card:** T-0010
 - **Execution** `blue/correlation.py` implements four TDR rules, configured limits required. No validated N/E/U or authorized maintenance context. PRD T1557.002 lacks a TDR rule definition.
 - **Update 2026-12-26** All four rules fired on their live self-test and stayed quiet on the look-alike. R-NET-1 reads the names from the OPNsense resolver instead of the FortiGate, which is production. TDR 5.5 asks for two firewalls, here both records come from one. The admin list of R-LIN-2 is not set. [Evidence](../evidence/live/T-0018/20261226/README.md).
+- **Update 2026-12-27** Kerberoasting, ARP spoofing and lateral movement added, each with a harmless control. [Evidence](../evidence/live/T-0027/20261227/README.md).
 - **Do:** [x] R-NET-1, R-WIN-1, R-LIN-1, R-LIN-2 (R-WIN-2 optional) on canonical events [x] benign controls, live [x] reversed and expired controls (local tests).
 - **Done when:** each rule fires on its attack and stays quiet on its look-alike.
 
 ### T-0021 · Explanations and RAG brief on live alerts
-- **Status:** 🟨 · **Owner:** Ahmed · **Req:** M06-03, M06-04 · **Ref:** TDR 5.5 · **Old card:** T-0012
+- **Status:** ✅ · **Owner:** Ahmed · **Req:** M06-03, M06-04 · **Ref:** TDR 5.5 · **Old card:** T-0012
 - **Execution** Added OpenRouter/Gemini selection, failover, counts-only consent and evidence-linked local context. No keys or external calls. Local rule notes only, full RAG and screenshots pending.
 - **Update 2026-12-26** Live counts-only summary through OpenRouter works. Every live alert stores its reason and evidence IDs. No vector retrieval.
-- **Do:** [ ] every live alert stores the XAI record (features vs baseline, evidence IDs, score, uncertainty) [ ] brief uses ATT&CK notes + asset tier [ ] fallback template on LLM failure.
+- **Update 2026-12-27** ATT&CK notes and the GRC tier on every case, AI brief with checked citations, local notes when the AI fails. BM25, no vector search. [Evidence](../evidence/live/T-0021/20261227/README.md).
+- **Do:** [x] every live alert stores the XAI record (features vs baseline, evidence IDs, score, uncertainty) [x] brief uses ATT&CK notes + asset tier [x] fallback template on LLM failure.
 - **Done when:** no live alert exists without an explanation; one brief screenshot per scenario.
 
 ### T-0022 · Driver interface + FortiGate block driver
@@ -280,30 +282,35 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 ### T-0024 · Proxmox isolate driver
 - **Status:** 🟨 · **Owner:** Ahmed · **Req:** M07-01 · **Ref:** TDR 5.7
 - **Execution** Added `ProxmoxIsolate` with name, single-NIC and config digest checks. PVE role, token ACL and permission refusal pending.
+- **Update 2026-12-27** Not connected. The lab would need a route and a token to the hypervisor that also runs other systems. LIN02 is isolated with nftables instead (T-0026).
 - **Do:** [ ] user `blue-soar@pve`, role `VM.Audit` + `VM.Config.Network` only on LIN01/LIN02/WS01 [ ] set `link_down=1` on the VM NIC, read back, restore `link_down=0`.
 - **Done when:** isolate + restore on LIN01 proven by probes; DC01 attempt refused by Proxmox permissions.
 
 ### T-0025 · AD disable-user driver
-- **Status:** 🟨 · **Owner:** Ziad · **Req:** M07-01 · **Ref:** TDR 5.7
+- **Status:** ✅ · **Owner:** Ziad · **Req:** M07-01 · **Ref:** TDR 5.7
 - **Execution** Added TLS WinRM OU, account and GUID checks. `labuser01`–`labuser20` naming is an assumption. AD delegation and approved login tests pending.
-- **Do:** [ ] WinRM `Disable-ADAccount` / `Enable-ADAccount` limited to `Lab-TestUsers` [ ] readback with `Get-ADUser`.
+- **Update 2026-12-27** Built over LDAPS, not WinRM. labuser07 and labuser16 were disabled after approval, a real log-on failed with 1331 and worked again after the rollback. [Evidence](../evidence/live/T-0027/20261227/README.md).
+- **Do:** [x] disable and enable limited to `Lab-TestUsers`, over LDAPS [x] readback of the account flags.
 - **Done when:** a test user is disabled after approval, logon fails, then re-enabled and logon works.
 
 ### T-0026 · Linux nftables isolate driver
-- **Status:** 🟨 · **Owner:** Youssef · **Req:** M07-01 · **Ref:** TDR 5.7
+- **Status:** ✅ · **Owner:** Youssef · **Req:** M07-01 · **Ref:** TDR 5.7
 - **Execution** Added strict-host-key SSH adapter and root-owned nft helper with failsafe. Assumes 60 seconds. No remote installation, service account or probe evidence.
-- **Do:** [ ] same `blue_isolate` table over SSH as `svc-blue` [ ] readback with `nft list table`.
+- **Update 2026-12-27** LIN02 was isolated and restored twice, proven by the probes and by its own log. [Evidence](../evidence/live/T-0027/20261227/README.md).
+- **Do:** [x] same `blue_isolate` table over SSH as `svc-blue` [x] readback with `nft list table`.
 - **Done when:** LIN02 isolate + restore proven by probes.
 
 ### T-0027 · Policy wiring, protected list, independent probes
-- **Status:** 🟨 · **Owner:** Youssef · **Req:** M07-02, M07-03 · **Ref:** TDR ADR-3, 5.7 · **Old card:** T-0014
+- **Status:** ✅ · **Owner:** Youssef · **Req:** M07-02, M07-03 · **Ref:** TDR ADR-3, 5.7 · **Old card:** T-0014
 - **Execution** Extended protected roles and added supervised verification with independent probe callback and immediate rollback. No active dispatch, durable TTL worker, AD login probe or independent probe hosts.
 - **Update 2026-12-26** Request, second-person approval, signed token, separate worker, two independent probes, timed rollback and replay refusal ran live on LIN01. Automatic action for tier 3 and 4 stays off until a live threshold is validated. [Evidence](../evidence/live/T-0027/20261226/README.md).
 - **Update 2026-12-26** A live request to block DC01 was refused by policy, with no approval and no driver call. [Evidence](../evidence/live/T-0027/20261226/README.md).
+- **Update 2026-12-27** Blocks on tier 3 run by themselves for rules with a measured precision of 0.90 or more. The probes run on LIN01, LIN02 and the SOC, there is no Red agent. [Evidence](../evidence/live/T-0027/20261227/README.md).
 - **Do:**
   - [x] Add `opnsense`, `proxmox` to the protected roles.
-  - [ ] Connect real drivers behind `policy.decide()`.
-  - [ ] Probes from red-agent (should fail) and WS01 control (should pass).
+  - [x] Connect real drivers behind `policy.decide()`.
+  - [x] Probes on the target (should fail) and on a control host or account (should pass).
+  - [ ] The same probe from the red-agent, when the Red team has one.
   - [x] Test each tier below, at and above threshold, timeout and failed readback (local tests only).
 - **Done when:** protected target → zero driver calls; Tier 1–2 waits for approval; Tier 3–4 auto block verified and rolled back.
 

@@ -246,7 +246,7 @@ python collect.py --server http://10.41.20.20:18042 --linux-native --no-windows 
 python collect.py --server http://10.41.20.20:18042 --interval 60
 ```
 
-Driver checks (fill the live-lab block in `.env` first, see `.env.example`; `pip install -r requirements-live.txt` for AD):
+Driver checks (fill the live-lab block in `.env` first, see `.env.example`):
 ```bash
 .venv/bin/python soar.py check    fortigate 10.41.40.42
 .venv/bin/python soar.py apply    fortigate 10.41.40.42 --confirm   # then probe from red-agent + WS01

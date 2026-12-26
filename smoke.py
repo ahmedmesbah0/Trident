@@ -45,7 +45,7 @@ with httpx.Client(base_url="http://127.0.0.1:18041", trust_env=False) as c:
         ]
         assert trace[k] == [200, 422]
     assert c.get("/admin", auth=auth("analyst")).status_code == 403
-    trace["audit"] = c.get("/admin", auth=auth("admin")).raise_for_status().json()
+    trace["audit"] = c.get("/admin/report", auth=auth("admin")).raise_for_status().json()["audit"]
     html = c.get("/", auth=auth("analyst")).raise_for_status().text
     for url, rule in re.findall(r'href="(/alert/[^"]+)">([^<]+)', html):
         detail = c.get(url, auth=auth("analyst")).raise_for_status().text

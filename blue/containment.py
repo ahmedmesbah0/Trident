@@ -1,19 +1,25 @@
-"""Human-approved, time-limited containment for confirmed live cases (M07-01..04).
+"""Time-limited containment for live cases (M07-01..04).
 
-The console only records requests and signed approvals. A separate worker holds the firewall credential, repeats
-every policy check, applies one reversible block, verifies it with two independent probes and always rolls back.
-Nothing here runs without an analyst request and a signature from a different account.
+The console only records requests and signed approvals. A separate worker holds the credentials, repeats every policy
+check, applies one reversible action, verifies it with two independent probes and always rolls back.
+
+Two ways lead to an action. An analyst asks and a different person signs. Or a correlation rule opened the case and its
+playbook proposes the action: a block of a tier 3 or 4 lab host runs at once when the measured precision of that rule
+is high enough, everything else waits for a person.
 """
 
 import json
 import os
 import time
+from datetime import timedelta
+from pathlib import Path
 from uuid import NAMESPACE_URL, uuid5
 
+from .correlation import matches
+from .directory import ACCOUNT
 from .events import instant
 from .incidents import accept, timing
-from .policy import confirmed, consume, sign
-from .response_lab import verified
+from .policy import automatic, confirmed, consume, sign
 from .store import now, uid
 
 KIND = "containments"
@@ -27,16 +33,39 @@ TECHNIQUES = {
     "T1548.003": "Sudo and su abuse",
     "T1053.003": "Cron persistence",
     "T1071.004": "DNS tunneling",
+    "T1558.003": "Kerberoasting",
 }
+# Intent: policy action, driver, wording. Detection code never names a vendor.
+INTENTS = {
+    "block_ip": ("restrict", "opnsense", "Block the address on OPNsense"),
+    "isolate_host": ("isolate", "linux", "Isolate the host with nftables"),
+    "disable_user": ("disable", "ad", "Disable the account in Active Directory"),
+}
+PLAYBOOK = {
+    "R-NET-1": ("block_ip",),
+    "R-LIN-1": ("block_ip", "isolate_host"),
+    "R-LIN-2": ("block_ip", "isolate_host"),
+    "R-WIN-1": ("disable_user",),
+    "R-WIN-2": ("disable_user",),
+}
+FRESH = 600  # seconds after which a playbook no longer starts by itself
 
 
 def inventory():
-    """RESPONSE_TARGETS = {"LIN01": {"asset": id, "ip": address, "role": "linux", "criticality_tier": 3}}"""
+    """RESPONSE_TARGETS = {"LIN01": {"asset": id, "ip": address, "role": "linux", "criticality_tier": 3, "can": ["block_ip"]}}"""
     hosts = json.loads(os.getenv("RESPONSE_TARGETS") or "{}")
     return {
-        t["asset"]: dict(t, device=name, protected=t["ip"] in PROTECTED)
+        t["asset"]: dict(t, device=name, can=t.get("can", ["block_ip"]), protected=t["ip"] in PROTECTED)
         for name, t in hosts.items()
     }
+
+
+def precision():
+    """Measured precision of each rule on the labelled lab runs, and the level an automatic action needs."""
+    try:
+        return json.loads((Path(__file__).parent.parent / "evaluation-rules.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return dict(threshold=None, rules={})
 
 
 def target_of(case, targets):
@@ -47,32 +76,50 @@ def target_of(case, targets):
     return found[0] if len(found) == 1 else None
 
 
-def alert(request, context):
-    return dict(request, id_alert=request["id"], context=context)
+def account_of(case):
+    """The synthetic account the evidence ends with, or None. For a spray that is the one whose password was found."""
+    user = str(case["evidence"][-1].get("user") or "").casefold()
+    return user if ACCOUNT.fullmatch(user) else None
 
 
-def request(db, case, technique, ttl, actor, context, targets):
-    """Analyst step. Stores the policy verdict with the evidence the approver will see."""
-    if technique not in TECHNIQUES or not TTL[0] <= ttl <= TTL[1]:
-        raise ValueError("technique or duration")
-    if case["state"] != "investigating":
-        raise RuntimeError("take the case into investigation first")
+def alert(row, context):
+    return dict(row, id_alert=row["id"], context=context)
+
+
+def subject(row, targets):
+    """What the policy judges. Disabling an account is judged by the account, not by the server that holds it."""
+    known = targets.get(row["target"])
+    if known and row["action"] == "disable":
+        known = dict(known, role="test_user", protected=not ACCOUNT.fullmatch(row["account"] or ""))
+    return {row["target"]: known} if known else {}
+
+
+def draft(case, intent, technique, ttl, actor, targets):
+    if technique not in TECHNIQUES or intent not in INTENTS or not TTL[0] <= ttl <= TTL[1]:
+        raise ValueError("technique, action or duration")
     target = target_of(case, targets)
     if not target:
         raise RuntimeError("no single containable host")
-    if any(r["target"] == target and r["state"] in OPEN for r in db.all(KIND)):
-        raise RuntimeError("already requested")
-    row = dict(
+    host, (action, driver, _) = targets[target], INTENTS[intent]
+    if intent not in host["can"] and not host["protected"]:
+        raise RuntimeError("no driver for this action on this host")
+    account = account_of(case) if intent == "disable_user" else None
+    if intent == "disable_user" and not account:
+        raise RuntimeError("no lab test account in the evidence")
+    return dict(
         id=uid(),
         case=case["id"],
         target=target,
-        device=targets[target]["device"],
-        ip=targets[target]["ip"],
-        tier=targets[target]["criticality_tier"],
-        action="restrict",
-        driver="opnsense",
+        device=host["device"],
+        ip=host["ip"],
+        account=account,
+        tier=host["criticality_tier"],
+        intent=intent,
+        action=action,
+        driver=driver,
         version="policy-1",
         technique=technique,
+        rule=case.get("rule"),
         ttl=ttl,
         title=case["title"],
         reason=case["explanation"],
@@ -82,11 +129,105 @@ def request(db, case, technique, ttl, actor, context, targets):
         requested_by=actor,
         requested_at=now(),
     )
-    verdict, why = confirmed(alert(row, context), targets)
-    row.update(state="approval" if verdict == "approval" else verdict, policy=why)
+
+
+def pending(db, row):
+    return any(
+        all(r.get(k) == row.get(k) for k in ("target", "action", "account")) and r["state"] in OPEN
+        for r in db.all(KIND)
+    )
+
+
+def record(db, row, state, why):
+    row.update(state=state, policy=why)
     db.put(KIND, row["id"], row)
-    db.log(actor=actor, containment=row["id"], live_case=case["id"], verdict=verdict, policy=why)
+    db.log(actor=row["requested_by"], containment=row["id"], live_case=row["case"], intent=row["intent"], verdict=state, policy=why)
     return row
+
+
+def request(db, case, technique, ttl, actor, context, targets, intent="block_ip"):
+    """Analyst step. Stores the policy verdict with the evidence the approver will see."""
+    row = draft(case, intent, technique, ttl, actor, targets)
+    if case["state"] != "investigating":
+        raise RuntimeError("take the case into investigation first")
+    if pending(db, row):
+        raise RuntimeError("already requested")
+    verdict, why = confirmed(alert(row, context), subject(row, targets))
+    return record(db, row, verdict, why)
+
+
+# ---- playbooks -------------------------------------------------------------------------------------------------------
+
+def settings():
+    """AUTO_RESPONSE = {"hosts": ["LIN01"], "ttl": 60, "per_hour": 6}. Without it every proposal waits for a person."""
+    return json.loads(os.getenv("AUTO_RESPONSE") or "{}")
+
+
+def paused(db):
+    return bool((db.get("switch", "automatic") or {}).get("paused"))
+
+
+def judge(db, row, context, targets):
+    """Verdict for a playbook action. The limits here come before the score, so a burst of alerts cannot cut the lab off."""
+    known, auto = precision(), settings()
+    verdict, why = automatic(
+        alert(row, context), subject(row, targets), known["rules"].get(row["rule"], {}).get("confidence"), known["threshold"]
+    )
+    if verdict != "auto":
+        return verdict, why
+    if row["device"] not in auto.get("hosts", []):
+        return "approval", "Automatic response is not enabled for this host. A person must approve."
+    if paused(db):
+        return "approval", "Automatic response is paused. A person must approve."
+    since = instant(now()) - timedelta(hours=1)
+    recent = [r for r in db.all(KIND) if r.get("mode") == "automatic" and r["id"] != row["id"] and instant(r["requested_at"]) > since]
+    if len(recent) >= auto.get("per_hour", 6):
+        return "approval", f"{len(recent)} automatic blocks in the last hour. A person must approve."
+    return verdict, why
+
+
+def holds(case, limits, admins):
+    """The rule still completes on the stored evidence, so an edited case cannot start an action."""
+    return any(rule == case["rule"] for rule, _, _ in matches(case["evidence"], limits, admins))
+
+
+def plan(db, lookup, targets, limits, admins):
+    """Turns new rule cases into playbook actions. Runs in the worker, never in the console or the detector."""
+    with db.transaction():
+        done = {r["id"] for r in db.all("playbooks")}
+        cases = [
+            c
+            for c in db.all("live_cases")
+            if c.get("rule") in PLAYBOOK
+            and c["id"] not in done
+            and c["state"] in ("open", "investigating")
+            and (instant(now()) - instant(c["opened"])).total_seconds() < FRESH
+        ]
+    rows = []
+    for case in cases:
+        asset = target_of(case, targets)
+        context = lookup(asset) if asset else None
+        with db.transaction():
+            notes = []
+            for intent in PLAYBOOK[case["rule"]]:
+                try:
+                    if not holds(case, limits, admins):
+                        raise RuntimeError("the rule does not hold on the stored evidence")
+                    row = draft(case, intent, case["technique"], settings().get("ttl", 60), "playbook " + case["rule"], targets)
+                    if pending(db, row):
+                        raise RuntimeError("already requested")
+                except (RuntimeError, ValueError) as exc:
+                    notes.append(f"{intent}: {exc}")
+                    continue
+                verdict, why = judge(db, row, context, targets)
+                if verdict == "auto":
+                    row.update(mode="automatic", decided_by="policy", decided_at=now())
+                record(db, row, "approved" if verdict == "auto" else verdict, why)
+                rows.append(row)
+                notes.append(f"{intent}: {row['state']}")
+            db.put("playbooks", case["id"], dict(id=case["id"], at=now(), steps=notes))
+            db.log(actor="playbook", live_case=case["id"], steps=notes)
+    return rows
 
 
 def decide(db, key, vote, actor, secret):
@@ -97,7 +238,7 @@ def decide(db, key, vote, actor, secret):
     if actor == row["requested_by"]:
         raise PermissionError
     if vote == "approve":
-        row.update(state="approved", signed=sign(alert(row, None), actor, secret))
+        row.update(state="approved", mode="approved", signed=sign(alert(row, None), actor, secret))
     else:
         row["state"] = "denied"
     row.update(decided_by=actor, decided_at=now())
@@ -118,20 +259,23 @@ def release(db, key, actor):
 def publish(db, row, status):
     """Queue an incident revision for GRC. Missing times stay null."""
     old = row.get("incident") or {}
+    what = row["account"] if row["action"] == "disable" else row["device"]
+    by = "automatic policy, " + row["policy"] if row.get("mode") == "automatic" else "approved by " + row["decided_by"]
+    run = (db.get("tags", row["evidence"][0]) or {}).get("X-Exercise-Run-ID")
     item = dict(
         schema_version="1.0",
         incident_id=str(uuid5(NAMESPACE_URL, "trident/containment/" + row["id"])),
         revision=old.get("revision", 0) + 1,
         target_asset=row["target"],
-        exercise_run_id=(db.get("tags", row["evidence"][0]) or {}).get("X-Exercise-Run-ID") or row["case"],
+        exercise_run_id=run or "untagged-" + row["case"],  # never looks like a real exercise
         mitre_technique_id=row["technique"],
         finding_id=None,
         started_at=row["started_at"],
         detected_at=row["detected_at"],
         contained_at=row.get("contained_at"),
         recovered_at=row.get("recovered_at"),
-        containment_action=f"block_ip {row['device']} on {row['driver']}, approved by {row['decided_by']}",
-        approval_id=row["signed"]["token"]["id"],
+        containment_action=f"{row['intent']} {what} on {row['driver']}, {by}",
+        approval_id=row["signed"]["token"]["id"] if row.get("signed") else None,
         residual_status=status,
         xai=dict(evidence=row["evidence"], reason=row["reason"], alert_id=row["case"]),
     )
@@ -171,14 +315,19 @@ def undo(db, row, driver, probe):
 
 
 def run(db, row, driver, probe, lookup, targets, secret, sleep=time.sleep, clock=time.time):
-    """Worker step for one approved request."""
+    """Worker step for one approved request. The probes answer (target, control): host path or log-on, both true when healthy."""
     context = lookup(row["target"])
-    verdict, why = confirmed(alert(row, context), targets)
+    auto = row.get("mode") == "automatic"
     with db.transaction():
-        ok = verdict == "approval" and consume(db, alert(row, context), row.get("signed"), secret)
+        verdict, why = judge(db, row, context, targets) if auto else confirmed(alert(row, context), subject(row, targets))
+        if auto:  # single use, like a signature
+            ok = verdict == "auto" and db.put("used", row["id"], dict(policy=why)) == 201
+        else:
+            ok = verdict == "approval" and consume(db, alert(row, context), row.get("signed"), secret)
     if not ok:
-        return save(db, row, state="refused", policy=why if verdict != "approval" else "Approval expired or already used")
-    if driver.target != row["ip"] or targets[row["target"]]["ip"] != row["ip"] or context["profile"]["ip_or_url"] != row["ip"]:
+        return save(db, row, state="refused", policy=why if verdict != "approval" or auto else "Approval expired or already used")
+    acts_on = dict(restrict=row["ip"], isolate=row["device"], disable=row["account"])[row["action"]]
+    if driver.target != acts_on or targets[row["target"]]["ip"] != row["ip"] or context["profile"]["ip_or_url"] != row["ip"]:
         return save(db, row, state="refused", policy="Address does not match the asset profile")
     try:
         driver.precheck()
@@ -192,7 +341,7 @@ def run(db, row, driver, probe, lookup, targets, secret, sleep=time.sleep, clock
         driver.apply()
         row["readback"] = driver.readback() is True
         row["during"] = list(probe())
-        if row["readback"] and verified("block_ip", *row["during"]):
+        if row["readback"] and row["during"] == [False, True]:  # the target lost it, the control kept it
             row.update(contained_at=now(), expires=clock() + row["ttl"])
             save(db, row, state="active")
             with db.transaction():
@@ -203,7 +352,7 @@ def run(db, row, driver, probe, lookup, targets, secret, sleep=time.sleep, clock
                         break
                 sleep(2)
         else:
-            row["error"] = "block not proven by the probes"
+            row["error"] = "not proven by the probes"
     except Exception as exc:
         row["error"] = type(exc).__name__
     finally:

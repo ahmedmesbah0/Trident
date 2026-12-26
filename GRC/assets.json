@@ -7,12 +7,13 @@
     "mtd_minutes": 120,
     "rpo_minutes": 30,
     "applicable_standards": [
-      "ISO 27001"
+      "ISO 27001",
+      "NIST SP 800-53"
     ],
     "owner": "team-0",
     "role": "linux",
     "depends_on": [],
-    "version": "lab-1"
+    "version": "lab-2"
   },
   "fa90da98-c0cc-5805-8ecb-c64df2e1cd19": {
     "asset_id": "fa90da98-c0cc-5805-8ecb-c64df2e1cd19",
@@ -22,12 +23,13 @@
     "mtd_minutes": 120,
     "rpo_minutes": 30,
     "applicable_standards": [
-      "ISO 27001"
+      "ISO 27001",
+      "NIST SP 800-53"
     ],
     "owner": "team-1",
     "role": "dc",
     "depends_on": [],
-    "version": "lab-1"
+    "version": "lab-2"
   },
   "22b9c658-b105-58ef-a27a-ca0a7883c7a0": {
     "asset_id": "22b9c658-b105-58ef-a27a-ca0a7883c7a0",
@@ -37,14 +39,15 @@
     "mtd_minutes": 120,
     "rpo_minutes": 30,
     "applicable_standards": [
-      "ISO 27001"
+      "ISO 27001",
+      "PDPL"
     ],
     "owner": "team-2",
     "role": "client",
     "depends_on": [
       "dc"
     ],
-    "version": "lab-1"
+    "version": "lab-2"
   },
   "8e969315-134e-5d6c-b18c-34ee1de70a3d": {
     "asset_id": "8e969315-134e-5d6c-b18c-34ee1de70a3d",
@@ -54,12 +57,14 @@
     "mtd_minutes": 120,
     "rpo_minutes": 30,
     "applicable_standards": [
-      "ISO 27001"
+      "ISO 27001",
+      "NIST SP 800-53",
+      "PCI DSS"
     ],
     "owner": "team-0",
     "role": "fortigate",
     "depends_on": [],
-    "version": "lab-1"
+    "version": "lab-2"
   },
   "f27415a6-24bf-58ed-a571-87bdac690171": {
     "asset_id": "f27415a6-24bf-58ed-a571-87bdac690171",
@@ -69,12 +74,14 @@
     "mtd_minutes": 120,
     "rpo_minutes": 30,
     "applicable_standards": [
-      "ISO 27001"
+      "ISO 27001",
+      "NIST SP 800-53",
+      "PCI DSS"
     ],
     "owner": "team-1",
     "role": "cisco",
     "depends_on": [],
-    "version": "lab-1"
+    "version": "lab-2"
   },
   "a9cacfe9-b46b-58d7-8c56-1ff199cb80f8": {
     "asset_id": "a9cacfe9-b46b-58d7-8c56-1ff199cb80f8",
@@ -84,14 +91,17 @@
     "mtd_minutes": 120,
     "rpo_minutes": 30,
     "applicable_standards": [
-      "ISO 27001"
+      "ISO 27001",
+      "PCI DSS",
+      "GDPR",
+      "PDPL"
     ],
     "owner": "team-2",
     "role": "web",
     "depends_on": [
       "api"
     ],
-    "version": "lab-1"
+    "version": "lab-2"
   },
   "bf650ea7-05f8-5f19-9e00-675038ec556a": {
     "asset_id": "bf650ea7-05f8-5f19-9e00-675038ec556a",
@@ -101,12 +111,15 @@
     "mtd_minutes": 120,
     "rpo_minutes": 30,
     "applicable_standards": [
-      "ISO 27001"
+      "ISO 27001",
+      "PCI DSS",
+      "GDPR",
+      "PDPL"
     ],
     "owner": "team-0",
     "role": "api",
     "depends_on": [],
-    "version": "lab-1"
+    "version": "lab-2"
   },
   "8a11213f-d887-5916-ba48-d152e4f26414": {
     "asset_id": "8a11213f-d887-5916-ba48-d152e4f26414",
@@ -116,14 +129,17 @@
     "mtd_minutes": 120,
     "rpo_minutes": 30,
     "applicable_standards": [
-      "ISO 27001"
+      "ISO 27001",
+      "ISO 42001",
+      "GDPR",
+      "PDPL"
     ],
     "owner": "team-1",
     "role": "chatbot",
     "depends_on": [
       "api"
     ],
-    "version": "lab-1"
+    "version": "lab-2"
   },
   "8d06ade3-8d1a-5e14-91bc-8e0ef0eb921c": {
     "asset_id": "8d06ade3-8d1a-5e14-91bc-8e0ef0eb921c",
@@ -133,12 +149,15 @@
     "mtd_minutes": 120,
     "rpo_minutes": 30,
     "applicable_standards": [
-      "ISO 27001"
+      "ISO 27001",
+      "NIST SP 800-53",
+      "GDPR",
+      "PDPL"
     ],
     "owner": "team-2",
     "role": "siem",
     "depends_on": [],
-    "version": "lab-1"
+    "version": "lab-2"
   },
   "42124e28-07fa-5236-a942-7d7ce47141f6": {
     "asset_id": "42124e28-07fa-5236-a942-7d7ce47141f6",
@@ -148,12 +167,13 @@
     "mtd_minutes": 120,
     "rpo_minutes": 30,
     "applicable_standards": [
-      "ISO 27001"
+      "ISO 27001",
+      "NIST SP 800-53"
     ],
     "owner": "team-0",
     "role": "grc",
     "depends_on": [],
-    "version": "lab-1"
+    "version": "lab-2"
   },
   "c4496c1c-81be-531c-9bd3-b726e35f54cf": {
     "asset_id": "c4496c1c-81be-531c-9bd3-b726e35f54cf",
@@ -163,12 +183,13 @@
     "mtd_minutes": 120,
     "rpo_minutes": 30,
     "applicable_standards": [
-      "ISO 27001"
+      "ISO 27001",
+      "NIST SP 800-53"
     ],
     "owner": "team-1",
     "role": "management",
     "depends_on": [],
-    "version": "lab-1"
+    "version": "lab-2"
   },
   "576dba2a-f5a5-530b-875a-41a5c5731433": {
     "asset_id": "576dba2a-f5a5-530b-875a-41a5c5731433",
@@ -178,12 +199,14 @@
     "mtd_minutes": 120,
     "rpo_minutes": 30,
     "applicable_standards": [
-      "ISO 27001"
+      "ISO 27001",
+      "NIST SP 800-53",
+      "PCI DSS"
     ],
     "owner": "team-2",
     "role": "gateway",
     "depends_on": [],
-    "version": "lab-1"
+    "version": "lab-2"
   },
   "5f4d9ade-4caa-528d-a289-05ff3a63580b": {
     "asset_id": "5f4d9ade-4caa-528d-a289-05ff3a63580b",
@@ -193,12 +216,13 @@
     "mtd_minutes": 240,
     "rpo_minutes": 60,
     "applicable_standards": [
-      "ISO 27001"
+      "ISO 27001",
+      "NIST SP 800-53"
     ],
     "owner": "team-0",
     "role": "linux",
     "depends_on": [],
-    "version": "lab-1"
+    "version": "lab-2"
   },
   "cf5de239-82de-5d8d-ba36-62af5e4bd873": {
     "asset_id": "cf5de239-82de-5d8d-ba36-62af5e4bd873",
@@ -208,12 +232,13 @@
     "mtd_minutes": 240,
     "rpo_minutes": 60,
     "applicable_standards": [
-      "ISO 27001"
+      "ISO 27001",
+      "NIST SP 800-53"
     ],
     "owner": "team-0",
     "role": "linux",
     "depends_on": [],
-    "version": "lab-1"
+    "version": "lab-2"
   },
   "a16af00e-7a48-5f53-b906-69e00107db43": {
     "asset_id": "a16af00e-7a48-5f53-b906-69e00107db43",
@@ -223,12 +248,13 @@
     "mtd_minutes": 120,
     "rpo_minutes": 30,
     "applicable_standards": [
-      "ISO 27001"
+      "ISO 27001",
+      "NIST SP 800-53"
     ],
     "owner": "team-0",
     "role": "dc",
     "depends_on": [],
-    "version": "lab-1"
+    "version": "lab-2"
   },
   "38b70b01-9a61-54bf-b791-af886d0f3e73": {
     "asset_id": "38b70b01-9a61-54bf-b791-af886d0f3e73",
@@ -238,13 +264,14 @@
     "mtd_minutes": 240,
     "rpo_minutes": 60,
     "applicable_standards": [
-      "ISO 27001"
+      "ISO 27001",
+      "PDPL"
     ],
     "owner": "team-0",
     "role": "client",
     "depends_on": [
       "a16af00e-7a48-5f53-b906-69e00107db43"
     ],
-    "version": "lab-1"
+    "version": "lab-2"
   }
 }

@@ -104,6 +104,24 @@ def resolver(header, body, line):
     )
 
 
+def neighbour(header, body, line):
+    """The firewall kernel saw an IP address answer from another hardware address. None for every other kernel line."""
+    moved = re.search(r"arp: (\d+\.\d+\.\d+\.\d+) moved from [0-9a-f:]{17} to [0-9a-f:]{17} on ", body)
+    if not moved:
+        return None
+    return dict(
+        vendor="OPNsense",
+        device=header[2],
+        timestamp_utc=instant(header[1]).isoformat(),
+        code=0,
+        raw_log=line,
+        src_ip=address(moved[1]),
+        dst_ip=None,
+        dns_entropy=0,
+        kind="arp",
+    )
+
+
 RESOLVER = "10.41.20.1"  # the lab side of OPNsense
 
 
@@ -134,6 +152,8 @@ def opnsense(line):
         )
     if header and header[3] == "unbound":
         return resolver(header, body, line)
+    if header and header[3] == "kernel":
+        return neighbour(header, body, line)
     if not header or header[3] not in ("filterlog", "filter"):
         raise ValueError("need timestamped filterlog")
     v = body.split(",")

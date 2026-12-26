@@ -31,13 +31,15 @@ function Convert-Record($e, $vendor) {
     # This collector's own upload would otherwise create one more event for every batch it sends.
     if ($e.Id -eq 3 -and $d.DestinationIp -eq '10.41.20.20' -and $d.DestinationPort -eq '18042' -and $d.Image -like '*\powershell.exe') { return }
     $kind = $kinds[[int]$e.Id]; if (-not $kind) { $kind = 'event' }
-    @{
+    $row = @{
         vendor = $vendor; device = $name; code = [int]$e.Id; kind = $kind; raw_log = $raw
         timestamp_utc = $e.TimeCreated.ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss.ffffffZ')
         user = $user; process = First $d.NewProcessName $d.ProcessName $d.Image
         src_ip = Address (First $d.IpAddress $d.SourceIp); dst_ip = Address $d.DestinationIp
         srcport = First $d.SourcePort $d.IpPort; dstport = First $d.DestinationPort; qname = First $d.QueryName
     }
+    if ($e.Id -eq 4769) { $row.service = First $d.ServiceName; $row.etype = First $d.TicketEncryptionType }
+    $row
 }
 
 function Send($row) {

@@ -9,7 +9,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.security import HTTPBasic
 from jinja2 import Environment, FileSystemLoader
 
-from . import containment, rehearsal
+from . import containment, rehearsal, triage, usage
 from .drivers import execute, reconcile
 from .export import publish
 from .findings import receive
@@ -29,9 +29,8 @@ app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 db = Store()
 RECENT = int(os.getenv("DASHBOARD_ROWS", "2000"))
 secret = os.environ.get("BLUE_SECRET") or secrets.token_hex(32)
-page = Environment(loader=FileSystemLoader("blue"), autoescape=True).get_template(
-    "index.html"
-)
+pages = Environment(loader=FileSystemLoader("blue"), autoescape=True)
+page = pages.get_template("index.html")
 
 
 @app.middleware("http")
@@ -42,6 +41,8 @@ async def separate_modes(request, call_next):
             return RedirectResponse("/telemetry", 303)
         if path not in (
             "/admin",
+            "/admin/report",
+            "/admin/budget",
             "/telemetry",
             "/api/v1/findings",
         ) and not path.startswith(("/incident/", "/containment/")):
@@ -68,10 +69,50 @@ def allow(*roles):
     return check
 
 
-@app.get("/admin")
-def admin(actor=Depends(allow("admin"))):
+RIGHTS = {  # shown to the administrator. The checks themselves are the allow() calls below
+    "analyst": "Reads events and cases, reviews them, asks for containment and AI briefs",
+    "approver": "Signs or refuses containment, pauses the automatic tier. Cannot ask for an action",
+    "admin": "Reads the audit log, feed health and AI cost, sets the token limit. Sees no events and signs nothing",
+    "red": "Sends findings to the API only. The Red Team has its own workspace",
+    "grc": "Reads asset profiles and sends incidents to the API only. The CISO and the risk owner work in the GRC console",
+}
+
+
+@app.get("/admin/report")
+def admin_report(actor=Depends(allow("admin"))):
+    """The administrator view as data. It holds no event and no account name of a case."""
     with db.transaction():
-        return {"audit": len(db.all("audit"))}
+        contacts = {f: db.get("feed_contact", f) for f in sorted(db.tally("events", "source"))} if LAB else {}
+        return dict(
+            ai=usage.summary(db),
+            feeds={f: c["at"] if c else None for f, c in contacts.items()},
+            audit=len(db.all("audit")),
+            quarantine=len(db.all("quarantine")),
+        )
+
+
+@app.get("/admin", response_class=HTMLResponse)
+def admin(who: str = "", actor=Depends(allow("admin"))):
+    report = admin_report(actor)
+    with db.transaction():
+        log = sorted(db.all("audit"), key=lambda r: r["at"], reverse=True)
+    names = sorted({str(r.get("actor")) for r in log})
+    log = [r for r in log if not who or str(r.get("actor")) == who]
+    html = pages.get_template("admin.html").render(
+        actor=actor, report=report, log=log[:100], matching=len(log), names=names, who=who, rights=RIGHTS, local=sorted(LOCAL_ONLY),
+        provider=os.getenv("AI_PROVIDER", "openrouter"), csrf=password("csrf" + actor), stamp=now(),
+    )
+    return HTMLResponse(html, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
+
+
+@app.post("/admin/budget")
+def budget(tokens: int = Form(ge=0, le=10_000_000), csrf: str = Form(), actor=Depends(allow("admin"))):
+    if not hmac.compare_digest(password("csrf" + actor), csrf):
+        raise HTTPException(403)
+    with db.transaction():
+        db.put("switch", "ai_budget", dict(tokens=tokens, by=actor, at=now()), True)
+        db.log(actor=actor, ai_daily_tokens=tokens)
+    return RedirectResponse("/admin", 303)
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -194,7 +235,7 @@ def generate(key: str, csrf: str = Form(), actor=Depends(allow("analyst", "appro
             count=len(a["events"]),
             features=features(a["events"]),
         )
-    result = router_note(payload)
+    result = metered("Fixture summary", key, "/summary", payload)
     with db.transaction():
         a = db.get("alerts", key)
         a["ai"] = result
@@ -286,6 +327,7 @@ def live(
             case=case,
             csrf=password("csrf" + actor),
             stays_local=stays_local,
+            note=triage.brief(case) if case else None,
             contain=containable(case) if LAB and case else None,
             recent=sorted(
                 rows, key=lambda r: instant(r["timestamp_utc"]), reverse=True
@@ -328,6 +370,8 @@ def containable(case):
     return dict(
         targets[key],
         techniques=containment.TECHNIQUES,
+        intents={k: containment.INTENTS[k][2] for k in targets[key]["can"] or ["block_ip"]},
+        account=containment.account_of(case),
         requests=[r for r in db.all(containment.KIND) if r["case"] == case["id"]],
     )
 
@@ -354,6 +398,7 @@ def contain(
     revision: int = Form(),
     technique: str = Form(),
     ttl: int = Form(),
+    intent: str = Form("block_ip"),
     csrf: str = Form(),
     actor=Depends(allow("analyst")),
 ):
@@ -371,11 +416,22 @@ def contain(
             case = db.get("live_cases", key)
             if case["revision"] != revision:
                 raise HTTPException(409)
-            containment.request(db, case, technique, ttl, actor, context, targets)
+            containment.request(db, case, technique, ttl, actor, context, targets, intent)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from None
     except RuntimeError as exc:
         raise HTTPException(409, str(exc)) from None
+    return RedirectResponse("/telemetry?view=response", 303)
+
+
+@app.post("/containment/automatic/{switch}")
+def automatic_switch(switch: str, csrf: str = Form(), actor=Depends(allow("approver"))):
+    """Stops or allows the automatic tier. Running actions end by themselves or with Release."""
+    if not hmac.compare_digest(password("csrf" + actor), csrf) or switch not in ("pause", "resume"):
+        raise HTTPException(403)
+    with db.transaction():
+        db.put("switch", "automatic", dict(paused=switch == "pause", by=actor, at=now()), True)
+        db.log(actor=actor, automatic_response=switch)
     return RedirectResponse("/telemetry?view=response", 303)
 
 
@@ -442,15 +498,32 @@ def stays_local(case):
     return not LOCAL_ONLY.isdisjoint({case["source"]} | {e.get("source") for e in case["evidence"]})
 
 
-def router_note(payload):
+def metered(module, case, path, payload):
+    """One AI call inside the daily token limit. What it used is stored, whatever came back."""
+    with db.transaction():
+        if not usage.allowed(db):
+            result = dict(error="The daily AI token limit is reached. The local explanation stays valid.", outcome="over the limit")
+            usage.add(db, module, result, case)
+            return result
+    result = router_note(payload, path)
+    with db.transaction():
+        usage.add(db, module, result, case)
+    return result
+
+
+def router_note(payload, path="/brief"):
     import httpx
 
     try:
         with httpx.Client(trust_env=False) as client:
-            answer = client.post(os.getenv("ROUTER_URL", "http://router:8000") + "/summary", json=payload, timeout=float(os.getenv("ROUTER_TIMEOUT", "25")))
+            answer = client.post(os.getenv("ROUTER_URL", "http://router:8000") + path, json=payload, timeout=float(os.getenv("ROUTER_TIMEOUT", "25")))
             if answer.status_code == 503:
+                detail = answer.json().get("detail")
+                spent = detail if isinstance(detail, dict) else {}
                 result = {
-                    "error": "No validated provider response. Using the local explanation."
+                    "error": "No validated provider response. Using the local explanation.",
+                    "tokens": spent.get("tokens"),
+                    "ms": spent.get("ms"),
                 }
             else:
                 result = answer.raise_for_status().json()
@@ -469,7 +542,7 @@ def summarize_incident(
     csrf: str = Form(),
     actor=Depends(allow("analyst", "approver")),
 ):
-    if consent != "counts-only" or not hmac.compare_digest(
+    if consent != "counts-technique-tier" or not hmac.compare_digest(
         password("csrf" + actor), csrf
     ):
         raise HTTPException(403)
@@ -483,16 +556,8 @@ def summarize_incident(
             raise HTTPException(409)
         if case.get("ai", {}).get("suggestion"):
             return RedirectResponse("/incident/" + key, 303)
-        metrics = case["metrics"]
-        payload = dict(
-            live_counts=True,
-            count=1,
-            technique="unknown",
-            features=[
-                metrics[k] for k in ("events", "failures", "denials", "sessions")
-            ],
-        )
-    result = router_note(payload)
+        payload = triage.subject(case)
+    result = metered("Incident brief", key, "/brief", payload)
     with db.transaction():
         case = db.get("live_cases", key)
         if case["revision"] != revision:

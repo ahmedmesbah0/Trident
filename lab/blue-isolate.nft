@@ -1,4 +1,4 @@
-# WF 4.2 example SOC IP. Replace before installation.
+# Only the SOC can still open SSH, to end the isolation. Everything else is dropped in both directions.
 table inet blue_isolate {
  chain input {
   type filter hook input priority -10; policy drop;

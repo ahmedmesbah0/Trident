@@ -1,0 +1,15 @@
+PASS harmless activity opened no case and no action from 2026-12-26T20:31:19Z
+PASS tunnel opened a R-NET-1 case 
+      R-NET-1 · T1071.004 | records 21 | tier 3 | High-entropy queries to one parent domain preceded another DNS flow through the lab firewall. Binary match only.
+PASS the playbook proposed its actions block_ip
+PASS block_ip started without a person Reversible block on a tier 3 asset. Measured precision 0.96, required 0.90.
+PASS block_ip LIN01 on opnsense proven, then rolled back 
+      LIN01      before True | during False | after True
+      control    before True | during True | after True
+PASS GRC gets both revisions 
+      block_ip LIN01 on opnsense, automatic policy, Reversible block on a tier 3 asset. Measured precision 0.96, required 0.90.
+      {'incident_id': '407bee26-ccba-595e-9ce1-19617c54ee92', 'mitre_technique_id': 'T1071.004', 'mttd_sec': 20.635371, 'mttc_sec': 4.940171, 'mttr_sec': 66.696364, 'approval_id': None}
+PASS one case and no extra action 
+RESULT PASS 0 failed
+      lin01 asks files.corp.trident.test: 27 without answer from 20:32:43Z
+      lin01 asks files.corp.trident.test: 3 answered from 20:33:37Z

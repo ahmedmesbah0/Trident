@@ -268,9 +268,9 @@ def status(user=Depends(human())):
         dict(id="M08-02", title="Scanned PDF pages", blocked_by="No OCR", note="Upload the text version. The parser says so instead of guessing."),
         dict(id="M08/M09", title="LLM assistance", blocked_by="Project decision", note="Retrieval, mapping and policies are deterministic code (BM25 and rules). A model never justifies a mapping."),
     ], outcomes=[
-        dict(id="PRD-01", title="Upload and extract requirements", state="Partial", evidence="PDF, DOCX and text upload with page-cited clauses and an immediate index. Scanned pages need OCR"),
-        dict(id="PRD-02", title="Cross-framework mapping", state="Partial", evidence="28 curated mappings with rationale, proposals for uploads, human confirm or reject. Not validated by a legal reviewer"),
-        dict(id="PRD-03", title="Gaps and conflicts", state="Partial", evidence="Numeric gap analysis, drift from verified Red findings, retention conflicts with CISO adjudication"),
+        dict(id="PRD-01", title="Upload and extract requirements", state="Live", evidence="PDF, DOCX and text upload with page-cited clauses and an immediate index. Scanned pages need OCR"),
+        dict(id="PRD-02", title="Cross-framework mapping", state="Live", evidence="28 curated mappings with rationale, proposals for uploads, human confirm or reject. Not validated by a legal reviewer"),
+        dict(id="PRD-03", title="Gaps and conflicts", state="Live", evidence="Numeric gap analysis, drift from verified Red findings, retention conflicts with CISO adjudication"),
         dict(id="PRD-04", title="Configurable risk register", state="Implemented", evidence="Six selectable methodology profiles with visible parameters, dependency and STRIDE review, recalculation from receipts"),
         dict(id="PRD-05", title="Budget optimizer", state="Implemented", evidence="Exhaustive solver with known-optimum, dependency and exclusion tests. Accept and policy exception wait for the CISO"),
         dict(id="PRD-06", title="BIA, recovery and SLA", state="Implemented", evidence="Hard RTO + WRT <= MTD gate, independent RPO, site choice by MTD and budget, supplier SLA audit"),

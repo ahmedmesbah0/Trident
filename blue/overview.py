@@ -5,13 +5,16 @@ import os
 from collections import Counter
 from pathlib import Path
 from datetime import timedelta
+from math import cos, hypot, pi, sin
 from urllib.parse import urlencode
 
 from jinja2 import Environment, FileSystemLoader
 
-from .containment import inventory
+from .containment import INTENTS, inventory, paused, precision, settings
 from .events import instant
+from .lateral import picture
 from .store import now
+from .usage import summary
 
 template = Environment(loader=FileSystemLoader(str(Path(__file__).parent)), autoescape=True).get_template(
     "overview.html"
@@ -20,6 +23,7 @@ VIEWS = {
     "overview": "Overview",
     "events": "Live logs",
     "network": "Network",
+    "movement": "Account movement",
     "incidents": "Alerts",
     "detection": "Detection quality",
     "mitre": "MITRE ATT&CK",
@@ -30,6 +34,35 @@ VIEWS = {
     "settings": "Settings",
 }
 PERIMETER = ("FortiGate", "OPNsense")
+
+
+def drawing(graph):
+    """Places the hosts on an ellipse and joins the lines of all accounts between two hosts to one arrow."""
+    hosts = graph["hosts"]
+    spot = {
+        h: (round(320 + 240 * cos(2 * pi * i / len(hosts) - pi / 2)), round(200 + 145 * sin(2 * pi * i / len(hosts) - pi / 2)))
+        for i, h in enumerate(hosts)
+    }
+    rank, arrows = {"known": 0, "new": 1, "case": 2}, {}
+    for line in graph["lines"]:
+        arrow = arrows.setdefault((line["src"], line["dst"]), dict(src=line["src"], dst=line["dst"], state="known", users=[]))
+        arrow["users"].append(line["user"])
+        arrow["state"] = max(arrow["state"], line["state"], key=rank.get)
+    for (src, dst), arrow in arrows.items():
+        (x1, y1), (x2, y2) = spot[src], spot[dst]
+        dx, dy = x2 - x1, y2 - y1
+        size = hypot(dx, dy)
+        ux, uy = dx / size, dy / size
+        # A small bend keeps the two directions between the same hosts apart.
+        arrow["d"] = (
+            f"M{x1 + 12 * ux:.0f} {y1 + 12 * uy:.0f} Q{(x1 + x2) / 2 - 26 * uy:.0f} {(y1 + y2) / 2 + 26 * ux:.0f}"
+            f" {x2 - 13 * ux:.0f} {y2 - 13 * uy:.0f}"
+        )
+    return dict(
+        graph,
+        points=[dict(name=h, x=x, y=y) for h, (x, y) in spot.items()],
+        arrows=sorted(arrows.values(), key=lambda a: rank[a["state"]]),
+    )
 
 
 def dashboard(db, actor, rows, cases, view, q, source, kind, span, offset, csrf=""):
@@ -169,7 +202,10 @@ def dashboard(db, actor, rows, cases, view, q, source, kind, span, offset, csrf=
         ai=ai, evaluation=evaluation, labelled=labelled, mitre=mitre, hints=hints, provider=(os.getenv("AI_PROVIDER") or "openrouter").lower(),
         actor=actor,
         csrf=csrf,
-        containable=[t["device"] for t in inventory().values() if not t["protected"]],
+        usage=summary(db),
+        graph=drawing(picture(db)) if view == "movement" else None,
+        reach={INTENTS[i][2]: [t["device"] for t in inventory().values() if i in t["can"]] for i in INTENTS},
+        automatic=dict(settings(), paused=paused(db), **precision()),
         containments=sorted(
             db.all("containments"), key=lambda r: r["requested_at"], reverse=True
         ),

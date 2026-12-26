@@ -1,0 +1,6 @@
+PASS harmless activity opened no case and no action from 2026-12-26T20:43:16Z
+PASS arp opened a R-NET-2 case 
+      R-NET-2 · T1557.002 | records 3 | tier 3 | The hardware address behind one IP address changed more than once within a minute, as seen by the lab firewall. Binary match only.
+PASS the playbook proposed its actions 
+PASS one case and no extra action 
+RESULT PASS 0 failed

@@ -1,0 +1,28 @@
+CONTROL 2026-12-26T21:01:12Z
+labuser06 MSSQLSvc/sql.trident.lab:1433 1532 bytes
+labuser06 MSSQLSvc/sql.trident.lab:1433 1532 bytes
+ATTACK 2026-12-26T21:01:28Z
+labuser07 MSSQLSvc/sql.trident.lab:1433 1532 bytes
+labuser07 HTTP/web.trident.lab 1501 bytes
+labuser07 MSSQLSvc/report.trident.lab:1433 1541 bytes
+PASS harmless activity opened no case and no action from 2026-12-26T21:01:12Z
+PASS kerberoast opened a R-WIN-2 case 
+      R-WIN-2 · T1558.003 | records 3 | tier 1 | One account asked for RC4 service tickets of several different services within a minute. Binary match only.
+PASS the playbook proposed its actions disable_user
+PASS disable_user waits for a person High-impact action. A person must approve.
+PASS analyst cannot approve 
+PASS approver sees the reason 
+PASS approver signs 
+PASS approver ends it early 
+PASS disable_user labuser07 on ad proven, then rolled back 
+      labuser07  before True | during False | after True
+      control    before True | during True | after True
+PASS GRC gets both revisions 
+      disable_user labuser07 on ad, approved by approver
+      {'incident_id': 'aff07198-bf5c-5959-a68a-5a5edd29c09a', 'mitre_technique_id': 'T1558.003', 'mttd_sec': 4.567214, 'mttc_sec': 5.324691, 'mttr_sec': 15.450503, 'approval_id': 'faca4aa3-a76a-4da1-83c8-a212d4119709'}
+PASS replayed approval refused 
+PASS one case and no extra action 
+RESULT PASS 0 failed
+      real log-on of labuser07 0 from 21:01:38Z
+      real log-on of labuser07 1331 from 21:01:40Z
+      real log-on of labuser07 0 from 21:01:50Z

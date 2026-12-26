@@ -23,7 +23,7 @@ Run `lab\ct\open-soc.ps1` in PowerShell on a laptop that has the server's SSH ke
 | GRC tests | `python GRC/tests/test_domain.py`, `test_knowledge.py`, `test_resilience.py` |
 | Install Blue on the server | `bash lab/ct/response-deploy.sh` |
 | Install GRC on the server and check it | `bash lab/ct/grc-deploy.sh` |
-| Run the attack demo | `bash lab/ct/containment-e2e.sh` |
+| Run the attack demo | `bash lab/ct/playbook-e2e.sh tunnel` (also `sudoers`, `cron`, `spray`, `kerberoast`, `arp`, `lateral`) |
 
 Both installers keep the previous files and restore them if a check fails.
 

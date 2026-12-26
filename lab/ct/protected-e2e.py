@@ -46,11 +46,12 @@ if not cases:
     sys.exit(1)
 case = cases[0]
 print("    ", case["title"], "|", case["explanation"], "| events", case["count"])
-before = len(rows("containments"))
+mine = lambda: [r for r in rows("containments") if r["case"] == case["id"] and r["intent"] == "block_ip"]
+before = len(mine())
 check("analyst takes the case", post(f"/incident/{case['id']}/review", dict(revision=case["revision"], decision="investigating")) == 303)
-code = post(f"/incident/{case['id']}/contain", dict(revision=case["revision"] + 1, technique="T1110.003", ttl=60))
-new = [r for r in rows("containments") if r["case"] == case["id"]]
+code = post(f"/incident/{case['id']}/contain", dict(revision=case["revision"] + 1, technique="T1110.003", ttl=60, intent="block_ip"))
+new = mine()  # the playbook proposes only to disable the user, a block comes from the analyst
 check("block of DC01 is refused by policy", code == 303 and len(new) == 1 and new[0]["state"] == "deny", f"{new[0]['state']}: {new[0]['policy']}" if new else f"HTTP {code}")
-check("no approval exists and no driver ran", len(rows("containments")) == before + 1 and bool(new) and not any(new[0].get(k) for k in ("signed", "before", "during", "contained_at")))
+check("no approval exists and no driver ran", before == 0 and bool(new) and not any(new[0].get(k) for k in ("signed", "before", "during", "contained_at")))
 print("RESULT", "FAIL" if failed else "PASS", failed, "failed")
 sys.exit(bool(failed))

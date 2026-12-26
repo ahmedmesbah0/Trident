@@ -1,0 +1,31 @@
+2026-12-26T20:31:42Z
+PASS harmless activity opened no case and no action from 2026-12-26T20:31:19Z
+PASS sudoers opened a R-LIN-2 case 
+      R-LIN-2 · T1548.003 | records 1 | tier 3 | The sudoers or non-admin privileged execution rule matched. Binary match only.
+PASS the playbook proposed its actions isolate_host, block_ip
+PASS block_ip started without a person Reversible block on a tier 3 asset. Measured precision 0.92, required 0.90.
+PASS isolate_host waits for a person High-impact action. A person must approve.
+PASS block_ip LIN02 on opnsense proven, then rolled back 
+      LIN02      before True | during False | after True
+      control    before True | during True | after True
+PASS GRC gets both revisions 
+      block_ip LIN02 on opnsense, automatic policy, Reversible block on a tier 3 asset. Measured precision 0.92, required 0.90.
+      {'incident_id': '422cd518-8c82-5d07-838e-77704e2cd03b', 'mitre_technique_id': 'T1548.003', 'mttd_sec': 5.705006, 'mttc_sec': 4.802686, 'mttr_sec': 65.795096, 'approval_id': None}
+PASS analyst cannot approve 
+PASS approver sees the reason 
+PASS approver signs 
+PASS approver ends it early 
+PASS isolate_host LIN02 on linux proven, then rolled back 
+      LIN02      before True | during False | after True
+      control    before True | during True | after True
+PASS GRC gets both revisions 
+      isolate_host LIN02 on linux, approved by approver
+      {'incident_id': '8a171134-1513-5a0d-9401-42be937122da', 'mitre_technique_id': 'T1548.003', 'mttd_sec': 5.705006, 'mttc_sec': 74.188688, 'mttr_sec': 86.132664, 'approval_id': 'c449c044-2ede-4ae4-968f-006e7ebf5f66'}
+PASS replayed approval refused 
+PASS one case and no extra action 
+RESULT PASS 0 failed
+      lin02 reaches firewall and GRC from 20:31:16Z
+      lin02 reaches GRC only from 20:31:52Z
+      lin02 reaches firewall and GRC from 20:32:56Z
+      lin02 reaches nothing from 20:33:02Z
+      lin02 reaches firewall and GRC from 20:33:15Z

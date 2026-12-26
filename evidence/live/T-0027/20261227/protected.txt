@@ -1,0 +1,8 @@
+PASS failed logons arrived from DC01 8 events, 8 users, from ['10.41.20.31']
+PASS events carry the GRC asset and tier 
+PASS one R-WIN-1 case for the whole spray 1 case(s)
+     R-WIN-1 · T1110.003 | Distinct account failures preceded a session for one affected account. Binary match only. | events 7
+PASS analyst takes the case 
+PASS block of DC01 is refused by policy deny: Protected or outside lab
+PASS no approval exists and no driver ran 
+RESULT PASS 0 failed

@@ -1,0 +1,21 @@
+PASS G-LAT-1 case shows ATT&CK notes and an AI brief nvidia/nemotron-3.5-super-vl:free, [309, 168] tokens, 2484 ms
+      Seen: [E1] Counts of one alert: 2 events, 0 authentication failures, 0 denied connections, 2 sessions. A correlation rule matched this technique. [N1]
+      Meaning: [N1] T1021 Remote Services, check: Follow the log-ons of the account in time order. Look for hosts it never used before and for a machine that receives a log-on and then starts one. [N2]
+      Check: [N3] T1021 Remote Services, behaviour: With a valid account the attacker logs on to other machines over SSH, SMB, RDP or WinRM and moves towards more valuable systems. [N4] This is not proof of an attack. Propose only read-only checks. Name no users, hosts or addresses.
+PASS R-WIN-2 case shows ATT&CK notes and an AI brief nvidia/nemotron-3.5-super-vl:free, [352, 196] tokens, 2408 ms
+      Seen: [E1] Counts of one alert: 3 events, 0 authentication failures, 0 denied connections, 0 sessions. A correlation rule matched this technique. [N4]
+      Meaning: [N1] T1558.003 Kerberoasting, behaviour: A normal domain account requests service tickets of accounts that run services. Part of each ticket is encrypted with the password hash of the service account, so the password can be guessed offline. [N2]
+      Check: [N2] T1558.003 Kerberoasting, check: Review event 4769 for one account that asks for many different services with encryption type 0x17 (RC4) in a short time. Check whether that account ever used those services before. [N3] This is not proof of an attack. Propose only read-only checks. Name no users, hosts or addresses.
+PASS R-NET-1 case shows ATT&CK notes and an AI brief nvidia/nemotron-3.5-super-vl:free, [312, 154] tokens, 2292 ms
+      Seen: [E1] Counts of one alert: 21 events, 0 authentication failures, 0 denied connections, 0 sessions. A correlation rule matched this technique. [N1]
+      Meaning: [N2] T1071.004 DNS, behaviour: The attacker hides commands or stolen data inside DNS queries and answers. The names are often long, random and share one parent domain. [N4]
+      Check: [N3] T1071.004 DNS, check: List the queried names by parent domain. Look at their length, entropy and number per minute, and find the process on the source host that asked for them. This is not proof of an attack.
+PASS model case shows ATT&CK notes and an AI brief nvidia/nemotron-3.5-super-vl:free, [326, 178] tokens, 2866 ms
+      Seen: [E1] Counts of one alert: 41 events, 5 authentication failures, 0 denied connections, 12 sessions. No rule matched. The technique in the notes is only a possible fit. [N1]
+      Meaning: [N1] T1021 Remote Services, check: Follow the log-ons of the account in time order. Look for hosts it never used before and for a machine that receives a log-on and then starts one. [N2]
+      Check: [N3] T1021 Remote Services, behaviour: With a valid account the attacker logs on to other machines over SSH, SMB, RDP or WinRM and moves towards more valuable systems. [N4] This is not proof of an attack. Propose only read-only checks. Name no users, hosts or addresses.
+PASS every call is metered 1995 of 20000 tokens today
+      {'module': 'Incident brief', 'calls': 4, 'answered': 4, 'tokens': [1299, 696], 'ms': 2446, 'cost': 0.0005219700000000001, 'each': 0.00013049250000000002}
+PASS only the administrator opens the administration 
+PASS the administrator sees no events and signs nothing 
+RESULT PASS 0 failed

@@ -60,6 +60,19 @@ def matches(rows, limits, admins, new=None):
                 if len(users) >= limits["U"] and end["user"].casefold() in users:
                     yield "R-WIN-1", "T1110.003", group + [end]
                     break
+        # Kerberoasting: one account asks for RC4 tickets of many services, whose passwords it can then guess offline.
+        # Normal clients get AES tickets, and one service at a time.
+        weak = lambda e: e["code"] == 4769 and e.get("etype") == "0x17" and e.get("service") and not e["service"].endswith("$")
+        if end["vendor"] == "Windows Security" and end["user"] and weak(end) and limits.get("K", 0) > 0:
+            group = [e for e in prior("Windows Security", 60, "user") if weak(e)]
+            asked = {e["service"].casefold() for e in group}
+            if end["service"].casefold() not in asked and len(asked) + 1 >= limits["K"]:
+                yield "R-WIN-2", "T1558.003", group + [end]
+        # ARP spoofing: two hosts fight for one address. A replaced or moved machine changes the owner once.
+        if end["vendor"] == "OPNsense" and end["kind"] == "arp":
+            group = [e for e in prior("OPNsense", 60) if e["kind"] == "arp"]
+            if group:
+                yield "R-NET-2", "T1557.002", group + [end]
         if end["vendor"] == "Linux auditd" and end["user"] not in (
             None,
             "",

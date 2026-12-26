@@ -8,6 +8,8 @@ from uuid import UUID
 
 import httpx
 
+from .directory import ACCOUNT, DISABLED
+
 
 def client(name):
     url = os.environ[name + "_URL"]
@@ -153,85 +155,57 @@ class ProxmoxIsolate:
 
 
 class ADDisableUser:
+    """Sets the disabled flag of one synthetic account. The service account may write this one attribute in one OU."""
+
     intent = "disable_user"
 
-    def __init__(self, target):
-        import winrm
-
-        url = os.environ["AD_URL"]
-        if not re.fullmatch("labuser(0[1-9]|1[0-9]|20)", target) or not url.startswith(
-            "https://"
-        ):
-            raise ValueError("test users and TLS only")
+    def __init__(self, directory, target):
+        if not ACCOUNT.fullmatch(target):
+            raise ValueError("lab test accounts only")
+        self.directory = directory
         self.target = target
-        self.session = winrm.Session(
-            url,
-            auth=(os.environ["AD_ACCOUNT"], os.environ["AD_PASSWORD"]),
-            transport="ntlm",
-            server_cert_validation="validate",
-            operation_timeout_sec=10,
-            read_timeout_sec=15,
-        )
-
-    def run(self, command):
-        script = """$ErrorActionPreference='Stop'
-$ou='OU=Lab-TestUsers,'+(Get-ADDomain).DistinguishedName
-$u=Get-ADUser -SearchBase $ou -SearchScope OneLevel -Filter "SamAccountName -eq 'TARGET'"
-if (!$u -or $u.adminCount -eq 1) { throw 'OU check failed' }
-""".replace("TARGET", self.target).replace(
-            "-SearchBase", "-Properties adminCount -SearchBase"
-        )
-        result = self.session.run_ps(script + command)
-        if result.status_code:
-            raise RuntimeError("AD operation failed")
-        return result.std_out.decode().strip()
 
     def readback(self):
-        status = self.run("Write-Output $u.Enabled")
-        if status not in {"True", "False"}:
-            raise RuntimeError("ambiguous AD readback")
-        return status == "False"
+        return bool(self.directory.flags(self.target)[1] & DISABLED)
 
     def precheck(self):
-        if self.readback():
+        self.dn, self.before = self.directory.flags(self.target)
+        if self.before & DISABLED:
             raise RuntimeError("already disabled")
-        self.guid = str(UUID(self.run("Write-Output $u.ObjectGUID.Guid")))
-
-    def change(self, verb):
-        self.run(
-            f"if ($u.ObjectGUID.Guid -ne '{self.guid}') {{ throw 'User changed' }}; {verb}-ADAccount -Identity $u.ObjectGUID"
-        )
 
     def apply(self):
-        self.change("Disable")
+        self.directory.replace(self.dn, self.before, self.before | DISABLED)
 
     def rollback(self):
-        self.change("Enable")
+        dn, held = self.directory.flags(self.target)
+        if held & DISABLED:
+            self.directory.replace(dn, held, held & ~DISABLED)
         return not self.readback()
 
 
 class NftIsolate:
+    """Runs one fixed root helper on a Linux lab host over SSH. The host removes the rules by itself if the SOC is gone."""
+
     intent = "isolate_host"
 
-    def __init__(self, target):
+    def __init__(self, target, address):
         if target not in ("LIN01", "LIN02"):
             raise ValueError("Linux lab hosts only")
         self.target = target
+        self.address = str(ipaddress.IPv4Address(address))
+        self.keys = os.environ["NFT_SSH"]
 
     def run(self, verb):
         return subprocess.check_output(
             [
-                "ssh",
-                "-oBatchMode=yes",
-                "-oStrictHostKeyChecking=yes",
-                "svc-blue@" + self.target,
-                "sudo",
-                "-n",
-                "/usr/local/sbin/blue-isolate",
-                verb,
+                "ssh", "-F", "none", "-oBatchMode=yes", "-oStrictHostKeyChecking=yes", "-oConnectTimeout=5",
+                "-oIdentitiesOnly=yes", "-oHostKeyAlias=" + self.target,
+                "-oUserKnownHostsFile=" + self.keys + "/known_hosts", "-i", self.keys + "/id_ed25519",
+                "svc-blue@" + self.address, "sudo", "-n", "/usr/local/sbin/blue-isolate", verb,
             ],
-            timeout=10,
+            timeout=15,
             text=True,
+            stderr=subprocess.DEVNULL,
         ).strip()
 
     def readback(self):

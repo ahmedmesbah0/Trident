@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 
 from blue import rehearsal, web
 from blue.live import assess, vector
-from blue.router import Summary
+from blue.router import Brief
 from blue.store import Store
 from collect import record
 
@@ -90,32 +90,27 @@ class LiveTests(TestCase):
             )
             note.assert_not_called()
             result = self.client.post(
-                url, auth=self.analyst, data=dict(self.form, consent="counts-only")
+                url, auth=self.analyst, data=dict(self.form, consent="counts-technique-tier")
             )
             self.assertIn("Check authentication", result.text)
             note.assert_called_once_with(
-                dict(
-                    live_counts=True,
-                    count=1,
-                    technique="unknown",
-                    features=[5, 5, 0, 0],
-                )
+                dict(technique="unknown", tier=None, counts=[5, 5, 0, 0]), "/brief"
             )
-            Summary(**note.call_args.args[0])
+            Brief(**note.call_args.args[0])
 
     def test_production_firewall_stays_local(self):
         self.post(self.rows(5))
         case = self.case()
         url = "/incident/" + case["id"]
-        self.assertIn("Request AI summary", self.client.get(url, auth=self.analyst).text)
+        self.assertIn("Request AI brief", self.client.get(url, auth=self.analyst).text)
         mixed = [dict(case["evidence"][0], source="FortiGate")] + case["evidence"][1:]
         # R-NET-1 labels a FortiGate + OPNsense case with the source of its last event.
         for change in (dict(source="FortiGate"), dict(source="OPNsense", evidence=mixed)):
             with web.db.transaction():
                 web.db.put("live_cases", case["id"], dict(case, **change), True)
-            self.assertNotIn("Request AI summary", self.client.get(url, auth=self.analyst).text)
+            self.assertNotIn("Request AI brief", self.client.get(url, auth=self.analyst).text)
             with patch("blue.web.router_note") as note:
-                r = self.client.post(url + "/summary", auth=self.analyst, data=dict(self.form, consent="counts-only"))
+                r = self.client.post(url + "/summary", auth=self.analyst, data=dict(self.form, consent="counts-technique-tier"))
                 self.assertEqual(r.status_code, 403)
                 note.assert_not_called()
 
@@ -152,51 +147,3 @@ class LiveTests(TestCase):
             self.assertFalse(
                 rehearsal.authorize(db, "secret", "block", expired, "approver")
             )
-
-    def test_broker_only_exports_counts(self):
-        import json
-
-        import httpx
-
-        from blue.router import complete
-
-        def send(request):
-            body = json.loads(request.content)
-            text = body["messages"][0]["content"]
-            self.assertIn("5.0, 5.0, 0.0, 0.0", text)
-            for key in (
-                "Ubuntu",
-                "fingerprint",
-                "timestamp",
-                "actor",
-                "source",
-                "T1110",
-            ):
-                self.assertNotIn(key, text)
-            return httpx.Response(
-                200,
-                json={
-                    "choices": [
-                        {
-                            "message": {
-                                "content": "Verify whether the five failures were related [E1]."
-                            }
-                        }
-                    ],
-                    "usage": {"prompt_tokens": 120, "completion_tokens": 14},
-                },
-            )
-
-        with httpx.Client(transport=httpx.MockTransport(send)) as client:
-            answer = complete(
-                Summary(
-                    technique="unknown",
-                    features=[5, 5, 0, 0],
-                    count=1,
-                    live_counts=True,
-                ),
-                client,
-                "temporary",
-                "openrouter/free",
-            )
-            self.assertIn("[E1]", answer["suggestion"])

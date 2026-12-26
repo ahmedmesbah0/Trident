@@ -43,8 +43,8 @@ blue-soc)
     runtime/bin/python3 "$stage/hosts.py"
     grep -q '^OPN_URL=' response.env || { grep '^OPN_URL=' opnsense-api.env; echo OPN_CA=/opt/trident/opnsense.crt; } >> response.env
     chown root:root response.env opnsense-api.env opnsense-root.txt; chmod 600 response.env opnsense-api.env opnsense-root.txt
-    systemctl restart trident-ingest trident-web trident-syslog
-    unit trident-response "TRIDENT containment worker (approved requests only)" $'EnvironmentFile=/opt/trident/config.env\nEnvironmentFile=/opt/trident/response.env' response_worker.py
+    systemctl restart trident-ingest trident-web trident-syslog trident-router
+    unit trident-response "TRIDENT containment worker" $'EnvironmentFile=/opt/trident/config.env\nEnvironmentFile=/opt/trident/response.env' response_worker.py
     sleep 6
     for s in trident-web trident-ingest trident-syslog trident-response trident-router; do systemctl is-active -q $s || { echo "$s down"; journalctl -u $s -n 15 --no-pager; exit 1; }; done
     trap - EXIT

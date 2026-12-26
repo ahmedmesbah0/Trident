@@ -7,6 +7,7 @@ from uuid import NAMESPACE_URL, uuid5
 
 from .correlation import matches
 from .events import instant
+from .lateral import observe
 from .live import analyze
 from .store import now
 
@@ -98,6 +99,8 @@ def detect(db, event):
         notes = {
             "R-NET-1": "High-entropy queries to one parent domain preceded another DNS flow through the lab firewall.",
             "R-WIN-1": "Distinct account failures preceded a session for one affected account.",
+            "R-WIN-2": "One account asked for RC4 service tickets of several different services within a minute.",
+            "R-NET-2": "The hardware address behind one IP address changed more than once within a minute, as seen by the lab firewall.",
             "R-LIN-1": "A scheduler change preceded a different process by the same audit user.",
             "R-LIN-2": "The sudoers or non-admin privileged execution rule matched.",
         }
@@ -128,3 +131,4 @@ def detect(db, event):
         )
         db.put("live_cases", key, result)
         db.log(actor="detector", live_case=key, rule=rule)
+    observe(db, event)

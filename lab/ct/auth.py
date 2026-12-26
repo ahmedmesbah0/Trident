@@ -28,14 +28,16 @@ def login(j, line):
     msg = j.get("MESSAGE", "")
     if not isinstance(msg, str):
         return None
+    # sshd names the account and the source only in this line. The log-on graph needs both.
+    remote = re.match(r"Accepted \S+ for (\S+) from (\d+\.\d+\.\d+\.\d+) port ", msg)
     failed = "authentication failure" in msg and "pam_unix(su:auth)" in msg or msg.startswith("Failed password")
-    if not (failed or re.search(r"pam_unix\((su|sudo|sshd):session\)", msg)):
+    if not (failed or remote or re.search(r"pam_unix\((su|sudo|sshd):session\)", msg)):
         return None
     stamp = datetime.fromtimestamp(int(j["__REALTIME_TIMESTAMP"]) / 1e6, timezone.utc)
     source = re.search(r" from (\d+\.\d+\.\d+\.\d+) port ", msg)
-    return dict(vendor="Linux auth", device=HOST, timestamp_utc=stamp.isoformat(), user=j.get("_AUDIT_LOGINUID"),
+    return dict(vendor="Linux auth", device=HOST, timestamp_utc=stamp.isoformat(), user=remote[1] if remote else j.get("_AUDIT_LOGINUID"),
                 process=j.get("_EXE"), raw_log=line, code=int(j.get("PRIORITY", 0)), src_ip=source and source[1],
-                kind="failure" if failed else "session" if "session opened" in msg else "event")
+                kind="failure" if failed else "remote" if remote else "session" if "session opened" in msg else "event")
 
 
 def journal():

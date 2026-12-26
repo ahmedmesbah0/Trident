@@ -44,6 +44,23 @@ def confirmed(a, inventory):
     )
 
 
+def automatic(a, inventory, confidence, threshold):
+    """M07-02 for a case that a correlation rule opened. `confidence` is the measured precision of that rule."""
+    p = inventory.get(a["target"])
+    blocked = guard(a, p, inventory)
+    if blocked:
+        return blocked
+    if a["action"] != "restrict":
+        return "approval", "High-impact action. A person must approve."
+    if p["criticality_tier"] <= 2:
+        return "approval", "Tier 1 or 2 asset. A person must approve."
+    if confidence is None or threshold is None:
+        return "approval", "The rule has no measured precision. A person must approve."
+    if not 1 >= confidence >= threshold > 0:
+        return "approval", f"Measured precision {confidence:.2f} is below {threshold:.2f}. A person must approve."
+    return "auto", f"Reversible block on a tier {p['criticality_tier']} asset. Measured precision {confidence:.2f}, required {threshold:.2f}."
+
+
 def decide(a, threshold=None, *, inventory=None):
     p = (assets if inventory is None else inventory).get(a["target"])
     blocked = guard(a, p, inventory)
@@ -70,6 +87,7 @@ def sign(a, actor, secret, lifetime=120):
         actor=actor,
         id=uid(),
         expires=time.time() + lifetime,
+        account=a.get("account"),
         **{k: a[k] for k in ("id_alert", "target", "action", "driver", "version")},
     )
     return dict(
@@ -89,5 +107,6 @@ def consume(db, a, signed, secret):
         and t["version"] == a["version"] == "policy-1"
         and t["expires"] > time.time()
         and all(t[k] == a[k] for k in ("id_alert", "target", "action", "driver"))
+        and t.get("account") == a.get("account")
         and db.put("used", t["id"], t) == 201
     )

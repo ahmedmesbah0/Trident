@@ -1,23 +1,97 @@
-"""Fixed-destination counts broker. Accepts only validated metrics or synthetic observations."""
+"""Fixed-destination AI broker. It accepts a technique ID, a tier and counts, never text.
+
+The notes in a prompt come from the reviewed file in this package, so a caller cannot put a log line, a name or an
+address into it. An answer counts only when it cites what it was given and names no other technique."""
 
 import os
 import re
 import time
-from typing import Literal
+from typing import Annotated, ClassVar, Literal
 
 import httpx
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
+from .triage import KNOWN, TIERS, search
+
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
 
+MARK = re.compile(r"\[([EN]\d+)\]")
+
+
+class Rejected(ValueError):
+    """The provider answered and charged tokens, but the answer cannot be used."""
+
+    def __init__(self, tokens):
+        super().__init__("answer rejected")
+        self.tokens = tokens
+
+
 class Summary(BaseModel):
+    """Fixture mode only, for the synthetic observations of the demo."""
+
     model_config = ConfigDict(extra="forbid")
-    live_counts: bool = False
+    system: ClassVar[str] = "You are a SOC assistant."
     technique: Literal["T1053", "T1071.004", "T1110.003", "unknown"]
     count: int = Field(ge=1, le=12, strict=True)
     features: list[float] = Field(min_length=4, max_length=4)
+
+    def prompt(self):
+        if not all(0 <= n <= 100000 for n in self.features):
+            raise ValueError
+        return (
+            "Give a SOC analyst a concise summary of this synthetic observation, one uncertainty and one read-only verification step. No operational changes. Include every evidence marker exactly as written. Do not invent evidence. "
+            + descriptions[self.technique]
+            + f" Technique {self.technique}. Counts of failures, distinct users, DNS entropy and unusual jobs respectively: {self.features}. Chronological evidence markers: "
+            + " ".join(f"[E{i + 1}]" for i in range(self.count))
+        )
+
+    def usable(self, text):
+        return set(MARK.findall(text)) == {f"E{i + 1}" for i in range(self.count)}
+
+
+class Brief(BaseModel):
+    """One live alert (M06-04). The broker looks the notes up by itself."""
+
+    model_config = ConfigDict(extra="forbid")
+    technique: Literal[(*KNOWN, "unknown")]
+    tier: Literal[1, 2, 3, 4] | None
+    counts: list[Annotated[int, Field(ge=0, le=100000, strict=True)]] = Field(min_length=4, max_length=4)
+
+    def notes(self):
+        found = search(self.technique, self.counts)
+        texts = [f"{n['technique']} {n['name']}, {n['kind']}: {n['text']}" for n in found]
+        return texts + ([TIERS[self.tier]] if self.tier else []), {n["technique"] for n in found}
+
+    def prompt(self):
+        texts, _ = self.notes()
+        events, failures, denials, sessions = self.counts
+        sure = "A correlation rule matched this technique." if self.technique != "unknown" else "No rule matched. The technique in the notes is only a possible fit."
+        return (
+            f"[E1] One alert: {events} events, {failures} authentication failures, {denials} denied connections, {sessions} sessions. {sure}\n"
+            + "\n".join(f"[N{i + 1}] {t}" for i, t in enumerate(texts))
+        )
+
+    system: ClassVar[str] = (
+        "You help a SOC analyst. The user message holds one fact [E1] and notes [N1], [N2] and so on. Answer in your own words with exactly three lines and nothing else:\n"
+        "Seen: one sentence about the counts, ending with [E1]\n"
+        "Meaning: one or two sentences on what this could be and how important the asset is, each ending with the marker of the note it uses. Say that it is not proven.\n"
+        "Check: one or two read-only steps for this alert, each ending with the marker of the note it uses.\n"
+        "Never copy a note word for word, never repeat these instructions, and name no user, host or address."
+    )
+
+    def usable(self, text):
+        texts, techniques = self.notes()
+        marks = set(MARK.findall(text))
+        given = {f"N{i + 1}" for i in range(len(texts))}
+        named = set(re.findall(r"T\d{4}(?:\.\d{3})?", text))
+        # A parent such as T1110 is not wrong for T1110.003.
+        known = techniques | {t.split(".")[0] for t in techniques}
+        lines = [w.split(":")[0].strip() for w in text.splitlines() if w.strip()]
+        if lines != ["Seen", "Meaning", "Check"] or any(t.split(": ", 1)[-1] in text for t in texts):
+            return False  # wrong form, or a note copied as a whole
+        return "E1" in marks and marks <= given | {"E1"} and (not given or bool(marks & given)) and named <= known
 
 
 descriptions = {
@@ -38,33 +112,13 @@ def complete(data, client, key, model, provider="openrouter"):
     if not key:
         raise HTTPException(503, "API key missing")
     start = time.perf_counter()
-    refs = [f"[E{i + 1}]" for i in range(data.count)]
-    if not all(0 <= n <= 100000 for n in data.features):
-        raise ValueError
-    prompt = (
-        "Give a SOC analyst a concise summary of this synthetic observation, one uncertainty and one read-only verification step. No operational changes. Include every evidence marker exactly as written. Do not invent evidence. "
-        + descriptions[data.technique]
-        + f" Technique {data.technique}. Counts of failures, distinct users, DNS entropy and unusual jobs respectively: {data.features}. Chronological evidence markers: "
-        + " ".join(refs)
-    )
-    if data.live_counts:
-        if (
-            data.count != 1
-            or data.technique != "unknown"
-            or not all(n.is_integer() for n in data.features)
-        ):
-            raise ValueError
-        prompt = (
-            "Give one brief explanation for a SOC reviewer. The following are anonymized counts from one observation window, not proof of compromise. Cite the aggregate as [E1]. Do not infer identities or the specific trigger. Include a limitation and a read-only check. "
-            + f"Events, authentication failures, traffic denials and sessions respectively: {data.features}."
-        )
     r = (
         client.post(
             ENDPOINTS[provider],
             headers={"Authorization": "Bearer " + key},
             json={
                 "model": model,
-                "messages": [{"role": "user", "content": prompt}],
+                "messages": [{"role": "system", "content": data.system}, {"role": "user", "content": data.prompt()}],
                 "max_tokens": 300,
                 "temperature": 0,
                 # reasoning models would spend the whole token budget thinking and return no text
@@ -75,24 +129,30 @@ def complete(data, client, key, model, provider="openrouter"):
         .raise_for_status()
         .json()
     )
+    usage = [r["usage"]["prompt_tokens"], r["usage"]["completion_tokens"]]
+    if not all(type(n) is int and 0 <= n < 10**6 for n in usage):
+        raise ValueError
     candidate = r["choices"][0]["message"]["content"]
-    usage = r["usage"]
+    if isinstance(candidate, str):
+        candidate = candidate.strip()
+        half = len(candidate) // 2
+        if candidate[:half].strip() == candidate[half:].strip():
+            candidate = candidate[:half].strip()  # the free model sometimes writes its whole answer twice
     if (
         not isinstance(candidate, str)
-        or not candidate.strip()
-        or len(candidate) > 4000
-        or set(re.findall(r"\[E\d+\]", candidate)) != set(refs)
-        or not 0 <= usage["prompt_tokens"] <= 2000
-        or not 0 <= usage["completion_tokens"] <= 300
+        or not 0 < len(candidate.strip()) <= 4000
+        or usage[0] > 2000
+        or usage[1] > 300
+        or not data.usable(candidate)
     ):
-        raise ValueError
+        raise Rejected(usage)
     return dict(
         provider=provider,
         suggestion=candidate,
         model=r.get("model", model),
-        tokens=[usage["prompt_tokens"], usage["completion_tokens"]],
+        tokens=usage,
         ms=round((time.perf_counter() - start) * 1000),
-        prompt="aggregate-1",
+        prompt="brief-3" if isinstance(data, Brief) else "aggregate-1",
     )
 
 
@@ -100,6 +160,7 @@ def route(data, client):
     first = os.getenv("AI_PROVIDER", "openrouter").lower()
     if first not in ENDPOINTS:
         raise HTTPException(503, "External AI disabled")
+    spent, start = [0, 0], time.perf_counter()
     for provider in (first, "gemini" if first == "openrouter" else "openrouter"):
         key = os.getenv(provider.upper() + "_API_KEY")
         model = os.getenv(provider.upper() + "_MODEL") or (
@@ -108,7 +169,11 @@ def route(data, client):
         if not key or not model:
             continue
         try:
-            return complete(data, client, key, model, provider)
+            answer = complete(data, client, key, model, provider)
+            answer["tokens"] = [a + b for a, b in zip(spent, answer["tokens"])]
+            return answer
+        except Rejected as exc:
+            spent = [a + b for a, b in zip(spent, exc.tokens)]
         except (
             ValueError,
             TypeError,
@@ -118,10 +183,11 @@ def route(data, client):
             httpx.HTTPError,
         ):
             continue
-    raise HTTPException(503, "No validated provider response")
+    raise HTTPException(503, dict(error="No validated provider response", tokens=spent, ms=round((time.perf_counter() - start) * 1000)))
 
 
 @app.post("/summary")
-def summary(data: Summary):
+@app.post("/brief")
+def summary(data: Brief | Summary):
     with httpx.Client(trust_env=False) as client:
         return route(data, client)

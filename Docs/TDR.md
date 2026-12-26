@@ -59,7 +59,7 @@ Lab-only RFC1918 addresses are already enforced by `collect.py listen()`.
 | ML | scikit-learn Isolation Forest + nearest-neighbor novelty | blue-soc | exists | `REPO TELEMETRY.md` |
 | LLM broker | `blue/router.py` → OpenRouter or Gemini (counts only), then local template | blue-soc | exists | `REPO`, `OQ-01` |
 | Response lab | Docker endpoint/sender/control + nftables | blue-soc | exists, verified locally | `REPO LIVE.md` |
-| Real drivers | FortiGate REST, OPNsense API, Proxmox API, WinRM/AD, SSH/nftables | blue-soc | **to build** | `M07-01`, `OQ-03` |
+| Real drivers | OPNsense API, LDAPS/AD, SSH/nftables. FortiGate REST and Proxmox API in code only | blue-soc | live | `M07-01`, `OQ-03` |
 | Optional glue | n8n (approvals/alerts only) | blue-soc | optional | `POLICY` |
 
 ## 4. Design decisions (ADRs — report needs 3–4, `REPO plan/plans.md`)
@@ -78,6 +78,7 @@ Lab-only RFC1918 addresses are already enforced by `collect.py listen()`.
 
 ### ADR-3 Response safety
 - First-match decision table (`REPO plan/tests.md`): protected → deny; stale/uncertain → hold; Tier 1–2 or high impact → signed single-use approval; Tier 3–4 reversible + score ≥ threshold → auto, verify, auto-rollback on TTL.
+- The score is the measured precision of the rule on the labelled lab runs, (TP + 1) / (TP + FP + 2), in `evaluation-rules.json`. The threshold is 0.90. The anomaly model and the log-on graph never start an action.
 - `isolate_host` and `disable_user` are always high impact → always approval.
 - Driver ACK is never proof; an independent probe must confirm (`REPO implementation.md` step 5).
 
@@ -152,9 +153,11 @@ Exercise tags live in a separate table keyed by `event_id` (`M01-03`).
 |---|---|---|---|
 | R-NET-1 | S1 | ≥ N DNS queries with entropy > E to one parent domain in 60 s, AND matching flows on 2nd firewall | T1071.004 |
 | R-WIN-1 | S2 | 4625 from one src_ip to ≥ U distinct users in 60 s, then 4624 for one of them within 10 min | T1110.003 |
-| R-WIN-2 | optional | 4769 with encryption 0x17 for ≥ K SPNs from one account in 60 s | T1558.003 |
+| R-WIN-2 | self-test | 4769 with encryption 0x17 for ≥ K SPNs from one account in 60 s | T1558.003 |
 | R-LIN-1 | S3 | audit key `cron` or `systemd` change, then new process by same auid within 10 min | T1053.003 |
 | R-LIN-2 | S3 | sudoers change or `rootcmd` by non-admin auid | T1548.003 |
+| R-NET-2 | self-test | the lab firewall sees the hardware address of one IP change more than once in 60 s | T1557.002 |
+| G-LAT-1 | self-test | log-on graph: one account takes several new paths between hosts in 10 min, score of 0.80 or more | T1021 |
 
 N, E, U, K are thresholds chosen on validation data, then frozen (`REPO tests.md`).
 ML features (numeric only): event count, auth failures, distinct users, denials, DNS entropy (max/mean), process starts, registry/WMI count, sessions — 60 s windows per source (`REPO LIVE.md`).
@@ -167,7 +170,9 @@ XAI record (`M06-03`): alert_id, rule matches, feature values vs. baseline, top 
 - Compare rules-only, ML-only, combined; sweep ≥3 thresholds; pick best recall within a stated FP budget (current code uses 5%).
 - Formulas: Precision TP/(TP+FP), Recall TP/(TP+FN), F1 2TP/(2TP+FP+FN), Accuracy (TP+TN)/N, FPR FP/(FP+TN).
 
-### 5.7 M07 Drivers (to build)
+### 5.7 M07 Drivers
+
+Live: OPNsense block, nftables isolate on LIN02, Active Directory disable. The FortiGate and Proxmox drivers exist in code and are not connected.
 
 Common interface (extends `blue/drivers.py`):
 
@@ -186,7 +191,7 @@ class Driver:
 | `block_ip` | OPNsense | API: add IP to an alias table referenced by a block rule | remove from alias | low |
 | `isolate_host` | Proxmox | API token, `PUT /api2/json/nodes/{node}/qemu/{vmid}/config` with `netN=...,link_down=1` | `link_down=0` | high → approval |
 | `isolate_host` | Linux nftables | SSH, dedicated table `blue_isolate` (same as current Docker lab) | delete table | high → approval |
-| `disable_user` | AD | WinRM, `Disable-ADAccount` limited to OU `Lab-TestUsers` | `Enable-ADAccount` | high → approval |
+| `disable_user` | AD | LDAPS, one bit of `userAccountControl`, right limited to OU `Lab-TestUsers`. Stops new log-ons, not open sessions | same bit back | high → approval |
 
 Least privilege:
 - FortiGate API user: custom admin profile with **address read-write**, **policy read**; trusted host = blue-soc /32 only.

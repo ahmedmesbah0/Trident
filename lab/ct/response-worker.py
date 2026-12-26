@@ -1,13 +1,16 @@
-"""blue-soc only. The single process that holds the OPNsense credential. Executes approved containment requests.
+"""blue-soc only. The single process that holds the driver credentials. Starts playbooks and executes approved requests.
 
-It repeats every policy check, so a compromised console cannot make it act without a valid approver signature."""
-import hmac, json, os, secrets, sys, time
+It repeats every policy check. A high-impact action needs a valid approver signature. An automatic block needs a rule
+that still holds on the stored evidence, a tier 3 or 4 host on the list, and no pause."""
+import hmac, json, os, secrets, socket, sys, threading, time
+from contextlib import contextmanager
 sys.path.insert(0, "/opt/trident")
 os.chdir("/opt/trident")
 import dns_probe
 import httpx
 from blue import containment
-from blue.drivers_live import OPNsenseBlock, client
+from blue.directory import Directory, may_log_on
+from blue.drivers_live import ADDisableUser, NftIsolate, OPNsenseBlock, client
 from blue.profiles import lookup
 from blue.store import Store
 
@@ -36,23 +39,67 @@ def agent(target):
     return None
 
 
-def probe(target):
-    return lambda: (agent(target), dns_probe.ask("10.41.20.1"))
+def path(address, port):
+    """Can the SOC open this port? A refusal also proves the path. Used where the host itself is cut off from everything."""
+    try:
+        socket.create_connection((address, port), 3).close()
+        return True
+    except ConnectionRefusedError:
+        return True
+    except OSError:
+        return False
 
 
-def step(states, act):
-    with db.transaction():
-        rows = [r for r in db.all(containment.KIND) if r["state"] in states]
-    for row in rows:
-        target = containment.inventory()[row["target"]]
+@contextmanager
+def tools(row, target):
+    """The driver of one action, and its probe: (target, control)."""
+    if row["action"] == "disable":
+        control = "labuser20" if row["account"] != "labuser20" else "labuser19"
+        yield ADDisableUser(Directory(), row["account"]), lambda: (may_log_on(row["account"], row["ip"]), may_log_on(control, row["ip"]))
+    elif row["action"] == "isolate":
+        grc = httpx.URL(os.environ["GRC_URL"])
+        yield NftIsolate(row["device"], row["ip"]), lambda: (path(row["ip"], 18050), path(grc.host, grc.port or 443))
+    else:
         with client("OPN") as api:
-            act(row, OPNsenseBlock(api, row["ip"]), probe(target))
+            yield OPNsenseBlock(api, row["ip"]), lambda: (agent(target), dns_probe.ask("10.41.20.1"))
+
+
+def act(row, how):
+    target = containment.inventory()[row["target"]]
+    try:
+        with tools(row, target) as (driver, probe):
+            how(row, driver, probe)
+    except Exception as exc:  # no driver, no action. The row says so instead of waiting forever.
+        print(row["id"], type(exc).__name__, exc, flush=True)
+        with db.transaction():
+            stored = db.get(containment.KIND, row["id"])
+        if stored["state"] == "approved":
+            containment.save(db, stored, state="failed", error=type(exc).__name__)
+
+
+def approved(row, driver, probe):
+    containment.run(db, row, driver, probe, profile, containment.inventory(), SECRET)
+
+
+def waiting(*states):
+    with db.transaction():
+        return [r for r in db.all(containment.KIND) if r["state"] in states]
 
 
 if __name__ == "__main__":
-    step(("applying", "active", "reconcile"), lambda row, driver, p: containment.recover(db, row, driver, p))
+    for row in waiting("applying", "active", "reconcile"):
+        act(row, lambda row, driver, probe: containment.recover(db, row, driver, probe))
     print("ready", flush=True)
+    limits = json.loads(os.getenv("RULE_LIMITS") or "{}")
+    admins = set(filter(None, os.getenv("ADMIN_AUIDS", "").split(",")))
+    busy = {}  # one action at a time for each target, so two actions never disturb each other's probes
     while True:
-        step(("approved",), lambda row, driver, p: containment.run(
-            db, row, driver, p, profile, containment.inventory(), SECRET))
+        try:
+            containment.plan(db, profile, containment.inventory(), limits, admins)
+            for row in waiting("approved"):
+                if row["target"] not in busy or not busy[row["target"]].is_alive():
+                    busy[row["target"]] = threading.Thread(target=act, args=(row, approved))
+                    busy[row["target"]].start()
+        except Exception as exc:  # a locked database or a missing GRC must not stop the rollback of the others
+            print("loop", type(exc).__name__, exc, flush=True)
         time.sleep(2)

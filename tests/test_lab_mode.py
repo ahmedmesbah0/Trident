@@ -244,9 +244,7 @@ class Lab(unittest.TestCase):
         self.assertFalse(verified("isolate_host", None, False))
 
     def test_provider_order(self):
-        data = Summary(
-            live_counts=True, count=1, features=[2, 1, 0, 1], technique="unknown"
-        )
+        data = Summary(count=1, features=[2, 1, 0, 1], technique="unknown")
         for first in ("gemini", "openrouter"):
             calls = []
 

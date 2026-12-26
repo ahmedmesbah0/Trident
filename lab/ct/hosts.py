@@ -11,10 +11,17 @@ HOSTS = {  # name: address, role, tier (tier must equal the GRC registry)
     "WS01": ("10.41.20.31", "client", 3),
     "DC01": ("10.41.20.10", "dc", 1),
 }
-# Hosts the response policy knows. Only LIN01 has a probe, so only LIN01 can really be blocked.
-TARGETS = ("LIN01", "DC01")
-# Reviewed limits for the correlation rules: U = distinct accounts sprayed in 60 s, N = DNS queries, E = name entropy.
-LIMITS = {"U": 5, "N": 20, "E": 3.5}
+# Hosts the response policy knows and what can be done there. An action needs a driver and a probe on that host.
+# On DC01 only a synthetic account can be disabled. The server itself is protected and every request for it is refused.
+TARGETS = {"LIN01": ["block_ip"], "LIN02": ["block_ip", "isolate_host"], "DC01": ["disable_user"]}
+# Tier 3 hosts a rule may block without a person. Remove the hosts to turn the automatic tier off.
+AUTO = {"hosts": ["LIN01", "LIN02"], "ttl": 60, "per_hour": 6}
+# Reviewed limits for the correlation rules: U = distinct accounts sprayed in 60 s, N = DNS queries, E = name entropy,
+# K = services whose RC4 tickets one account asked for in 60 s.
+LIMITS = {"U": 5, "N": 20, "E": 3.5, "K": 3}
+# The lab uses a free model. This public price of the paid variant shows what the same work would cost (openrouter.ai, 2026-12-26).
+PRICE = {"name": "nvidia/nemotron-3.5-super-vl", "in": 0.15, "out": 0.47}  # USD per million tokens
+TOKENS = 20000  # external AI tokens per UTC day, until the administrator sets another limit in the console
 
 
 def asset(name):
@@ -24,14 +31,17 @@ def asset(name):
 def settings():
     return {
         "ASSET_MAP": {k: asset(n) for n, (ip, _, _) in HOSTS.items() for k in (n, ip)},
-        "RESPONSE_TARGETS": {n: dict(asset=asset(n), ip=ip, role=role, criticality_tier=tier) for n, (ip, role, tier) in HOSTS.items() if n in TARGETS},
+        "RESPONSE_TARGETS": {n: dict(asset=asset(n), ip=ip, role=role, criticality_tier=tier, can=TARGETS[n]) for n, (ip, role, tier) in HOSTS.items() if n in TARGETS},
+        "AUTO_RESPONSE": AUTO,
         "RULE_LIMITS": LIMITS,
+        "AI_PRICE": PRICE,
+        "AI_DAILY_TOKENS": TOKENS,
     }
 
 
 if __name__ == "__main__":
     path = Path(sys.argv[1] if len(sys.argv) > 1 else "/opt/trident/config.env")
-    lines = [l for l in path.read_text().splitlines() if not re.match("(ASSET_MAP|RESPONSE_TARGETS|RULE_LIMITS)=", l)]
+    lines = [l for l in path.read_text().splitlines() if not re.match("(ASSET_MAP|RESPONSE_TARGETS|RULE_LIMITS|AUTO_RESPONSE|AI_PRICE|AI_DAILY_TOKENS)=", l)]
     lines += [f"{k}='{json.dumps(v, separators=(',', ':'))}'" for k, v in settings().items()]
     path.write_text("\n".join(lines) + "\n")  # keeps owner and mode
     print("hosts", ", ".join(HOSTS))

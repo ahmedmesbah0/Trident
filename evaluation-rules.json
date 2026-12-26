@@ -1,0 +1,27 @@
+{
+ "source": "T-0020",
+ "windows": 276,
+ "threshold": 0.9,
+ "rules": {
+  "R-LIN-1": {
+   "tp": 25,
+   "fp": 5,
+   "confidence": 0.812
+  },
+  "R-LIN-2": {
+   "tp": 11,
+   "fp": 0,
+   "confidence": 0.923
+  },
+  "R-NET-1": {
+   "tp": 21,
+   "fp": 0,
+   "confidence": 0.957
+  },
+  "R-WIN-1": {
+   "tp": 20,
+   "fp": 0,
+   "confidence": 0.955
+  }
+ }
+}

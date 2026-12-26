@@ -3,36 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ views[view] }} · TRIDENT Blue</title>
-<style>
-:root{color-scheme:dark;--bg:#091119;--panel:#101c28;--line:#223342;--text:#edf4fa;--muted:#99afc2;--mint:#55dfc3;--blue:#87baff;--gold:#f3c075;--red:#ff9090}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
-a{color:var(--mint);text-decoration:none}a:hover{text-decoration:underline}button,input,select,.btn{font:inherit;background:#152434;border:1px solid #304657;border-radius:7px;padding:8px 13px;color:var(--text);cursor:pointer}input{cursor:text;min-width:100px;flex:1}button:hover,.btn:hover{border-color:var(--mint);text-decoration:none}a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var(--mint)}
-svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
-aside{position:fixed;inset:0 auto 0 0;width:211px;background:#0c1621;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:25px 15px;overflow:auto}
-.logo{display:flex;gap:11px;align-items:center;padding:0 9px;font-size:18px;font-weight:750;letter-spacing:2px}.logo svg{height:36px;width:32px;color:var(--mint);stroke-width:2.1;flex:none}.logo small{display:block;font:500 10px/1.2 "Segoe UI",sans-serif;letter-spacing:1.6px;text-transform:uppercase;margin-top:3px}
-nav{margin:28px 0;display:grid;gap:3px}nav a{display:flex;align-items:center;gap:13px;border-radius:7px;padding:9px 13px;font-weight:550;color:#aac0d3}nav a:hover,nav a[aria-current]{background:#163139;color:var(--mint);text-decoration:none}
-aside footer{margin-top:auto;padding:17px 10px 0;border-top:1px solid var(--line)}
-main{margin-left:211px;padding:28px clamp(20px,3vw,54px) 50px;max-width:1800px}
-h1,h2,h3,p{margin:0}h1{font-size:30px;letter-spacing:-.9px}h2{font-size:16px;letter-spacing:-.2px}h3{font-size:14px}p,.muted,small{color:var(--muted)}small{font-size:12px}header,.row,.line,.actions,form{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.row,.line{justify-content:space-between}header{margin-bottom:24px}
-.label{font:600 11px/1.5 "Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted)}.accent{color:var(--mint)}.mono,time,code{font:12px/1.6 Consolas,monospace}
-.cards,.split{display:grid;gap:16px;margin-bottom:16px}.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.split{grid-template-columns:1.7fr 1fr;align-items:start}
-section,.card{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:20px;min-width:0}main>section{margin-bottom:16px}
-.card b{font-size:32px;letter-spacing:-1px;display:block;margin:7px 0 1px}.card svg{color:var(--color);background:color-mix(in srgb,var(--color) 10%,transparent);width:31px;height:31px;padding:6px;border-radius:8px}
-.pill{font-size:12px;color:var(--muted);padding:3px 9px;border-radius:20px;background:#1d2b39;white-space:nowrap;display:inline-flex;align-items:center;gap:7px}.pill:before{content:"";height:6px;width:6px;background:currentColor;border-radius:50%}.Recent,.session,.resolved,.benign,.restored{background:#103731;color:var(--mint)}.Quiet,.investigating,.approval,.approved,.applying,.active{color:var(--gold);background:#352e24}.failure,.open,.denied,.refused,.failed,.reconcile{background:#372432;color:var(--red)}
-.line{border-bottom:1px solid var(--line);padding:15px 0;gap:7px}.line:last-child{border:0}.line small{display:block;margin-top:3px}.switch{display:flex;background:#0b1621;padding:3px;border-radius:6px}.switch a{padding:3px 10px;color:var(--muted);font-size:12px;border-radius:4px}.switch .on{background:#21404a;color:var(--mint)}
-.graph{height:142px;display:flex;position:relative;align-items:end;padding-top:6px;margin:26px 0 8px 23px;background:repeating-linear-gradient(to top,var(--line) 0 1px,transparent 1px 50%)}
-.graph>small{position:absolute;right:calc(100% + 7px)}.bar{height:100%;display:flex;align-items:end;flex:1;justify-content:center;position:relative}
-.bar i{display:block;width:69%;max-width:30px;background:linear-gradient(#65e6ca,#22988b);border-radius:4px 4px 0 0}.bar:hover{background:#ffffff09}.bar:hover:after,.bar:focus:after{content:attr(aria-label);position:absolute;bottom:74%;z-index:2;white-space:nowrap;background:#030a11;padding:6px;border-radius:5px;font-size:12px}.bar:last-child:after{right:0}
-.table{overflow:auto;margin:12px -20px -12px}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-size:13px}
-td,th{padding:11px 20px;border-top:1px solid var(--line)}th{background:#0e1924;color:var(--muted);font-size:11px;letter-spacing:.8px;text-transform:uppercase}tbody tr:hover{background:#192a39}
-details{white-space:normal}summary{cursor:pointer;color:var(--mint);font-weight:500}pre{font:12px/1.6 Consolas,monospace;background:var(--bg);padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;max-width:520px;max-height:260px;overflow:auto}
-.empty{padding:24px 0;color:var(--muted)}.empty b{display:block;color:var(--text);margin-bottom:5px}.rule{margin-top:14px;padding:14px;background:#0b1621;border-radius:7px}.rule p{margin-top:4px}
-form{margin:14px 0}.pages{padding-top:26px}.primary{color:#071c1b;background:var(--mint);font-weight:650}.primary:hover{background:#85eedb}
-@media(max-width:1100px){.cards{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}}
-@media(max-width:850px){aside{position:static;width:auto;padding:13px 15px 0;border-bottom:1px solid var(--line)}nav{margin:12px 0;display:flex;overflow:auto}nav a{white-space:nowrap;padding:8px 11px;gap:6px}aside footer{display:none}main{margin:0;padding:18px 14px}h1{font-size:25px}.cards,.split{gap:10px}.card{padding:12px}.card svg{display:none}.card b{font-size:25px}header{margin-bottom:15px}form>*{max-width:100%}.bar:after{display:none}}
-</style></head>
+{% include "theme.html" %}</head>
 <body>
-{% set icons={'overview':'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','events':'M2 12h5l3-9 4 18 3-9h5','incidents':'M12 3 2 21h20L12 3z M12 9v5 M12 17v.3','network':'M9 3h6v5H9z M3 16h6v5H3z M15 16h6v5h-6z M12 8v4 M6 16v-4h12v4','sources':'M3 4h18v6H3z M3 14h18v6H3z M7 7h1 M7 17h1','reports':'M4 20V4 M4 20h17 M9 15v-4 M14 15V5 M19 15V8','session':'M4 12h13 M12 7l5 5-5 5 M16 3h5v18h-5','detection':'M4 20V4 M4 20h17 M8 16l3-4 3 2 5-8','mitre':'M3 5h4v4H3z M10 5h4v4h-4z M17 5h4v4h-4z M3 12h4v4H3z M10 12h4v4h-4z M10 19h4v2h-4z','ai':'M12 3v3 M12 18v3 M3 12h3 M18 12h3 M7 7h10v10H7z M10 10h4v4h-4z','response':'M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3z M9 12l2 2 4-4','settings':'M4 7h10 M18 7h2 M4 17h2 M10 17h10 M16 5v4 M8 15v4','refresh':'M20 10a8 8 0 1 0-1 7 M20 4v6h-6'} %}
+{% set icons={'overview':'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','events':'M2 12h5l3-9 4 18 3-9h5','incidents':'M12 3 2 21h20L12 3z M12 9v5 M12 17v.3','network':'M9 3h6v5H9z M3 16h6v5H3z M15 16h6v5h-6z M12 8v4 M6 16v-4h12v4','sources':'M3 4h18v6H3z M3 14h18v6H3z M7 7h1 M7 17h1','reports':'M4 20V4 M4 20h17 M9 15v-4 M14 15V5 M19 15V8','session':'M4 12h13 M12 7l5 5-5 5 M16 3h5v18h-5','detection':'M4 20V4 M4 20h17 M8 16l3-4 3 2 5-8','mitre':'M3 5h4v4H3z M10 5h4v4h-4z M17 5h4v4h-4z M3 12h4v4H3z M10 12h4v4h-4z M10 19h4v2h-4z','movement':'M5 5h.01 M19 7h.01 M12 19h.01 M5 5l14 2-7 12z','ai':'M12 3v3 M12 18v3 M3 12h3 M18 12h3 M7 7h10v10H7z M10 10h4v4h-4z','response':'M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3z M9 12l2 2 4-4','settings':'M4 7h10 M18 7h2 M4 17h2 M10 17h10 M16 5v4 M8 15v4','refresh':'M20 10a8 8 0 1 0-1 7 M20 4v6h-6'} %}
 {% macro icon(k) %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{icons[k]}}"/></svg>{% endmacro %}
 {% macro status(s) %}<span class="pill {{s}}">{{s|capitalize}}</span>{% endmacro %}
 <aside><div class="logo"><svg viewBox="0 0 28 32"><path d="M14 29V3m-3 4 3-5 3 5M3 5v7q0 7 11 9 11-2 11-9V5M1 9l2-5 4 4m14 0 4-4 2 5"/></svg><div>TRIDENT<small>Blue team SOC</small></div></div>
@@ -62,7 +35,7 @@ form{margin:14px 0}.pages{padding-top:26px}.primary{color:#071c1b;background:var
 {% for c in (active[:4] if view=='overview' else cases) %}
 <div class="line"><div><a href="/incident/{{c.id}}">{{c.title}}</a><small>{{c.source}} · {{c.latest}} · Score {{c.score}}{% if c.technique %} · {{c.technique}}{% endif %}</small></div>{{status(c.state)}}</div>
 {% else %}<p style="margin-top:9px">No {{'active ' if view=='overview'}}incidents. Review starts at a score of 0.80 or a matching correlation rule.</p>{% endfor %}
-{% if view=='incidents' %}<div class="rule">Incident review<p>Open an incident for its evidence, local explanation and review actions. Scores are not probabilities. Containment needs an analyst request and a separate approver. Nothing is blocked automatically.</p></div>{% endif %}</section>
+{% if view=='incidents' %}<div class="rule">Incident review<p>Open an incident for its evidence, local explanation and review actions. Scores are not probabilities. A rule with a high measured precision may block a tier 3 or 4 host for a short time. Everything else needs a separate approver.</p></div>{% endif %}</section>
 {% endif %}
 {% if view in ('events','overview','network') %}
 <section><div class="row"><h2>{{'Recent events' if view=='overview' else 'Matching events'}}</h2>{% if view=='overview' %}<a href="/telemetry?view=events">Explore all →</a>{% else %}<small>{{total}} matching</small>{% endif %}</div>
@@ -114,7 +87,7 @@ document.querySelector('#download').onclick=()=>{
 <div class="table"><table><thead><tr><th>Layer</th><th>TP</th><th>TN</th><th>FP</th><th>FN</th><th>Precision</th><th>Recall</th><th>F1</th><th>Accuracy</th><th>FPR</th></tr></thead><tbody>{{cmrow('Rules',L.held_out.rules)}}{{cmrow('Model',L.held_out.ml)}}{{cmrow('Rules or model',L.held_out.combined)}}{{cmrow('Running on the SOC now',L.held_out.live_soc)}}</tbody></table></div>
 <h3 style="margin-top:18px">Rules or model, by platform</h3><div class="table"><table><thead><tr><th>Layer</th><th>TP</th><th>TN</th><th>FP</th><th>FN</th><th>Precision</th><th>Recall</th><th>F1</th><th>Accuracy</th><th>FPR</th></tr></thead><tbody>{% for name,parts in L.by_platform.items() %}{{cmrow(name|capitalize,parts.combined)}}{% endfor %}</tbody></table></div>
 <h3 style="margin-top:18px">What was caught</h3><div class="table"><table><thead><tr><th>Activity</th><th>Kind</th><th>Windows</th><th>Rules</th><th>Model</th><th>Either</th></tr></thead><tbody>{% for name,v in L.by_variant.items() %}<tr><td>{{name|replace('/',', ')|replace('_',' ')}}</td><td>{{'Harmful' if v.harmful else 'Harmless'}}</td><td>{{v.windows}}</td><td>{{v.rules|int}}</td><td>{{v.ml|int}}</td><td>{{v.combined|int}}</td></tr>{% endfor %}</tbody></table></div>
-<div class="rule">Reading the table<p>A harmful row should reach its number of windows, a harmless row should stay at 0. The model is trained on harmless windows only and never sees a label, a run name or a user name. An alert opens a case for a person. It never starts a block by itself.</p></div></section>{% endif %}
+<div class="rule">Reading the table<p>A harmful row should reach its number of windows, a harmless row should stay at 0. The model is trained on harmless windows only and never sees a label, a run name or a user name. The model only opens a case for a person. Only a rule can start an automatic block, see Response.</p></div></section>{% endif %}
 {% if not evaluation %}<section><div class="empty"><b>No evaluation results deployed</b>Copy evaluation-v2.json next to the blue package to show detection quality.</div></section>{% else %}
 <section><h2>Synthetic test set</h2><p>Generated windows, scored offline with the frozen threshold {{evaluation.threshold}}. This is a fixture evaluation, not live telemetry. 120 attack and 120 benign windows per model.</p>
 {% for name,parts in evaluation.test.items() %}<h3 style="margin-top:18px">{{name}}</h3><div class="table"><table><thead><tr><th>Layer</th><th>TP</th><th>TN</th><th>FP</th><th>FN</th><th>Precision</th><th>Recall</th><th>F1</th><th>Accuracy</th><th>FPR</th></tr></thead><tbody>
@@ -131,18 +104,36 @@ document.querySelector('#download').onclick=()=>{
 <section><h2>Response policy</h2><p>Code in blue/policy.py decides what may run without a human. Each decision is explained and recorded.</p>
 {% for title,body in [('Denied','Protected or out-of-lab assets, and assets outside the lab roles.'),('Held for review','Unknown intent, stale or mismatched asset profile, missing corroboration, uncertain brief, or no validated threshold.'),('Needs human approval','Tier 1 or 2 assets, and every action other than a reversible restriction (isolate host, disable account). A signed single-use approval is required.'),('Automatic','Only a reversible restriction on a tier 3 or 4 asset, with a fresh GRC profile, corroborated evidence and confidence at or above the validated threshold.')] %}
 <div class="line"><div><b>{{title}}</b><small>{{body}}</small></div>{{status('open' if title=='Denied' else 'investigating' if title!='Automatic' else 'resolved')}}</div>{% endfor %}
-<div class="rule">Drivers in this deployment<p>{% if containable %}OPNsense blocking is connected for {{containable|join(', ')}}, always with human approval, a time limit and automatic rollback. The console holds no firewall credential.{% else %}No containment target is configured here.{% endif %} FortiGate, Active Directory and Proxmox drivers exist in code and are not connected. The labelled lab runs still show false alarms from the running scorer, so the automatic tier stays off.</p></div></section>
-<section><h2>Containment requests</h2><p>The block is counted as working only when the contained host loses the path and a control host keeps it.</p>
+<div class="rule">Drivers in this deployment<p>{% for what,hosts in reach.items() if hosts %}{{what}}: {{hosts|join(', ')}}. {% else %}No containment target is configured here. {% endfor %}Every action has a time limit and an automatic rollback. The console holds no driver credential. The FortiGate and Proxmox drivers exist in code and are not connected.</p></div></section>
+<section><div class="row"><h2>Automatic tier</h2>{{status('approval' if automatic.paused or not automatic.hosts else 'resolved')|replace('Approval','Off' if not automatic.hosts else 'Paused')|replace('Resolved','On')}}</div>
+<p>{% if automatic.hosts %}A rule may block {{automatic.hosts|join(' or ')}} on OPNsense by itself for {{automatic.ttl}} s, at most {{automatic.per_hour}} times an hour.{% else %}Not enabled on this server.{% endif %} The rule needs a measured precision of {{automatic.threshold}} or more. Other actions always wait for a person.</p>
+{% if automatic.rules %}<div class="table"><table><thead><tr><th>Rule</th><th>True alarms</th><th>False alarms</th><th>Precision used</th><th>Block</th></tr></thead><tbody>{% for name,v in automatic.rules.items() %}<tr><td>{{name}}</td><td>{{v.tp}}</td><td>{{v.fp}}</td><td>{{'%.3f'|format(v.confidence)}}</td><td>{{'Automatic' if v.confidence>=automatic.threshold else 'After approval'}}</td></tr>{% endfor %}</tbody></table></div>
+<small style="display:block;margin-top:18px">Counted on {{automatic.windows}} labelled windows of this lab. Precision used is (TP + 1) / (TP + FP + 2), so a rule with few examples stays low.</small>{% endif %}
+{% if actor=='approver' and automatic.hosts %}<form method="post" action="/containment/automatic/{{'resume' if automatic.paused else 'pause'}}"><input type="hidden" name="csrf" value="{{csrf}}"><button>{{'Resume automatic response' if automatic.paused else 'Pause automatic response'}}</button></form>{% endif %}</section>
+<section><h2>Containment requests</h2><p>An action counts as working only when its target loses the path or the log-on and a control keeps it.</p>
 {% macro seen(x) %}{{'Reachable' if x is true else 'Blocked' if x is false else 'Unknown'}}{% endmacro %}
-{% for r in containments[:20] %}<div class="rule"><div class="row"><b>Block {{r.device}} · {{r.ip}} on {{r.driver}}</b>{{status(r.state)}}</div>
+{% for r in containments[:20] %}<div class="rule"><div class="row"><b>{{r.intent|default('block_ip')|replace('_',' ')|capitalize}} · {{r.account or r.device}} · {{r.ip}} on {{r.driver}}{% if r.mode=='automatic' %} · automatic{% endif %}</b>{{status(r.state)}}</div>
 <p>{{r.technique}} · tier {{r.tier}} · {{r.ttl}} s limit · requested by {{r.requested_by}} {{r.requested_at[:19]}}{% if r.decided_by %} · decided by {{r.decided_by}} {{r.decided_at[:19]}}{% endif %}</p>
 <p><a href="/incident/{{r.case}}">{{r.title}}</a> · {{r.reason}}</p><p>{{r.policy}}{% if r.error %} · {{r.error}}{% endif %}</p>
 {% if r.before %}<div class="table"><table><thead><tr><th>Probe</th><th>Before</th><th>During</th><th>After</th></tr></thead><tbody>
-{% for label,i in [(r.device,0),('Control host',1)] %}<tr><td>{{label}}</td>{% for phase in ('before','during','after') %}<td>{{seen(r[phase][i]) if r[phase] else '—'}}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% endif %}
+{% for label,i in [(r.account or r.device,0),('Control account' if r.account else 'Control host',1)] %}<tr><td>{{label}}</td>{% for phase in ('before','during','after') %}<td>{{seen(r[phase][i]) if r[phase] else '—'}}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% endif %}
 {% if r.incident %}<small>Sent to GRC · revision {{r.incident.revision}} · detect {{r.incident.mttd_sec}} s · contain {{r.incident.mttc_sec}} s · recover {{r.incident.mttr_sec if r.incident.mttr_sec is not none else 'pending'}} s</small>{% endif %}
 {% if r.state=='approval' and actor=='approver' %}{% for vote in ('approve','deny') %}<form method="post" action="/containment/{{r.id}}/{{vote}}"><input type="hidden" name="csrf" value="{{csrf}}"><button{% if vote=='approve' %} class="primary"{% endif %}>{{vote|capitalize}}</button></form>{% endfor %}{% endif %}
 {% if r.state=='active' %}<form method="post" action="/containment/{{r.id}}/release"><input type="hidden" name="csrf" value="{{csrf}}"><button>Release now</button></form>{% endif %}</div>
-{% else %}<div class="empty"><b>No requests</b>An analyst opens an alert, takes it into investigation, then requests containment there.</div>{% endfor %}</section>
+{% else %}<div class="empty"><b>No requests</b>A rule proposes an action for its case, or an analyst takes an alert into investigation and requests one there.</div>{% endfor %}</section>
+{% endif %}
+{% if view=='movement' %}
+<section><h2>Who logs on from where to where</h2><p>Every arrow is a remote log-on of one account. The graph learns paths that are not part of a case. An account that takes several new paths within ten minutes opens a case with the technique T1021.</p>
+{% set colour={'known':'#6f8ba1','new':'#f3c075','case':'#ff9090'} %}
+{% if graph.lines %}<svg class="net" viewBox="0 0 640 400" role="img" aria-label="Log-on graph with {{graph.hosts|length}} hosts and {{graph.lines|length}} paths. The table below has the same data.">
+<defs>{% for name,c in colour.items() %}<marker id="tip-{{name}}" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z" fill="{{c}}" stroke="none"/></marker>{% endfor %}</defs>
+{% for x in graph.arrows %}<path d="{{x.d}}" stroke="{{colour[x.state]}}" stroke-width="2"{% if x.state=='new' %} stroke-dasharray="6 5"{% endif %} marker-end="url(#tip-{{x.state}})"><title>{{x.src}} to {{x.dst}} · {{x.users|join(', ')}} · {{x.state}}</title></path>{% endfor %}
+{% for h in graph.points %}<g><circle cx="{{h.x}}" cy="{{h.y}}" r="9" fill="#101c28" stroke="#55dfc3" stroke-width="2"/><text x="{{h.x}}" y="{{h.y+(28 if h.y>=200 else -18)}}" text-anchor="middle">{{h.name}}</text></g>{% endfor %}</svg>
+<div class="actions">{% for name,label in [('known','Known path'),('new','New path, last ten minutes'),('case','Part of a case')] %}<small><i style="display:inline-block;width:22px;border-top:2px {{'dashed' if name=='new' else 'solid'}} {{colour[name]}};vertical-align:middle"></i> {{label}}</small>{% endfor %}</div>
+<div class="table"><table><thead><tr><th>Account</th><th>From</th><th>To</th><th>Log-ons</th><th>First · UTC</th><th>Last · UTC</th><th>State</th></tr></thead><tbody>
+{% for x in graph.lines[:50] %}<tr><td>{{x.user}}</td><td>{{x.src}}</td><td>{{x.dst}}</td><td>{{x.count}}</td><td>{{x.since[:19]|replace('T',' ')}}</td><td>{{x.last[:19]|replace('T',' ')}}</td><td>{% if x.case %}<a href="/incident/{{x.case}}">{{'In a case' if x.state=='case' else 'Judged harmless'}}</a>{% else %}{{x.state|capitalize}}{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty"><b>No remote log-on yet</b>Paths appear when DC01, WS01, LIN01 or LIN02 reports one.</div>{% endif %}
+<div class="rule">How the score is built<p>Each new path of the account adds 1, each host pair that nobody used before adds 0.5 and each further step of a chain adds 1.5. The case shows this sum. Movement slower than ten minutes per host stays below the review level.</p></div></section>
 {% endif %}
 {% if view=='mitre' %}
 <section><h2>Technique coverage</h2><p>Techniques mapped from open and resolved alerts. Unmapped alerts are shown separately; nothing is inferred.</p>
@@ -153,13 +144,14 @@ document.querySelector('#download').onclick=()=>{
 {% endif %}
 {% if view=='ai' %}
 <section><div class="row"><h2>Analysis pipeline</h2><span class="pill {{'Recent' if ai|selectattr('ready')|list else 'Quiet'}}">{{'Provider configured' if ai|selectattr('ready')|list else 'Local only'}}</span></div>
-<p>Records are normalised, scored locally by rules and the kNN model, and only anonymised counts may be sent to an external provider. Human review is always required.</p></section>
+<p>Records are normalised, scored locally by rules and the kNN model, and the MITRE ATT&amp;CK notes and the GRC tier are added here from a reviewed file. An external provider may get the technique ID, the tier and four counts, never a log line, a name or an address. FortiGate cases stay local.</p>
+<div class="line"><span>Tokens used today</span><b>{{usage.today}} of {{usage.limit}}</b></div>{% for m in usage.modules %}<div class="line"><span>{{m.module}}</span><b>{{m.answered}} of {{m.calls}} answered · {{m.ms or '—'}} ms</b></div>{% endfor %}</section>
 <section><h2>Local explanations</h2>
 {% for c in cases[:10] %}<div class="rule"><div class="row"><a href="/incident/{{c.id}}">{{c.title}}</a>{{status(c.state)}}</div><p>{{c.brief_local or c.explanation}}</p><small>{{c.source}} · Score {{c.score}}{% if c.technique %} · {{c.technique}}{% endif %}</small></div>
 {% else %}<div class="empty"><b>Nothing to explain</b>No alert has crossed the review threshold.</div>{% endfor %}</section>
 {% endif %}
 {% if view=='response' %}
-<section><h2>Review queue</h2><p>No firewall change is executed automatically. Every decision is recorded for audit.</p>
+<section><h2>Review queue</h2><p>Every decision is recorded for audit, also those of the automatic tier.</p>
 {% for c in cases %}<div class="line"><div><a href="/incident/{{c.id}}">{{c.title}}</a><small>{{c.source}} · opened {{c.opened}}</small></div>{{status(c.state)}}</div>
 {% else %}<div class="empty"><b>No alerts awaiting review</b></div>{% endfor %}</section>
 {% endif %}
@@ -167,9 +159,9 @@ document.querySelector('#download').onclick=()=>{
 <section><h2>AI provider</h2><p>Selected provider: <b>{{provider}}</b> (<code>AI_PROVIDER</code>). Keys are read from environment variables on the server and are never displayed.</p>
 {% for a in ai %}<div class="line"><div><b>{{a.name|capitalize}}</b><small><code>{{a.key}}</code> · Model {{a.model}}</small></div><span class="pill {{'Recent' if a.ready else 'Quiet'}}">{{'Key set' if a.ready else 'Key missing'}}</span></div>{% endfor %}
 <div class="rule">Changing provider<p>Set <code>AI_PROVIDER</code> to <code>gemini</code> or <code>openrouter</code> and restart the service. In-browser editing is deliberately not offered in lab mode.</p></div></section>
-<section><h2>Operating mode</h2><div class="line"><span>Mode</span><b>Lab · human approval required</b></div><div class="line"><span>Refresh</span><b>60 seconds</b></div><div class="line"><span>Review threshold</span><b>0.80</b></div></section>
+<section><h2>Operating mode</h2><div class="line"><span>Mode</span><b>Lab · {{'automatic block on tier 3 and 4, approval for the rest' if automatic.hosts and not automatic.paused else 'human approval required'}}</b></div><div class="line"><span>Refresh</span><b>60 seconds</b></div><div class="line"><span>Review threshold</span><b>0.80</b></div></section>
 {% endif %}
-<small>Lab mode · No automatic response · Refresh every 60 seconds · All times UTC</small>
+<small>Lab mode · Refresh every 60 seconds · All times UTC</small>
 </main>
 <script>
 const toggle=document.querySelector('#pause');

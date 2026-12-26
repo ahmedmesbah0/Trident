@@ -1,11 +1,12 @@
-"""lin01 only. Answers one question for the SOC: can this host reach the lab firewall right now?
+"""lin01 and lin02. Answers one question for the SOC: can this host reach the lab firewall right now?
 
 Runs `ping` against one fixed address. No parameter reaches the command. The reply is signed with the host's
 collector credential and bound to the caller's nonce."""
-import hmac, json, os, re, subprocess
+import hmac, json, os, re, socket, subprocess
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs, urlparse
 
+ADDRESS = {"lin01": "10.41.20.41", "lin02": "10.41.20.42"}[socket.gethostname().split(".")[0].lower()]
 KEY = os.environ["BLUE_COLLECTOR_PASSWORD"].encode()
 
 
@@ -32,4 +33,4 @@ class Probe(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    HTTPServer(("10.41.20.41", 18050), Probe).serve_forever()
+    HTTPServer((ADDRESS, 18050), Probe).serve_forever()

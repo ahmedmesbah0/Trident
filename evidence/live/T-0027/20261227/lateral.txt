@@ -1,0 +1,13 @@
+CONTROL 2026-12-26T22:04:39Z
+labuser03 to DC01 0
+labuser04 to DC01 0
+labuser05 to DC01 0
+ATTACK 2026-12-26T22:04:55Z
+labuser01 reached lin02
+labuser01 reached lin01
+PASS harmless activity opened no case and no action from 2026-12-26T22:04:39Z
+PASS lateral opened a G-LAT-1 case 
+      G-LAT-1 · T1021 | records 2 | tier 3 | Within ten minutes one account showed 2 log-on path(s) this account never used before (+2), 2 host pair(s) that no account used before (+1), a chain WS01 to LIN02 to LIN01 (+1.5). Score 0.83 against the 0.80 review level.
+PASS the playbook proposed its actions 
+PASS one case and no extra action 
+RESULT PASS 0 failed
