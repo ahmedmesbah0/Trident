@@ -14,7 +14,7 @@ SERIES = [("Recall", 1, "#257de0"), ("False alarm rate", 2, "#f47230")]
 n = sum(c["windows"] for c in r["counts"] if c["split"] == "validation")
 out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="{INK}">',
        f'<title>Validation recall and false alarm rate of the {r["model"]} model</title><rect width="{W}" height="{H}" fill="#ffffff"/>',
-       f'<text x="{L}" y="28" font-size="17" font-weight="600">Threshold {r["threshold"]} keeps false alarms within {r["budget"]:.0%}</text>',
+       f'<text x="{L}" y="28" font-size="17" font-weight="600">Threshold {r["threshold"]:.2f} keeps false alarms within {r["budget"]:.0%}</text>',
        f'<text x="{L}" y="48" fill="{SOFT}">{r["model"].capitalize()} model, {n} validation windows of the live lab</text>']
 for i, (name, _, color) in enumerate(SERIES):
     out.append(f'<circle cx="{L + 5 + i * 90}" cy="70" r="5" fill="{color}"/><text x="{L + 16 + i * 90}" y="74">{name}</text>')

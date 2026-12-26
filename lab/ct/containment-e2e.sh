@@ -2,10 +2,12 @@
 # Laptop side. containment-e2e.sh [password|tunnel]: a harmless control and then an attack from lin01, with a synthetic user and lab names.
 # password: one mistyped password, then six wrong ones in one minute (T1110.001).
 # tunnel:   36 ordinary names, then 30 random ones under one parent (T1071.004). lin01 keeps asking for one ordinary name during the block.
+# "containment-e2e.sh tunnel console" skips the attack and continues with the one that ran last. The whole run takes about three minutes.
 # blue-soc then works through alert, approval, block, independent probes and rollback, and GRC receives both revisions.
 set -euo pipefail
 host="ssh -i $HOME/.ssh/trident_lab root@172.16.1.10"; kind=${1:-password}
-case $kind in
+case ${2:-$kind} in
+console) ;;  # the attack already ran, do the rest
 password) $host 'bash -s' <<'EOF'
 pct exec 4113 -- bash -s <<'IN'
 set -u

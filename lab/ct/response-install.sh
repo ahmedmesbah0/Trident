@@ -36,6 +36,7 @@ blue-soc)
     restore() { echo 'Failed, restoring previous code.' >&2; cp -a "$backup/blue/." blue/; cp -a "$backup/syslog_collector.py" "$backup/config.env" .; systemctl restart trident-web trident-ingest trident-syslog; }
     trap restore EXIT
     install -m 0644 "$stage"/blue/* blue/
+    install -m 0644 "$stage"/evaluation-*.json .
     install -m 0644 "$stage/syslog-collector.py" syslog_collector.py
     install -m 0644 "$stage/response-worker.py" response_worker.py
     install -m 0644 "$stage/dns-probe.py" dns_probe.py

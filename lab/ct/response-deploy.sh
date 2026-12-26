@@ -6,7 +6,7 @@ push() { # ct files...
     local ct=$1; shift
     tar --owner=0 --group=0 -cf - "$@" | ssh "$host" "pct exec $ct -- bash -c 'rm -rf /opt/trident/response-stage; mkdir -m 700 /opt/trident/response-stage; tar xf - -C /opt/trident/response-stage'"
 }
-push 4110 blue/*.py blue/*.html -C lab/ct syslog-collector.py response-worker.py dns-probe.py hosts.py &
+push 4110 blue/*.py blue/*.html evaluation-v2.json evaluation-lab.json -C lab/ct syslog-collector.py response-worker.py dns-probe.py hosts.py &
 push 4113 -C lab/ct auth.py probe-agent.py &
 wait %1; wait %2
 if [[ ${1:-} == --firewall ]]; then

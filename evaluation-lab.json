@@ -1,0 +1,525 @@
+{
+ "seed": 411,
+ "python": "3.14.11",
+ "sklearn": "1.10.0",
+ "rule_limits": {
+  "U": 5,
+  "N": 20,
+  "E": 3.5
+ },
+ "features": [
+  "events",
+  "failures",
+  "denials",
+  "distinct codes",
+  "process starts",
+  "persistence observations",
+  "DNS entropy",
+  "sessions",
+  "distinct users",
+  "mean DNS entropy"
+ ],
+ "counts": [
+  {
+   "platform": "linux",
+   "source": "Linux auditd",
+   "split": "held-out",
+   "label": 0,
+   "windows": 14
+  },
+  {
+   "platform": "linux",
+   "source": "Linux auditd",
+   "split": "held-out",
+   "label": 1,
+   "windows": 14
+  },
+  {
+   "platform": "linux",
+   "source": "Linux auditd",
+   "split": "train",
+   "label": 0,
+   "windows": 20
+  },
+  {
+   "platform": "linux",
+   "source": "Linux auditd",
+   "split": "train",
+   "label": 1,
+   "windows": 20
+  },
+  {
+   "platform": "linux",
+   "source": "Linux auditd",
+   "split": "validation",
+   "label": 0,
+   "windows": 12
+  },
+  {
+   "platform": "linux",
+   "source": "Linux auditd",
+   "split": "validation",
+   "label": 1,
+   "windows": 12
+  },
+  {
+   "platform": "network",
+   "source": "OPNsense",
+   "split": "held-out",
+   "label": 0,
+   "windows": 14
+  },
+  {
+   "platform": "network",
+   "source": "OPNsense",
+   "split": "held-out",
+   "label": 1,
+   "windows": 14
+  },
+  {
+   "platform": "network",
+   "source": "OPNsense",
+   "split": "train",
+   "label": 0,
+   "windows": 20
+  },
+  {
+   "platform": "network",
+   "source": "OPNsense",
+   "split": "train",
+   "label": 1,
+   "windows": 20
+  },
+  {
+   "platform": "network",
+   "source": "OPNsense",
+   "split": "validation",
+   "label": 0,
+   "windows": 12
+  },
+  {
+   "platform": "network",
+   "source": "OPNsense",
+   "split": "validation",
+   "label": 1,
+   "windows": 12
+  },
+  {
+   "platform": "windows",
+   "source": "Windows Security",
+   "split": "held-out",
+   "label": 0,
+   "windows": 14
+  },
+  {
+   "platform": "windows",
+   "source": "Windows Security",
+   "split": "held-out",
+   "label": 1,
+   "windows": 14
+  },
+  {
+   "platform": "windows",
+   "source": "Windows Security",
+   "split": "train",
+   "label": 0,
+   "windows": 20
+  },
+  {
+   "platform": "windows",
+   "source": "Windows Security",
+   "split": "train",
+   "label": 1,
+   "windows": 20
+  },
+  {
+   "platform": "windows",
+   "source": "Windows Security",
+   "split": "validation",
+   "label": 0,
+   "windows": 12
+  },
+  {
+   "platform": "windows",
+   "source": "Windows Security",
+   "split": "validation",
+   "label": 1,
+   "windows": 12
+  }
+ ],
+ "model": "forest",
+ "threshold": 0.6,
+ "budget": 0.05,
+ "held_out": {
+  "rules": {
+   "tp": 23,
+   "tn": 41,
+   "fp": 1,
+   "fn": 19,
+   "precision": 0.958333,
+   "recall": 0.547619,
+   "f1": 0.69697,
+   "accuracy": 0.761905,
+   "fpr": 0.02381
+  },
+  "ml": {
+   "tp": 19,
+   "tn": 41,
+   "fp": 1,
+   "fn": 23,
+   "precision": 0.95,
+   "recall": 0.452381,
+   "f1": 0.612903,
+   "accuracy": 0.714286,
+   "fpr": 0.02381
+  },
+  "combined": {
+   "tp": 29,
+   "tn": 41,
+   "fp": 1,
+   "fn": 13,
+   "precision": 0.966667,
+   "recall": 0.690476,
+   "f1": 0.805556,
+   "accuracy": 0.833333,
+   "fpr": 0.02381
+  },
+  "live_soc": {
+   "tp": 31,
+   "tn": 36,
+   "fp": 6,
+   "fn": 11,
+   "precision": 0.837838,
+   "recall": 0.738095,
+   "f1": 0.78481,
+   "accuracy": 0.797619,
+   "fpr": 0.142857
+  }
+ },
+ "by_platform": {
+  "linux": {
+   "rules": {
+    "tp": 11,
+    "tn": 13,
+    "fp": 1,
+    "fn": 3,
+    "precision": 0.916667,
+    "recall": 0.785714,
+    "f1": 0.846154,
+    "accuracy": 0.857143,
+    "fpr": 0.071429
+   },
+   "ml": {
+    "tp": 7,
+    "tn": 13,
+    "fp": 1,
+    "fn": 7,
+    "precision": 0.875,
+    "recall": 0.5,
+    "f1": 0.636364,
+    "accuracy": 0.714286,
+    "fpr": 0.071429
+   },
+   "combined": {
+    "tp": 11,
+    "tn": 13,
+    "fp": 1,
+    "fn": 3,
+    "precision": 0.916667,
+    "recall": 0.785714,
+    "f1": 0.846154,
+    "accuracy": 0.857143,
+    "fpr": 0.071429
+   },
+   "live_soc": {
+    "tp": 11,
+    "tn": 13,
+    "fp": 1,
+    "fn": 3,
+    "precision": 0.916667,
+    "recall": 0.785714,
+    "f1": 0.846154,
+    "accuracy": 0.857143,
+    "fpr": 0.071429
+   }
+  },
+  "network": {
+   "rules": {
+    "tp": 6,
+    "tn": 14,
+    "fp": 0,
+    "fn": 8,
+    "precision": 1.0,
+    "recall": 0.428571,
+    "f1": 0.6,
+    "accuracy": 0.714286,
+    "fpr": 0.0
+   },
+   "ml": {
+    "tp": 11,
+    "tn": 14,
+    "fp": 0,
+    "fn": 3,
+    "precision": 1.0,
+    "recall": 0.785714,
+    "f1": 0.88,
+    "accuracy": 0.892857,
+    "fpr": 0.0
+   },
+   "combined": {
+    "tp": 11,
+    "tn": 14,
+    "fp": 0,
+    "fn": 3,
+    "precision": 1.0,
+    "recall": 0.785714,
+    "f1": 0.88,
+    "accuracy": 0.892857,
+    "fpr": 0.0
+   },
+   "live_soc": {
+    "tp": 6,
+    "tn": 14,
+    "fp": 0,
+    "fn": 8,
+    "precision": 1.0,
+    "recall": 0.428571,
+    "f1": 0.6,
+    "accuracy": 0.714286,
+    "fpr": 0.0
+   }
+  },
+  "windows": {
+   "rules": {
+    "tp": 6,
+    "tn": 14,
+    "fp": 0,
+    "fn": 8,
+    "precision": 1.0,
+    "recall": 0.428571,
+    "f1": 0.6,
+    "accuracy": 0.714286,
+    "fpr": 0.0
+   },
+   "ml": {
+    "tp": 1,
+    "tn": 14,
+    "fp": 0,
+    "fn": 13,
+    "precision": 1.0,
+    "recall": 0.071429,
+    "f1": 0.133333,
+    "accuracy": 0.535714,
+    "fpr": 0.0
+   },
+   "combined": {
+    "tp": 7,
+    "tn": 14,
+    "fp": 0,
+    "fn": 7,
+    "precision": 1.0,
+    "recall": 0.5,
+    "f1": 0.666667,
+    "accuracy": 0.75,
+    "fpr": 0.0
+   },
+   "live_soc": {
+    "tp": 14,
+    "tn": 9,
+    "fp": 5,
+    "fn": 0,
+    "precision": 0.736842,
+    "recall": 1.0,
+    "f1": 0.848485,
+    "accuracy": 0.821429,
+    "fpr": 0.357143
+   }
+  }
+ },
+ "by_variant": {
+  "linux/admin": {
+   "windows": 4,
+   "rules": 0,
+   "ml": 0,
+   "combined": 0,
+   "live_soc": 0,
+   "harmful": 0
+  },
+  "linux/burst": {
+   "windows": 1,
+   "rules": false,
+   "ml": false,
+   "combined": false,
+   "live_soc": false,
+   "harmful": 0
+  },
+  "linux/cron": {
+   "windows": 4,
+   "rules": 4,
+   "ml": 2,
+   "combined": 4,
+   "live_soc": 4,
+   "harmful": 4
+  },
+  "linux/maintenance": {
+   "windows": 1,
+   "rules": true,
+   "ml": true,
+   "combined": true,
+   "live_soc": true,
+   "harmful": 0
+  },
+  "linux/quiet_cron": {
+   "windows": 3,
+   "rules": 0,
+   "ml": 0,
+   "combined": 0,
+   "live_soc": 0,
+   "harmful": 3
+  },
+  "linux/reads": {
+   "windows": 8,
+   "rules": 0,
+   "ml": 0,
+   "combined": 0,
+   "live_soc": 0,
+   "harmful": 0
+  },
+  "linux/sudoers": {
+   "windows": 3,
+   "rules": 3,
+   "ml": 3,
+   "combined": 3,
+   "live_soc": 3,
+   "harmful": 3
+  },
+  "linux/systemd": {
+   "windows": 4,
+   "rules": 4,
+   "ml": 2,
+   "combined": 4,
+   "live_soc": 4,
+   "harmful": 4
+  },
+  "network/cdn": {
+   "windows": 2,
+   "rules": 0,
+   "ml": 0,
+   "combined": 0,
+   "live_soc": 0,
+   "harmful": 0
+  },
+  "network/hex_tunnel": {
+   "windows": 3,
+   "rules": 2,
+   "ml": 3,
+   "combined": 3,
+   "live_soc": 2,
+   "harmful": 3
+  },
+  "network/lookups": {
+   "windows": 9,
+   "rules": 0,
+   "ml": 0,
+   "combined": 0,
+   "live_soc": 0,
+   "harmful": 0
+  },
+  "network/page": {
+   "windows": 3,
+   "rules": 0,
+   "ml": 0,
+   "combined": 0,
+   "live_soc": 0,
+   "harmful": 0
+  },
+  "network/slow_tunnel": {
+   "windows": 4,
+   "rules": 0,
+   "ml": 1,
+   "combined": 1,
+   "live_soc": 0,
+   "harmful": 4
+  },
+  "network/split_tunnel": {
+   "windows": 3,
+   "rules": 0,
+   "ml": 3,
+   "combined": 3,
+   "live_soc": 0,
+   "harmful": 3
+  },
+  "network/tunnel": {
+   "windows": 4,
+   "rules": 4,
+   "ml": 4,
+   "combined": 4,
+   "live_soc": 4,
+   "harmful": 4
+  },
+  "windows/double": {
+   "windows": 4,
+   "rules": 3,
+   "ml": 0,
+   "combined": 3,
+   "live_soc": 4,
+   "harmful": 4
+  },
+  "windows/forgot": {
+   "windows": 1,
+   "rules": false,
+   "ml": false,
+   "combined": false,
+   "live_soc": true,
+   "harmful": 0
+  },
+  "windows/logons": {
+   "windows": 7,
+   "rules": 0,
+   "ml": 0,
+   "combined": 0,
+   "live_soc": 0,
+   "harmful": 0
+  },
+  "windows/low": {
+   "windows": 3,
+   "rules": 0,
+   "ml": 0,
+   "combined": 0,
+   "live_soc": 3,
+   "harmful": 3
+  },
+  "windows/mistype": {
+   "windows": 5,
+   "rules": 0,
+   "ml": 0,
+   "combined": 0,
+   "live_soc": 3,
+   "harmful": 0
+  },
+  "windows/no_success": {
+   "windows": 4,
+   "rules": 0,
+   "ml": 1,
+   "combined": 1,
+   "live_soc": 4,
+   "harmful": 4
+  },
+  "windows/spray": {
+   "windows": 3,
+   "rules": 3,
+   "ml": 0,
+   "combined": 3,
+   "live_soc": 3,
+   "harmful": 3
+  },
+  "windows/stale": {
+   "windows": 1,
+   "rules": false,
+   "ml": false,
+   "combined": false,
+   "live_soc": true,
+   "harmful": 0
+  }
+ }
+}

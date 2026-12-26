@@ -1,4 +1,6 @@
+import json
 from pathlib import Path
+import json
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
@@ -83,6 +85,10 @@ class Dashboard(TestCase):
         html = self.get(view="detection")
         for text in ("Synthetic test set", "Sensitivity versus false alarms", "Concept drift", "hybrid-v2", "0.958"):
             self.assertIn(text, html)
+        lab = json.loads(Path("evaluation-lab.json").read_text())
+        for text in ("Live lab, held-out runs", "Running on the SOC now", "network, slow tunnel", f"{lab['held_out']['combined']['recall']:.3f}"):
+            self.assertIn(text, html)
+        self.assertNotIn("<td>True</td>", html)
 
     def test_response_policy_is_explained(self):
         self.assertIn("Needs human approval", self.get(view="response"))
