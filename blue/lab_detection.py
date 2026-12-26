@@ -17,6 +17,8 @@ def text(moment):
 
 WINDOW = 660  # seconds. The longest rule: a 60 s burst plus a 10 minute follow-up.
 KEEP = 12  # evidence items per case
+# No rule joins two feeds, except the one that reads both firewalls.
+TOGETHER = dict.fromkeys(("FortiGate", "OPNsense"), ("FortiGate", "OPNsense"))
 
 
 def totals(group):
@@ -64,11 +66,13 @@ def merged(db, rule, group):
 def detect(db, event):
     # Correlation needs at most a 60 s burst plus a 10 minute follow-up.
     at = instant(event["timestamp_utc"])
-    # Read only that window so ingest cost does not grow with the archive.
+    # Read only that window of the feeds a rule can join. With a feed name the database uses its index,
+    # so the cost of a record does not grow with the archive or with the other feeds.
     edge = timedelta(seconds=WINDOW + 1)
     rows = [
         r
-        for r in db.recent("events", since=text(at - edge), until=text(at + edge))
+        for source in TOGETHER.get(event["source"], (event["source"],))
+        for r in db.recent("events", since=text(at - edge), until=text(at + edge), source=source)
         if abs((at - instant(r["timestamp_utc"])).total_seconds()) <= WINDOW
     ]
     analyze(
