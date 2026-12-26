@@ -17,7 +17,7 @@ clean() {
 }
 unit() { # folder, compose command...: the folder's unit tests with the Python and packages of the image
     local dir=$1; shift
-    "$@" run --rm --no-deps -T -v "$PWD:/repo:ro" -w "/repo/$dir" -e DATABASE_URL=/tmp/unit.db -e MODE= -e PYTHONDONTWRITEBYTECODE=1 \
+    "$@" run --rm --no-deps -T -v "$PWD:/repo:ro" -w "/repo/$dir" -e DATABASE_URL=/tmp/unit.db -e PYTHONDONTWRITEBYTECODE=1 \
         "$svc" python -W ignore -m unittest discover -s tests 2>&1 | tail -n 4 | grep -v '^$'
 }
 
