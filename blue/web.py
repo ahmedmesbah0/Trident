@@ -285,6 +285,7 @@ def live(
             cases=cases(),
             case=case,
             csrf=password("csrf" + actor),
+            stays_local=stays_local,
             contain=containable(case) if LAB and case else None,
             recent=sorted(
                 rows, key=lambda r: instant(r["timestamp_utc"]), reverse=True
@@ -436,6 +437,11 @@ def run_lab(action: str, ticket: str = Form(), actor=Depends(allow("approver")))
 LOCAL_ONLY = {"FortiGate"}  # production device: not even counts leave the lab
 
 
+def stays_local(case):
+    # A correlated case carries the source of its last event only, so every evidence item is checked.
+    return not LOCAL_ONLY.isdisjoint({case["source"]} | {e.get("source") for e in case["evidence"]})
+
+
 def router_note(payload):
     import httpx
 
@@ -471,7 +477,7 @@ def summarize_incident(
         case = db.get("live_cases", key)
         if not case:
             raise HTTPException(404)
-        if case["source"] in LOCAL_ONLY:
+        if stays_local(case):
             raise HTTPException(403, "Production firewall data stays in the lab")
         if case["revision"] != revision:
             raise HTTPException(409)

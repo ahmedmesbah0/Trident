@@ -32,7 +32,7 @@
 {% if case.ai and case.ai.suggestion %}<p>{{case.ai.suggestion}}</p><small>{{case.ai.provider}} {{case.ai.model}} · {{case.ai.ms}} ms · {{case.ai.tokens}} tokens · verify against local evidence</small>
 {% else %}
 {% if case.ai %}<p>{{case.ai.error}}</p>{% endif %}
-{% if case.source=='FortiGate' %}<small>External AI is off for this source. Production firewall data stays in the lab.</small>{% else %}
+{% if stays_local(case) %}<small>External AI is off for this source. Production firewall data stays in the lab.</small>{% else %}
 <form method="post" action="/incident/{{case.id}}/summary"><input type="hidden" name="csrf" value="{{csrf}}"><input type="hidden" name="revision" value="{{case.revision}}"><label><input type="checkbox" name="consent" value="counts-only" required> Share the four counts in [E1] with OpenRouter and its model provider or Google Gemini, including automatic failover for this request</label><br><button>Request AI summary</button></form>
 {% endif %}{% endif %}
 <h3>Evidence</h3>{% if case.brief_local %}<p>{{case.brief_local}}</p>{% endif %}

@@ -20,7 +20,7 @@ Update a task by changing its Status line and ticking its checkboxes. Do not cha
 
 ## Acceptance record
 
-All 39 tasks have execution notes. On 2026-12-26 the board has 3 done, 22 partial, 13 blocked and 1 deferred. The Phase 6 and Phase 7 sections below keep the supplied grouping. A checked implementation substep only means code exists unless live evidence is linked. The user provided real startup and bidirectional ping output for CTs 4110 and 4113. The user requested two AI providers (OQ-01). ADR-5 remains opt-in.
+All 39 tasks have execution notes. On 2026-12-26 the board has 1 done, 24 partial, 13 blocked and 1 deferred. The Phase 6 and Phase 7 sections below keep the supplied grouping. A checked implementation substep only means code exists unless live evidence is linked. The user provided real startup and bidirectional ping output for CTs 4110 and 4113. The user requested two AI providers (OQ-01). ADR-5 remains opt-in.
 
 Local reproduction for T-0012 through T-0029 and T-0033 through T-0039 is in [RUNBOOK.md](RUNBOOK.md). [Unit output](../evidence/local-review/tests.txt) includes historical fixture cases with older numbering. The new test names in `test_lab_mode.py` cover T-0013/14 parsing, T-0015/18 Linux ordering, T-0016/17/18/33 ingest and tags, T-0021 provider order and T-0027 policy boundaries. 45 local tests passed, including two-way broker failover using HTTP mocks and supervised rollback failure handling. [HTTP output](../evidence/local-review/smoke.txt) checks T-0012 and T-0015 access boundaries. No live vendor tests are implied by the fixture names.
 
@@ -35,14 +35,14 @@ T-0002–0006 · NFR-1, M01-01, M05-01..03. Local templates in [pve-bridge.sh](.
 | T-0003 | Proxmox course containers and internal bridge | 1 Infra | Ahmed | 🟨 | T-0002 |
 | T-0004 | FortiGate VLANs, routing and logged policies | 2 Infra | Ahmed | ⛔ | T-0003 |
 | T-0005 | FortiGate DNS visibility | 2 Infra | Ahmed | ⛔ | T-0004 |
-| T-0006 | FortiGate syslog to blue-soc | 2 Infra | Ahmed | ✅ | T-0004, T-0012 |
+| T-0006 | FortiGate syslog to blue-soc | 2 Infra | Ahmed | 🟨 | T-0004, T-0012 |
 | T-0007 | FortiGate SOAR objects and API user | 2 Infra | Ahmed | ⛔ | T-0004 |
 | T-0008 | Second perimeter (OPNsense) | 3 Infra | Ahmed | 🟨 | T-0003 |
 | T-0009 | NTP and UTC everywhere | 2 Infra | Ahmed | ⛔ | T-0003 |
 | T-0010 | AD domain, synthetic users, audit policy, Sysmon | 4 Endpoints | Ziad | ⛔ | T-0003 |
 | T-0011 | Linux auditd rules | 4 Endpoints | Youssef | ⛔ | T-0003 |
 | T-0012 | Deploy Blue stack on blue-soc | 5 Platform | Ahmed | 🟨 | T-0003 |
-| T-0013 | Upgrade FortiGate parser | 6 Code | Ahmed | ✅ | T-0006 |
+| T-0013 | Upgrade FortiGate parser | 6 Code | Ahmed | 🟨 | T-0006 |
 | T-0014 | OPNsense parser | 6 Code | Ahmed | ✅ | T-0008 |
 | T-0015 | Remote host collectors (Windows + native Linux) | 6 Code | Ziad / Youssef | 🟨 | T-0010, T-0011, T-0012 |
 | T-0016 | Canonical schema and IP → asset mapping | 6 Code | Ahmed | 🟨 | T-0013, T-0015 |
@@ -129,9 +129,9 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 - **Done when:** a lookup from LIN02 creates a FortiGate DNS log with a `qname` field.
 
 ### T-0006 · FortiGate syslog to blue-soc
-- **Status:** ✅ · **Owner:** Ahmed · **Req:** M05-01 · **Ref:** WF 2.4
+- **Status:** 🟨 · **Owner:** Ahmed · **Req:** M05-01 · **Ref:** WF 2.4
 - **Execution** WF 2.4 pending. Capture `sudo tcpdump -nn -A -i any -c 5 udp port 5514` only on blue-soc.
-- **Update 2026-12-26** The FortiGate 80E sends to the OPNsense WAN address, which forwards to blue-soc UDP 5514. The path differs from WF 2.4 because no lab VLAN exists on the FortiGate. Only events that touch a lab address are stored. No production log line is published. [Evidence](../evidence/live/T-0006/20261226/README.md).
+- **Update 2026-12-26** The FortiGate 80E sends to the OPNsense WAN address, which forwards to blue-soc UDP 5514. The path differs from WF 2.4 because no lab VLAN exists on the FortiGate. Only events that touch a lab address are stored. The logs arrive live, but the five sample lines cannot be saved here because the FortiGate is a production firewall, so the task stays partial. [Evidence](../evidence/live/T-0006/20261226/README.md).
 - **Do:**
   - [ ] `config log syslogd setting` → server 10.41.20.20, UDP 5514, source-ip 10.41.20.1, format default.
   - [ ] Filter: severity information, forward + local traffic.
@@ -201,9 +201,9 @@ Execution notes supersede earlier branch claims. See [decisions](../evidence/liv
 ## Phase 6 — Code
 
 ### T-0013 · Upgrade FortiGate parser
-- **Status:** ✅ · **Owner:** Ahmed · **Req:** M05-01, M05-04 · **Ref:** TDR 5.1 · **Old card:** T-0005
+- **Status:** 🟨 · **Owner:** Ahmed · **Req:** M05-01, M05-04 · **Ref:** TDR 5.1 · **Old card:** T-0005
 - **Execution** Implemented `blue/perimeter_live.py` device timestamps, original record, fields and entropy. See local tests. Real FortiGate samples absent.
-- **Update 2026-12-26** Live lines from the FortiGate 80E are normalised. `test_real_device_lines` uses a synthetic FortiGate line, a lab OPNsense line and corrupt lines. A corrupt line is stored as a hash in quarantine. [Evidence](../evidence/live/T-0006/20261226/README.md).
+- **Update 2026-12-26** Live lines from the FortiGate 80E are normalised. `test_real_device_lines` uses a synthetic FortiGate line, a lab OPNsense line and corrupt lines. A corrupt line is stored as a hash in quarantine. That was seen live for OPNsense only, so the task stays partial. [Evidence](../evidence/live/T-0006/20261226/README.md).
 - **Do:**
   - [x] Use device time (`eventtime` or `date`+`time`+`tz`), keep receive time separately.
   - [x] Keep `devid, srcip, dstip, srcport, dstport, proto, action, policyid, qname, raw_log`.

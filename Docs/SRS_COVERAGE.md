@@ -9,7 +9,7 @@ Checked on 2026-12-26 against `Requirments_Docs/CNC_418_411_419_Enterprise_SRS.d
 | **PARTIAL** | Part of the requirement works. The note says what is missing |
 | **MISSING** | Not built, or needs something we do not have |
 
-Of the 38 Blue, GRC and shared features below, 26 are live, 10 are partial, 1 is tested offline only and 1 is missing. The seven bonus modules are listed separately.
+Of the 38 Blue, GRC and shared features below, 25 are live, 11 are partial, 1 is tested offline only and 1 is missing. The seven bonus modules are listed separately.
 
 ## How to repeat the checks
 
@@ -47,7 +47,7 @@ Of the 38 Blue, GRC and shared features below, 26 are live, 10 are partial, 1 is
 | M06-05 Confusion matrix | PARTIAL | All metrics and thresholds are reported in `evaluation-v2.json`, on synthetic data. No labelled set from the live lab |
 | M07-01 Neutral actions | PARTIAL | One "block IP" intent runs live on OPNsense. The FortiGate, Proxmox, AD and nftables drivers were never run against a real target |
 | M07-02 Tiered autonomy | PARTIAL | Human approval works live with a second person. Automatic action on tier 3 and 4 is off, because no live threshold has been validated |
-| M07-03 Protected list | LIVE | Gateways, SOC, GRC and hypervisor cannot be targeted. The check runs live before and after approval. The refusal itself is proven by unit tests only |
+| M07-03 Protected list | PARTIAL | Gateways, SOC, GRC and hypervisor cannot be targeted. The check runs live before and after approval. The refusal itself is proven by unit tests only |
 | M07-04 Patch check and times | PARTIAL | MTTD, MTTC and MTTR reach GRC. A Red proof has not been re-run against a block |
 
 ## M08 to M12 GRC
