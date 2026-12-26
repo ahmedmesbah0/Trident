@@ -1,0 +1,91 @@
+{
+ "action": "restrict",
+ "after": [
+  true,
+  true
+ ],
+ "before": [
+  true,
+  true
+ ],
+ "case": "cf521585-1181-533c-b99b-d93ba8985047",
+ "contained_at": "2026-12-26T00:38:54.431234Z",
+ "decided_at": "2026-12-26T00:38:49.822912Z",
+ "decided_by": "approver",
+ "detected_at": "2026-12-26T00:38:35.619255Z",
+ "device": "LIN01",
+ "driver": "opnsense",
+ "during": [
+  false,
+  true
+ ],
+ "evidence": [
+  "9bc4de59-a485-58ca-a4dc-b9d9c7a88e43",
+  "07af32d1-cd16-525d-a7a8-ac468d855a5e",
+  "715c8ffc-63bb-5f5d-ab1d-9e75c79b292d",
+  "e0d03b93-4114-5fb6-b4db-1517f057b103",
+  "53ecb621-784c-5d72-8586-c05dadef3d1f",
+  "8ba23aeb-490b-5d70-b3ff-73a5041ba5da"
+ ],
+ "expires": 1798245564.431259,
+ "id": "70002634-8f80-4e46-b9dd-b0219f65f633",
+ "incident": {
+  "approval_id": "d6d5fd85-7f63-4ec4-8b05-b584566006c3",
+  "contained_at": "2026-12-26T00:38:54.431234Z",
+  "containment_action": "block_ip LIN01 on opnsense, approved by approver",
+  "detected_at": "2026-12-26T00:38:35.619255Z",
+  "exercise_run_id": "cf521585-1181-533c-b99b-d93ba8985047",
+  "finding_id": null,
+  "incident_id": "8bb68c79-3ff2-5320-9732-ea5467847682",
+  "mitre_technique_id": "T1110.001",
+  "mttc_sec": 18.811979,
+  "mttd_sec": 1.327228,
+  "mttr_sec": 49.619607,
+  "recovered_at": "2026-12-26T00:39:25.238862Z",
+  "residual_status": "restored",
+  "revision": 2,
+  "schema_version": "1.0",
+  "started_at": "2026-12-26T00:38:34.292027Z",
+  "target_asset": "5f4d9ade-4caa-528d-a289-05ff3a63580b",
+  "xai": {
+   "alert_id": "cf521585-1181-533c-b99b-d93ba8985047",
+   "evidence": [
+    "9bc4de59-a485-58ca-a4dc-b9d9c7a88e43",
+    "07af32d1-cd16-525d-a7a8-ac468d855a5e",
+    "715c8ffc-63bb-5f5d-ab1d-9e75c79b292d",
+    "e0d03b93-4114-5fb6-b4db-1517f057b103",
+    "53ecb621-784c-5d72-8586-c05dadef3d1f",
+    "8ba23aeb-490b-5d70-b3ff-73a5041ba5da"
+   ],
+   "reason": "Learning from 10 earlier non-alerting minutes. Signal rules apply while the local model gathers 12 minutes. The strongest signal scored 0.960 against the 0.80 review threshold."
+  }
+ },
+ "ip": "10.41.20.41",
+ "policy": "Analyst confirmed the case. A separate approver must sign.",
+ "readback": true,
+ "reason": "Learning from 10 earlier non-alerting minutes. Signal rules apply while the local model gathers 12 minutes. The strongest signal scored 0.960 against the 0.80 review threshold.",
+ "recovered_at": "2026-12-26T00:39:25.238862Z",
+ "requested_at": "2026-12-26T00:38:49.753644Z",
+ "requested_by": "analyst",
+ "signed": {
+  "token": {
+   "action": "restrict",
+   "actor": "approver",
+   "driver": "opnsense",
+   "expires": 1798245649.8228097,
+   "id": "d6d5fd85-7f63-4ec4-8b05-b584566006c3",
+   "id_alert": "70002634-8f80-4e46-b9dd-b0219f65f633",
+   "target": "5f4d9ade-4caa-528d-a289-05ff3a63580b",
+   "version": "policy-1"
+  },
+  "signature": "removed"
+ },
+ "started_at": "2026-12-26T00:38:34.292027Z",
+ "state": "restored",
+ "target": "5f4d9ade-4caa-528d-a289-05ff3a63580b",
+ "technique": "T1110.001",
+ "tier": 3,
+ "title": "Authentication failures accumulated",
+ "ttl": 30,
+ "version": "policy-1"
+}

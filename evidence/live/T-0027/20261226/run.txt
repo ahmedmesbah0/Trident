@@ -1,0 +1,23 @@
+PASS benign control raised no alert 1 failure stored in 2026-12-26T01:05
+PASS repeated failures raised an alert 
+      Authentication failures accumulated | score 0.96 | failures 6 | tier 3
+      Learning from 11 earlier non-alerting minutes. Signal rules apply while the local model gathers 12 minutes. The strongest signal scored 0.960 against the 0.80 review threshold.
+PASS alert carries evidence and explanation 
+PASS containment refused before investigation 
+PASS analyst takes the case 
+PASS approver cannot request 
+PASS analyst requests containment 
+PASS nothing is blocked while waiting Analyst confirmed the case. A separate approver must sign.
+PASS analyst cannot approve 
+PASS approver sees the explanation 
+PASS approver signs 
+PASS block verified, then rolled back 
+      before  LIN01 to firewall True | control host True
+      during  LIN01 to firewall False | control host True
+      after   LIN01 to firewall True | control host True
+PASS replayed approval refused 
+PASS OPNsense logged the blocked traffic 2 records
+PASS two incident revisions queued 
+      {'incident_id': 'ab905d61-4bc8-5f8f-955e-1a895608551b', 'revision': 1, 'mitre_technique_id': 'T1110.001', 'mttd_sec': 0.395346, 'mttc_sec': 19.408551, 'mttr_sec': None, 'residual_status': 'contained'}
+      {'incident_id': 'ab905d61-4bc8-5f8f-955e-1a895608551b', 'revision': 2, 'mitre_technique_id': 'T1110.001', 'mttd_sec': 0.395346, 'mttc_sec': 19.408551, 'mttr_sec': 50.22402, 'residual_status': 'restored'}
+RESULT PASS 0 failed

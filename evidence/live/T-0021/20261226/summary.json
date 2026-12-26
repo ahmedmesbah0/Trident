@@ -1,0 +1,14 @@
+{
+ "status": 200,
+ "body": {
+  "provider": "openrouter",
+  "suggestion": "[E1] During the observation window, there were 7 events, 6 authentication failures, 0 traffic denials, and 0 sessions. Limitation: These anonymized counts are not proof of compromise and do not indicate specific identities or triggers. Read-only check: Verify current authentication failure counts in the SIEM dashboard without modifying any configurations.",
+  "model": "nvidia/nemotron-3.5-super-vl:free",
+  "tokens": [
+   100,
+   72
+  ],
+  "ms": 1734,
+  "prompt": "aggregate-1"
+ }
+}
