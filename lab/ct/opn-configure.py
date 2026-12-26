@@ -35,6 +35,8 @@ def upsert(base, root, key_field, key, body):
 
 # aliases
 upsert("firewall/alias", "alias", "name", "trident_soc", dict(enabled="1", name="trident_soc", type="host", content="10.41.20.20", description=TAG + "SOC host"))
+upsert("firewall/alias", "alias", "name", "trident_hosts", dict(enabled="1", name="trident_hosts", type="host", content="10.41.20.10\n10.41.20.31\n10.41.20.42", description=TAG + "DC01, WS01, LIN02"))
+upsert("firewall/alias", "alias", "name", "trident_chatter", dict(enabled="1", name="trident_chatter", type="network", content="10.41.20.255/32\n255.255.255.255/32\n224.0.0.0/24\n239.255.255.250/32", description=TAG + "local name and device discovery"))
 upsert("firewall/alias", "alias", "name", "trident_ai", dict(enabled="1", name="trident_ai", type="host", content="openrouter.ai", description=TAG + "AI provider (FQDN, resolved by the firewall)"))
 upsert("firewall/alias", "alias", "name", "BLUE_BLOCK", dict(enabled="1", name="BLUE_BLOCK", type="host", content="", description=TAG + "Response block list, changed only after human approval"))
 ok(c.post("/api/firewall/alias/reconfigure"), "alias reconfigure")
@@ -45,6 +47,9 @@ rules = [
     dict(sequence="20", action="pass", interface="lan", direction="in", ipprotocol="inet", protocol="TCP/UDP", source_net="trident_soc", destination_net="(self)", destination_port="53", log="0", description=TAG + "SOC DNS to firewall"),
     dict(sequence="30", action="pass", interface="lan", direction="in", ipprotocol="inet", protocol="TCP", source_net="trident_soc", destination_net="trident_ai", destination_port="443", log="1", description=TAG + "SOC to AI provider only"),
     dict(sequence="40", action="pass", interface="lan", direction="in", ipprotocol="inet", protocol="ICMP", icmptype="echoreq", source_net="10.41.20.41", destination_net="(self)", log="1", description=TAG + "containment probe path, LIN01 ping to firewall only"),
+    dict(sequence="50", action="pass", interface="lan", direction="in", ipprotocol="inet", protocol="UDP", source_net="trident_hosts", destination_net="(self)", destination_port="123", log="0", description=TAG + "lab hosts, time from the firewall only"),
+    # Windows sends these all the time. They never leave the segment, so they are dropped without a log line.
+    dict(sequence="890", action="block", interface="lan", direction="in", ipprotocol="inet", protocol="any", source_net="lan", destination_net="trident_chatter", log="0", description=TAG + "local discovery, dropped without a log"),
     dict(sequence="900", action="block", interface="lan", direction="in", ipprotocol="inet46", protocol="any", source_net="any", destination_net="any", log="1", description=TAG + "lab default deny (logged)"),
 ]
 for r in rules:

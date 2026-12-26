@@ -8,6 +8,7 @@
 | Install Blue code, collector, containment worker and probe | `bash lab/ct/response-deploy.sh` (add `--firewall` to apply `opn-configure.py`) |
 | Install GRC and run its 125 live checks | `bash lab/ct/grc-deploy.sh` (`--check` runs the checks only) |
 | Attack, alert, approval, block and rollback on LIN01 | `bash lab/ct/containment-e2e.sh` |
+| Start or stop DC01, WS01 and LIN02 | `bash lab/ct/endpoints.sh start` (or `stop`, `status`) |
 | Screenshots of both consoles | `python lab/ct/screenshots.py OUT blue` and `... grc`, with the passwords in the environment |
 
 The GRC checks start a second copy of the app on port 8444 with an empty database and remove it afterwards. The live database is not changed. The records from earlier test runs are in the database `grc_archive_20261226` on CT 4114.
@@ -15,6 +16,47 @@ The GRC checks start a second copy of the app on port 8444 with an empty databas
 ## Containment
 
 `trident-response` on blue-soc carries out approved requests. It reads the OPNsense key from `/opt/trident/response.env` (root only). That key can change firewall aliases and nothing else. `trident-probe` on LIN01 answers blue-soc only and shows if LIN01 can reach the firewall. A block lasts 30 to 300 seconds and is always removed.
+
+## Machines
+
+| ID | Name | Address | Role | Sends |
+|---|---|---|---|---|
+| CT 4110 | blue-soc | 10.41.20.20 | SOC | |
+| CT 4114 | trident-grc | 10.41.20.30 | GRC | |
+| VM 4111 | opnsense-lab | 10.41.20.1 | Lab firewall | Filter log |
+| CT 4113 | lin01 | 10.41.20.41 | Linux container, tier 3 | Logins, su |
+| VM 4115 | lin02 | 10.41.20.42 | Ubuntu 24.04, tier 3 | Logins, sudo, auditd |
+| VM 4112 | dc01 | 10.41.20.10 | Domain controller of `trident.lab`, Server 2022 Core, tier 1 | Security log, Sysmon |
+| VM 4116 | ws01 | 10.41.20.31 | Domain member, Windows 10 Pro, tier 3 | Security log, Sysmon |
+
+DC01, WS01 and LIN02 need 7 GB together and do not start with the host. `endpoints.sh start` refuses when the host is short of memory. All of them sit on vmbr411 only and have no gateway. Windows is installed with Microsoft's public client setup keys and is not activated.
+
+`hosts.py` lists the hosts that Blue knows and writes `ASSET_MAP`, `RESPONSE_TARGETS` and `RULE_LIMITS` into `config.env` on blue-soc. The asset IDs come from `GRC/assets.json`.
+
+Administrator, recovery and lab user passwords are in `/root/trident-dc01.env` and `/root/trident-ws01.env` on the Proxmox host, readable by root only.
+
+## Self-tests on the new machines
+
+Copy the script to `/root` on the Proxmox host and run it from there through the guest agent. The helpers are `/root/psx` and `/root/gx` (source in `lab/pve/`). Passwords travel over stdin, never on a command line.
+
+```bash
+/root/psx 4116 /root/spray.ps1 labuser=LABUSER_PASSWORD      # Windows, prints the start time
+/root/gx 4115 bash -s cron < /root/scenario.sh               # LIN02
+```
+
+| Script | What it does | Expected |
+|---|---|---|
+| `lab/win/spray.ps1` on WS01 | One wrong password for six users, then a correct logon | One R-WIN-1 case |
+| `lab/win/benign.ps1` on WS01 | Two users mistype once, then log on | No case |
+| `lab/win/activity.ps1` on WS01 | A user starts a program and asks for a service ticket | 4688, 4769 and Sysmon 1 with the user's name |
+| `lab/win/overhead.ps1` on WS01 | CPU and memory with and without Sysmon and the collector | Two result lines |
+| `lab/lin02/scenario.sh cron` or `sudoers` on LIN02 | A change through sudo that is removed again | One R-LIN-1 or R-LIN-2 case |
+| `lab/lin02/scenario.sh benign` or `outbound` on LIN02 | Harmless root commands, or one outbound connection | No case |
+| `lab/ct/protected-e2e.py` on blue-soc, after the spray | Asks to block DC01 | Refused by policy |
+
+## Building them again
+
+`lab/lin02/create.sh` and `lab/win/create.sh` run on the Proxmox host and explain their input. Packages, the Ubuntu image and Sysmon were fetched and hash-checked in a temporary container. `lab/win/tools.sh` builds the disc with Sysmon and the collector. Order for Windows: `create.sh dc01`, `setup-dc.ps1`, reboot, `setup-dc.ps1` again, `setup-endpoint.ps1`, then `create.sh ws01`, `join.ps1`, reboot, `setup-endpoint.ps1`. Delete the two setup discs afterwards, they hold the administrator password.
 
 The rest of this page records how the lab was first built.
 
@@ -65,14 +107,14 @@ GRC runs in its own unprivileged CT `4114` (`trident-grc`, 10.41.20.30) on vmbr4
 1. Build packages in a temporary CT on vmbr0 (delete it afterwards): `pct create 4199 ... --net0 name=eth0,bridge=vmbr0,ip=dhcp`, install `curl python3-venv python3-pip`, push `GRC/` sources to `/build/src`, run `lab/ct/grc-build.sh`. It leaves `/build/out/grc.tgz` and `/build/out/debs`.
 2. Create CT 4114 on vmbr411, then stream the bundle between CTs without storing it on the host: `pct exec 4199 -- tar -C /build/out -c ... | pct exec 4114 -- tar -x -C /opt/grc`.
 3. In 4114: `dpkg -i` the debs, then `bash /opt/grc/grc-install.sh`. It creates the least-privilege DB role, a 90-day certificate whose SAN is 10.41.20.30, and writes only `GRC_URL` and the Blue-scoped token to `blue-share.env`. `RED_TOKEN` and the DB password stay in 4114.
-4. Stream the public certificate and `blue-share.env` to blue-soc, then run `lab/ct/grc-link.sh` there. It backs up `config.env`, sets `GRC_URL`, `GRC_TOKEN`, `GRC_CA`, `ASSET_MAP`, and enables `trident-grc-delivery.timer` (one-shot outbox delivery every minute).
+4. Stream the public certificate and `blue-share.env` to blue-soc, then run `lab/ct/grc-link.sh` there. It backs up `config.env`, sets `GRC_URL`, `GRC_TOKEN` and `GRC_CA`, and enables `trident-grc-delivery.timer` (one-shot outbox delivery every minute).
 
 Verified: a new LIN01 event carries `host_id` and `criticality_tier` from GRC, and `GRC/tests/native.py` run on blue-soc returned 201 with a receipt in GRC. LIN01 is an explicit lab asset in `GRC/assets.json`. Certificate expires after 90 days; regenerate and re-copy it. Debian note: hosts with slow IPv6 should prefer IPv4 (`Acquire::ForceIPv4`, `gai.conf`).
 
 ## OPNsense lab firewall (VM 4111) and the AI broker
 
 - VM 4111 `opnsense-lab`: OPNsense 26.7 nano image (SHA256 checked, fetched inside a temporary CT that was then destroyed). LAN `vtnet0` on vmbr411 = 10.41.20.1/24, WAN `vtnet1` on vmbr0 by DHCP (172.16.1.4; reserve it for MAC BC:24:11:57:53:49). Default root password replaced; it and the API key live only on blue-soc in `/opt/trident/opnsense-root.txt` and `/opt/trident/opnsense-api.env` (mode 600). Serial console automation: `lab/ct/opn-console.py`.
-- `lab/ct/opn-configure.py` (run on blue-soc, idempotent): factory allow-any LAN rules disabled; lab LAN is deny-by-default and logged; only blue-soc may use the firewall's DNS and reach `openrouter.ai:443`; `BLUE_BLOCK` alias + block rule for approved responses; WAN UDP 514 from 172.16.1.1 (FortiGate) forwarded to blue-soc UDP 5514; OPNsense filterlog sent to blue-soc (RFC 5424). Verified: example.com, 1.1.1.1 and pypi.org are blocked from blue-soc; lin01 and GRC keep no default route.
+- `lab/ct/opn-configure.py` (run on blue-soc, idempotent): factory allow-any LAN rules disabled; lab LAN is deny-by-default and logged, except local discovery broadcasts, which are dropped without a log line; only blue-soc may use the firewall's DNS and reach `openrouter.ai:443`; `BLUE_BLOCK` alias + block rule for approved responses; WAN UDP 514 from 172.16.1.1 (FortiGate) forwarded to blue-soc UDP 5514; OPNsense filterlog sent to blue-soc (RFC 5424). Verified: example.com, 1.1.1.1 and pypi.org are blocked from blue-soc; lin01 and GRC keep no default route.
 - blue-soc: gateway 10.41.20.1. `trident-syslog` (`lab/ct/syslog-collector.py`) parses FortiGate/OPNsense by sender IP, rate-capped, and posts to the ingest API. It keeps only events that touch 10.41.0.0/16 or 172.16.1.4. `trident-router` (`lab/ct/ai-enable.sh`) runs the counts-only broker on 127.0.0.1:18043; key in `/opt/trident/ai.env` (root only), model `nvidia/nemotron-3.5-super-vl:free`, reasoning disabled so the answer fits the 300-token cap.
 - Response driver check: `OPNsenseBlock` applied, read back and rolled back a block of 10.41.20.99 with the OPNsense certificate pinned (`OPN_CA=/opt/trident/opnsense.crt`).
 - Snapshots: VM 4111 `baseline-trident`, CT 4110 `opnsense-ai`.

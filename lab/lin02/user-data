@@ -1,0 +1,12 @@
+#cloud-config
+hostname: lin02
+manage_etc_hosts: true
+ssh_pwauth: true
+disable_root: true
+timezone: Etc/UTC
+package_update: false
+users:
+  - {name: labadmin, uid: 1000, groups: [sudo], shell: /bin/bash, lock_passwd: true}
+  - {name: labuser01, uid: 1001, shell: /bin/bash, lock_passwd: true}
+runcmd:
+  - [bash, -c, 'mkdir -p /mnt/seed; mount -o ro LABEL=cidata /mnt/seed; bash /mnt/seed/setup.sh > /var/log/trident-setup.log 2>&1']

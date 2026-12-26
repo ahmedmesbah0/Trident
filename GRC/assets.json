@@ -199,5 +199,52 @@
     "role": "linux",
     "depends_on": [],
     "version": "lab-1"
+  },
+  "cf5de239-82de-5d8d-ba36-62af5e4bd873": {
+    "asset_id": "cf5de239-82de-5d8d-ba36-62af5e4bd873",
+    "hostname": "lin02",
+    "ip_or_url": "10.41.20.42",
+    "criticality_tier": 3,
+    "mtd_minutes": 240,
+    "rpo_minutes": 60,
+    "applicable_standards": [
+      "ISO 27001"
+    ],
+    "owner": "team-0",
+    "role": "linux",
+    "depends_on": [],
+    "version": "lab-1"
+  },
+  "a16af00e-7a48-5f53-b906-69e00107db43": {
+    "asset_id": "a16af00e-7a48-5f53-b906-69e00107db43",
+    "hostname": "dc01",
+    "ip_or_url": "10.41.20.10",
+    "criticality_tier": 1,
+    "mtd_minutes": 120,
+    "rpo_minutes": 30,
+    "applicable_standards": [
+      "ISO 27001"
+    ],
+    "owner": "team-0",
+    "role": "dc",
+    "depends_on": [],
+    "version": "lab-1"
+  },
+  "38b70b01-9a61-54bf-b791-af886d0f3e73": {
+    "asset_id": "38b70b01-9a61-54bf-b791-af886d0f3e73",
+    "hostname": "ws01",
+    "ip_or_url": "10.41.20.31",
+    "criticality_tier": 3,
+    "mtd_minutes": 240,
+    "rpo_minutes": 60,
+    "applicable_standards": [
+      "ISO 27001"
+    ],
+    "owner": "team-0",
+    "role": "client",
+    "depends_on": [
+      "a16af00e-7a48-5f53-b906-69e00107db43"
+    ],
+    "version": "lab-1"
   }
 }

@@ -114,7 +114,7 @@ def opnsense(line):
         vendor="OPNsense",
         device=device,
         timestamp_utc=instant(header[1]).isoformat(),
-        code=int(v[0]),
+        code=int(v[0] or 0),  # a packet dropped for its IP options matches no rule
         raw_log=line,
         action=v[6],
         proto=v[proto].lower(),

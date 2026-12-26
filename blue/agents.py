@@ -37,6 +37,15 @@ def audit(line, device):
     )
 
 
+def endpoint(line):
+    """Address and port of an auditd SOCKADDR record. None for anything but IPv4."""
+    saddr = re.search(r"saddr=([0-9A-Fa-f]+)", line)
+    raw = bytes.fromhex(saddr[1]) if saddr and len(saddr[1]) % 2 == 0 else b""
+    if len(raw) < 8 or raw[:2] != b"\x02\x00":
+        return None
+    return str(ipaddress.ip_address(raw[4:8])), int.from_bytes(raw[2:4], "big")
+
+
 def host_rows(args, device):
     if not args.linux_native:
         if args.no_windows:

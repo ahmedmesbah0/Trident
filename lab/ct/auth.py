@@ -1,6 +1,7 @@
-"""LIN01 only. Forward actual local su PAM records (sessions and failed authentication) over pinned HTTPS."""
+"""LIN01 and LIN02. Forward real su, sudo and SSH login records, and keyed audit records where auditd runs, over pinned HTTPS."""
 import json
 import os
+import re
 import socket
 import ssl
 import subprocess
@@ -10,30 +11,92 @@ from pathlib import Path
 
 import httpx
 
-if socket.gethostname().split(".")[0].upper() != "LIN01":
+HOST = socket.gethostname().split(".")[0].upper()
+if HOST not in ("LIN01", "LIN02"):
     raise SystemExit("Wrong host")
-cursor = Path("state/cursor")
-with httpx.Client(verify=ssl.create_default_context(cafile="soc.crt"),
-                  auth=("LIN01",os.environ["BLUE_COLLECTOR_PASSWORD"]),
-                  trust_env=False, timeout=10) as client:
-    while True:
-        cmd=["journalctl","-q","--no-pager","-o","json","-t","su"]
-        if cursor.exists():
-            cmd.extend(["--after-cursor",cursor.read_text()])
-        else:
-            cmd.extend(["--since","-1min"])
-        for line in subprocess.check_output(cmd).decode().splitlines():
-            j=json.loads(line)
-            msg=j.get("MESSAGE","")
-            failed=isinstance(msg,str) and "pam_unix(su:auth): authentication failure" in msg
-            if failed or isinstance(msg,str) and "pam_unix(su:session)" in msg:
-                stamp=datetime.fromtimestamp(int(j["__REALTIME_TIMESTAMP"])/1e6,timezone.utc)
-                event=dict(vendor="Linux auth",device="LIN01",timestamp_utc=stamp.isoformat(),
-                    user=j.get("_AUDIT_LOGINUID"),process=j.get("_EXE"),raw_log=line,
-                    code=int(j.get("PRIORITY",0)),kind="failure" if failed else "session" if "session opened" in msg else "event")
-                reply=client.post("https://10.41.20.20:18042/api/v1/telemetry",json=event)
-                reply.raise_for_status()
-                print(reply.status_code,reply.json()["event_id"],flush=True)
-            cursor.with_suffix(".new").write_text(j["__CURSOR"])
-            cursor.with_suffix(".new").replace(cursor)
-        time.sleep(3)
+AUDIT = Path("/var/log/audit/audit.log")
+cursor, place = Path("state/cursor"), Path("state/audit")
+
+
+def save(path, text):
+    path.with_suffix(".new").write_text(text)
+    path.with_suffix(".new").replace(path)
+
+
+def login(j, line):
+    """One journal record of su, sudo or sshd, or None when it is not a login result."""
+    msg = j.get("MESSAGE", "")
+    if not isinstance(msg, str):
+        return None
+    failed = "authentication failure" in msg and "pam_unix(su:auth)" in msg or msg.startswith("Failed password")
+    if not (failed or re.search(r"pam_unix\((su|sudo|sshd):session\)", msg)):
+        return None
+    stamp = datetime.fromtimestamp(int(j["__REALTIME_TIMESTAMP"]) / 1e6, timezone.utc)
+    source = re.search(r" from (\d+\.\d+\.\d+\.\d+) port ", msg)
+    return dict(vendor="Linux auth", device=HOST, timestamp_utc=stamp.isoformat(), user=j.get("_AUDIT_LOGINUID"),
+                process=j.get("_EXE"), raw_log=line, code=int(j.get("PRIORITY", 0)), src_ip=source and source[1],
+                kind="failure" if failed else "session" if "session opened" in msg else "event")
+
+
+def journal():
+    cmd = ["journalctl", "-q", "--no-pager", "-o", "json", "-t", "su", "-t", "sudo", "-t", "sshd", "-t", "sshd-session"]
+    cmd += ["--after-cursor", cursor.read_text()] if cursor.exists() else ["--since", "-1min"]
+    for line in subprocess.check_output(cmd).decode().splitlines():
+        j = json.loads(line)
+        yield login(j, line), lambda j=j: save(cursor, j["__CURSOR"])
+
+
+def audited():
+    """Keyed SYSCALL records since the last read. A rotated log is read from its start.
+
+    An outbound connection is two records with one ID: SYSCALL, then SOCKADDR with the destination."""
+    from blue.agents import audit, endpoint
+    waiting = None
+    inode, offset = json.loads(place.read_text()) if place.exists() else (None, None)
+    with AUDIT.open("rb") as f:
+        info = os.fstat(f.fileno())
+        if inode != info.st_ino or offset > info.st_size:
+            offset = info.st_size if inode is None else 0
+            save(place, json.dumps([info.st_ino, offset]))
+        f.seek(offset)
+        for raw in f:
+            if not raw.endswith(b"\n"):
+                return
+            begin, offset = offset, offset + len(raw)
+            line = raw.decode("utf-8", "replace").rstrip("\n")
+            number = re.search(r"msg=audit\(([\d.:]+)\)", line)
+            event = audit(line, HOST) if line.startswith("type=SYSCALL ") and " key=(null)" not in line else None
+            if waiting and number and number[1] != waiting[0]:  # the destination never came, send what there is
+                yield waiting[2], lambda at=begin: save(place, json.dumps([info.st_ino, at]))
+                waiting = None
+            if event and event["audit_key"] == "outbound":
+                waiting = number[1], begin, event
+                continue
+            if waiting and number and number[1] == waiting[0] and line.startswith("type=SOCKADDR "):
+                target, event = endpoint(line), waiting[2]
+                if target:
+                    event.update(kind="connection", dst_ip=target[0], dstport=target[1], raw_log=event["raw_log"] + " " + line)
+                waiting = None
+            yield event, lambda at=waiting[1] if waiting else offset: save(place, json.dumps([info.st_ino, at]))
+
+
+def main():
+    with httpx.Client(verify=ssl.create_default_context(cafile="soc.crt"), auth=(HOST, os.environ["BLUE_COLLECTOR_PASSWORD"]),
+                      trust_env=False, timeout=10) as client:
+        while True:
+            for read in [journal] + [audited] * AUDIT.exists():
+                done = None
+                for event, done in read():
+                    if event:
+                        reply = client.post("https://10.41.20.20:18042/api/v1/telemetry", json=event)
+                        if reply.status_code != 422:  # a rejected record is already in quarantine, do not repeat it
+                            reply.raise_for_status()
+                        print(reply.status_code, event["vendor"], event["kind"], flush=True)
+                        done()
+                if done:
+                    done()
+            time.sleep(3)
+
+
+if __name__ == "__main__":
+    main()

@@ -13,7 +13,7 @@ from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 from blue import ingest
-from blue.agents import audit
+from blue.agents import audit, endpoint
 from blue.correlation import matches
 from blue.live import assess
 from blue.perimeter_live import fortigate, opnsense
@@ -119,7 +119,14 @@ class Lab(unittest.TestCase):
         head = "<134>1 2026-01-01T00:00:01Z fw filterlog - - - 82,,,x,vtnet0,match,block,in,6,0x00,0x00000,255,"
         udp = opnsense(head + "udp,17,58,fe80::1,ff02::fb,5353,5353,38")
         self.assertEqual((udp["proto"], udp["src_ip"], udp["dst_ip"], udp["dstport"], udp["kind"]), ("udp", "fe80::1", "ff02::fb", "5353", "denied"))
+        option = opnsense(head.replace("82,,,x,vtnet0,match", ",,,0,vtnet0,ip-option") + "icmp,1,36,::,ff02::16,truncated-ip6=36")
+        self.assertEqual((option["code"], option["src_ip"], option["dst_ip"], option["kind"]), (0, "::", "ff02::16", "denied"))
         self.assertIsNone(opnsense(head + "ICMPv6,58,16,fe80::1,ff02::2,")["dstport"])
+
+    def test_audit_destination_address(self):
+        self.assertEqual(endpoint("type=SOCKADDR msg=audit(1.0:1): saddr=020001BBCB00710A0000000000000000"), ("203.0.113.10", 443))
+        for other in ("saddr=0A0001BB0000000000", "saddr=0200", "saddr=020", "nothing"):
+            self.assertIsNone(endpoint(other))
 
     def test_ingest_quarantine_tags_and_order(self):
         tmp = self.enterContext(tempfile.TemporaryDirectory())

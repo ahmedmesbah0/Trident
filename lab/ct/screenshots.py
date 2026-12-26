@@ -10,15 +10,21 @@ only = sys.argv[2] if len(sys.argv) > 2 else ""
 out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
 BLUE = ["overview", "events", "network", "incidents", "detection", "mitre", "ai", "response", "sources", "reports", "settings"]
 GRC = ["overview", "timeline", "risks", "methods", "threats", "sla", "breach", "bia", "optimizer", "approvals", "incidents", "integration", "assets", "knowledge", "mapping", "compliance", "policies", "frameworks", "audit"]
-# The FortiGate is a production firewall and these images go to a public repo: its rows and traffic counters are hidden.
+# The FortiGate is a production firewall and these images go to a public repo. Its rows and numbers are hidden,
+# and so is every total that would give its number away by subtraction.
 HIDE = """() => {
-  let last = '';
-  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), nodes = [];
-  while (walk.nextNode()) nodes.push(walk.currentNode);
+  const sources = /^(FortiGate|OPNsense|Linux auth|Linux auditd|Windows Security|Windows Defender|Sysmon|Suricata)$/;
+  const mixed = /^(\\d+ matching|\\d+[^\\d]\\d+ of \\d+|\\d+ events · Window.*)$/;
+  const totals = ['Stored events', 'connection', 'denied', 'dns'];
+  let last = '', before = '';
+  const walk = document.createTreeWalker(document.querySelector('main') || document.body, NodeFilter.SHOW_TEXT), nodes = [];
+  while (walk.nextNode()) if (walk.currentNode.textContent.trim() && !walk.currentNode.parentElement.closest('table,select,script,style')) nodes.push(walk.currentNode);
   for (const n of nodes) {
     const t = n.textContent.trim();
-    if (/^(FortiGate|OPNsense|Linux auth)\\b/.test(t)) last = t.split(' ')[0];
-    if (t.startsWith('Since collector start') && last === 'FortiGate') n.textContent = 'Production traffic counters hidden in this image';
+    if (sources.test(t) || ['H1', 'H2', 'H3'].includes(n.parentElement.tagName) && !t.startsWith('No strong')) last = t;
+    else if (last === 'FortiGate' && /\\d/.test(t) && !t.startsWith('Quiet means')) n.textContent = ' hidden in this image';
+    else if (mixed.test(t) || totals.includes(before) && /^\\d+$/.test(t)) n.textContent = 'hidden';
+    before = t;
   }
   for (const r of document.querySelectorAll('tbody tr'))
     if (r.cells.length > 3 && r.cells[1].textContent.trim() === 'FortiGate')
