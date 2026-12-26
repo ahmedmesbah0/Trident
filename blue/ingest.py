@@ -5,6 +5,7 @@ import hmac
 import ipaddress
 import json
 import os
+from collections import Counter
 from datetime import timedelta
 from uuid import NAMESPACE_URL, uuid5
 
@@ -142,6 +143,14 @@ def contact(db, source, **counters):
     db.put("feed_contact", source, dict(old, at=now(), **counters), True)
 
 
+PRUNE_EVERY = 500
+arrivals = Counter()
+
+
+def trim(db, source):
+    db.prune("events", source, int(os.getenv("EVENT_KEEP", "20000")))
+
+
 @app.post("/api/v1/heartbeat")
 def heartbeat(row: dict, actor=Depends(authenticate)):
     """Collector counters. Lets a feed with no in-scope traffic be told apart from a dead one."""
@@ -155,7 +164,7 @@ def heartbeat(row: dict, actor=Depends(authenticate)):
     source = next(iter(sources[actor]))
     with db.transaction():
         contact(db, source, collector=row)
-        db.prune("events", source, int(os.getenv("EVENT_KEEP", "20000")))
+        trim(db, source)
     return {"ok": True}
 
 
@@ -197,6 +206,10 @@ def ingest(request: Request, row: dict, actor=Depends(authenticate)):
 
         detect(db, event)
         contact(db, event["source"])
+        # Host feeds send no heartbeat, so they are trimmed here.
+        arrivals[event["source"]] += 1
+        if arrivals[event["source"]] % PRUNE_EVERY == 0:
+            trim(db, event["source"])
         return Response(
             content=encode({"event_id": key}),
             status_code=201,

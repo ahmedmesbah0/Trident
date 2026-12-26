@@ -83,6 +83,44 @@ class Lab(unittest.TestCase):
         proc["user"] = "1000"
         self.assertFalse(check())
 
+    def test_one_case_per_attack(self):
+        """A cron change followed by many root commands is one case, not one per command."""
+        from blue.lab_detection import KEEP, detect
+
+        def row(i, key, exe, user="1001", device="LIN02", at=0):
+            e = audit(f'type=SYSCALL msg=audit({1767225600 + at + i}.100:{i}): syscall={2 if key == "cron" else 59} auid={user} exe="{exe}" key="{key}"', device)
+            stamp = e["timestamp_utc"].replace("+00:00", "Z")
+            return dict(e, timestamp_utc=stamp, event_id=f"{device}-{user}-{at + i}", fingerprint=f"{at + i:064}", source=e["vendor"], src_ip=None, criticality_tier=3, dns_entropy=0)
+
+        with tempfile.TemporaryDirectory() as d:
+            db = Store(d + "/lab.db")
+
+            def feed(rows):
+                for r in rows:
+                    with db.transaction():
+                        db.put("events", r["event_id"], r)
+                        detect(db, r)
+                with db.transaction():
+                    return [c for c in db.all("live_cases") if c.get("rule") == "R-LIN-1"]
+
+            attack = [row(0, "cron", "tee")] + [row(i, "rootcmd", f"cmd{i}") for i in range(1, 30)]
+            (case,) = feed(attack)
+            self.assertEqual((len(case["evidence"]), case["metrics"]["events"]), (KEEP, KEEP))
+            self.assertEqual(case["evidence"][0]["audit_key"], "cron")
+            other = [row(0, "cron", "tee", user="1002", at=40), row(1, "rootcmd", "id", user="1002", at=40)]
+            self.assertEqual(len(feed(other)), 2)
+            with db.transaction():
+                db.put("live_cases", case["id"], dict(case, state="resolved"), True)
+            self.assertEqual(len(feed([row(0, "rootcmd", "again", at=50)])), 3)
+
+    def test_auditd_enriched_and_ipv6(self):
+        line = 'type=SYSCALL msg=audit(1767225600.100:1): syscall=2 auid=1001 exe="edit" key="cron"\x1dARCH=x86_64 AUID="labuser01"'
+        self.assertEqual(audit(line, "LIN02")["audit_key"], "cron")
+        head = "<134>1 2026-01-01T00:00:01Z fw filterlog - - - 82,,,x,vtnet0,match,block,in,6,0x00,0x00000,255,"
+        udp = opnsense(head + "udp,17,58,fe80::1,ff02::fb,5353,5353,38")
+        self.assertEqual((udp["proto"], udp["src_ip"], udp["dst_ip"], udp["dstport"], udp["kind"]), ("udp", "fe80::1", "ff02::fb", "5353", "denied"))
+        self.assertIsNone(opnsense(head + "ICMPv6,58,16,fe80::1,ff02::2,")["dstport"])
+
     def test_ingest_quarantine_tags_and_order(self):
         tmp = self.enterContext(tempfile.TemporaryDirectory())
         db = Store(str(Path(tmp) / "lab.db"))

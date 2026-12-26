@@ -20,7 +20,7 @@ KIND = "containments"
 OPEN = ("approval", "approved", "applying", "active")
 TTL = (30, 300)
 # Addresses that must never be blocked, whatever the inventory says.
-PROTECTED = {"10.41.20.1", "10.41.20.20", "10.41.20.30", "172.16.1.1", "172.16.1.4", "172.16.1.10"}
+PROTECTED = {"10.41.20.1", "10.41.20.10", "10.41.20.20", "10.41.20.30", "172.16.1.1", "172.16.1.4", "172.16.1.10"}
 TECHNIQUES = {
     "T1110.001": "Password guessing",
     "T1110.003": "Password spraying",

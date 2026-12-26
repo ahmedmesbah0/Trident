@@ -15,15 +15,61 @@ def text(moment):
     return moment.isoformat().replace("+00:00", "Z")
 
 
+WINDOW = 660  # seconds. The longest rule: a 60 s burst plus a 10 minute follow-up.
+KEEP = 12  # evidence items per case
+
+
+def totals(group):
+    return dict(
+        events=len(group),
+        failures=sum(e["kind"] == "failure" for e in group),
+        denials=sum(e["kind"] == "denied" for e in group),
+        sessions=sum(e["kind"] == "session" for e in group),
+    )
+
+
+def merged(db, rule, group):
+    """Add a new match to the unresolved case of the same rule, host and user. True when one exists.
+
+    One attack makes many matches: every root command after a cron change is one. An analyst needs one case."""
+    last = group[-1]
+    for case in db.all("live_cases"):
+        end = case["evidence"][-1]
+        gap = instant(last["timestamp_utc"]) - instant(case["latest"])
+        if (
+            case.get("rule") != rule
+            or case["state"] not in ("open", "investigating")
+            or (end["device"], end["user"]) != (last["device"], last["user"])
+            or abs(gap.total_seconds()) > WINDOW
+        ):
+            continue
+        known = {e["event_id"] for e in case["evidence"]}
+        fresh = [e for e in group if e["event_id"] not in known]
+        if fresh and len(known) < KEEP:
+            rows = case["evidence"] + fresh[: KEEP - len(known)]
+            rows.sort(key=lambda e: instant(e["timestamp_utc"]))
+            case.update(
+                evidence=rows,
+                count=len(rows),
+                start=rows[0]["timestamp_utc"],
+                latest=rows[-1]["timestamp_utc"],
+                metrics=totals(rows),
+                revision=case["revision"] + 1,
+            )
+            db.put("live_cases", case["id"], case, True)
+        return True
+    return False
+
+
 def detect(db, event):
     # Correlation needs at most a 60 s burst plus a 10 minute follow-up.
     at = instant(event["timestamp_utc"])
     # Read only that window so ingest cost does not grow with the archive.
-    edge = timedelta(seconds=661)
+    edge = timedelta(seconds=WINDOW + 1)
     rows = [
         r
         for r in db.recent("events", since=text(at - edge), until=text(at + edge))
-        if abs((at - instant(r["timestamp_utc"])).total_seconds()) <= 660
+        if abs((at - instant(r["timestamp_utc"])).total_seconds()) <= WINDOW
     ]
     analyze(
         db,
@@ -43,7 +89,7 @@ def detect(db, event):
             continue
         last = group[-1]
         key = str(uuid5(NAMESPACE_URL, rule + last["event_id"]))
-        if db.get("live_cases", key):
+        if db.get("live_cases", key) or merged(db, rule, group):
             continue
         notes = {
             "R-NET-1": "High-entropy queries to one parent preceded a second firewall DNS flow.",
@@ -68,12 +114,7 @@ def detect(db, event):
             latest=last["timestamp_utc"],
             count=len(group),
             evidence=group,
-            metrics=dict(
-                events=len(group),
-                failures=sum(e["kind"] == "failure" for e in group),
-                denials=sum(e["kind"] == "denied" for e in group),
-                sessions=sum(e["kind"] == "session" for e in group),
-            ),
+            metrics=totals(group),
             explanation=notes[rule] + " Binary match only.",
             prompt="aggregate-1",
             reference=limits,

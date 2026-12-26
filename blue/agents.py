@@ -19,7 +19,7 @@ from .store import now
 
 
 def audit(line, device):
-    f = fields(line)
+    f = fields(line.split("\x1d")[0])  # auditd may append a readable copy after this mark
     match = re.search(r"audit\(([\d.]+):", line)
     if not match:
         raise ValueError("invalid audit timestamp")

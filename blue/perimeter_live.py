@@ -105,9 +105,11 @@ def opnsense(line):
     if not header or header[3] not in ("filterlog", "filter"):
         raise ValueError("need timestamped filterlog")
     v = body.split(",")
-    if v[8] != "4" or v[6] not in ("pass", "block"):
+    if v[8] not in ("4", "6") or v[6] not in ("pass", "block"):
         raise ValueError("unsupported filterlog")
-    ports = v[16] in ("tcp", "udp") and len(v) > 21  # ICMP puts other data there
+    # The IPv6 header has fewer fields, so protocol and addresses sit earlier.
+    proto, src, dst = (16, 18, 19) if v[8] == "4" else (12, 15, 16)
+    ports = v[proto].lower() in ("tcp", "udp") and len(v) > dst + 2  # ICMP puts other data there
     return dict(
         vendor="OPNsense",
         device=device,
@@ -115,10 +117,10 @@ def opnsense(line):
         code=int(v[0]),
         raw_log=line,
         action=v[6],
-        proto=v[16],
-        src_ip=address(v[18]),
-        dst_ip=address(v[19]),
-        srcport=v[20] if ports else None,
-        dstport=v[21] if ports else None,
+        proto=v[proto].lower(),
+        src_ip=address(v[src]),
+        dst_ip=address(v[dst]),
+        srcport=v[dst + 1] if ports else None,
+        dstport=v[dst + 2] if ports else None,
         kind="denied" if v[6] == "block" else "connection",
     )
