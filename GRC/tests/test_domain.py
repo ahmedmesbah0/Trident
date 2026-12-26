@@ -72,6 +72,8 @@ class Scoring(unittest.TestCase):
         self.assertEqual((likelihood, eff, len(causes)), (4, 0.65, 1))
         self.assertEqual(d.policy_inputs(0.85, [], [inc])[1], 0.9)
         self.assertEqual(d.policy_inputs(0.5, [], [dict(inc, contained_at=None)])[1], 0.5)
+        many = [dict(inc, incident_id=str(n) * 36) for n in range(5)]
+        self.assertEqual(d.policy_inputs(0.5, [], many)[1], 0.65)  # repeated incidents never raise effectiveness further
 
 
 R = lambda: [dict(id="r1", role="linux", tier=1, likelihood=4, effectiveness=0.0)]

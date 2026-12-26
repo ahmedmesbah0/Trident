@@ -81,7 +81,8 @@ def policy_inputs(baseline_effectiveness, findings, incidents):
 
     Verified Red finding -> likelihood >= 4, >= 5 for a chain of two or more steps.
     Blue incident on the asset -> likelihood >= 4 (the event occurred); a recorded containment adds 0.15
-    to control effectiveness (demonstrated response), capped at 0.9. Unverified claims change nothing.
+    to control effectiveness once (the response capability is demonstrated), capped at 0.9. More incidents
+    never make controls look stronger. Unverified claims change nothing.
     """
     likelihood, effectiveness, causes = BASELINE_LIKELIHOOD, baseline_effectiveness, []
     for f in findings:
@@ -94,8 +95,8 @@ def policy_inputs(baseline_effectiveness, findings, incidents):
     for i in incidents:
         likelihood = max(likelihood, 4)
         causes.append(f"Blue incident {i['incident_id'][:8]} r{i['revision']}")
-        if i.get("contained_at"):
-            effectiveness = min(MAX_EFFECTIVENESS, effectiveness + 0.15)
+    if any(i.get("contained_at") for i in incidents):
+        effectiveness = min(MAX_EFFECTIVENESS, effectiveness + 0.15)
     return likelihood, round(effectiveness, 2), causes
 
 

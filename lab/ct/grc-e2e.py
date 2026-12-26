@@ -44,12 +44,14 @@ step("Red finding (2-step chain) accepted", call("/api/v1/findings", token="RED"
 step("Red finding replay is idempotent", call("/api/v1/findings", token="RED", body=finding)[0] == 200)
 mid = risk()
 print(f"AFTER RED   likelihood={mid['likelihood']} residual={mid['residual']} ({mid['assessment']['residual_band']}) causes={mid['causes']}")
-step("verified chain raised likelihood to 5 and residual rose", mid["likelihood"] == 5 and mid["residual"] > before["residual"])
+step("verified chain sets likelihood to 5" + (" and residual rose" if before["likelihood"] < 5 else " (already 5 from earlier runs)"),
+     mid["likelihood"] == 5 and (mid["residual"] > before["residual"] if before["likelihood"] < 5 else mid["residual"] >= before["residual"]))
 incident = dict(fixture["incident"], target_asset=ASSET, finding_id=finding["finding_id"], incident_id=str(uuid.uuid4()))
 step("Blue incident accepted", call("/api/v1/incidents", token="BLUE", body=incident)[0] == 201)
 after = risk()
 print(f"AFTER BLUE  likelihood={after['likelihood']} effectiveness={after['effectiveness']} residual={after['residual']} ({after['assessment']['residual_band']})")
-step("containment raised effectiveness and lowered residual", after["effectiveness"] > mid["effectiveness"] and after["residual"] < mid["residual"])
+step("containment gives the one-time +0.15 effectiveness and residual matches the formula",
+     abs(after["effectiveness"] - min(0.9, round(0.5 + 0.15, 2))) < 1e-9 and abs(after["residual"] - round(after["inherent"] * (1 - after["effectiveness"]), 2)) < 0.011)
 step("assessment carries methodology and inputs", after["assessment"]["methodology_id"] == "PROJECT-NIST800-30-LITE" and "likelihood" in after["assessment"]["inputs"])
 aars = [i for i in call("/ui/api/incidents", "auditor")[1] if i["aar"]["incident_id"] == incident["incident_id"]]
 step("AAR draft generated with finding verified", bool(aars) and aars[0]["aar"]["finding_verified"] and aars[0]["aar"]["metrics"]["mttd_sec"] == incident["mttd_sec"])
