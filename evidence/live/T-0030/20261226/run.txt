@@ -1,0 +1,27 @@
+PASS harmless control raised no alert 36 dns records stored from 2026-12-26T05:29
+PASS the DNS tunnel raised an alert 
+      R-NET-1 · T1071.004 | score 1 | records 21 | tier 3
+      High-entropy queries to one parent domain preceded another DNS flow through the lab firewall. Binary match only.
+PASS alert carries evidence and explanation 
+PASS containment refused before investigation 
+PASS analyst takes the case 
+PASS approver cannot request 
+PASS analyst requests containment 
+PASS nothing is blocked while waiting Analyst confirmed the case. A separate approver must sign.
+PASS analyst cannot approve 
+PASS approver sees the explanation 
+PASS approver signs 
+PASS block verified, then rolled back 
+      before  LIN01 to firewall True | control host True
+      during  LIN01 to firewall False | control host True
+      after   LIN01 to firewall True | control host True
+PASS replayed approval refused 
+PASS OPNsense logged the blocked traffic 19 records
+PASS two incident revisions queued 
+      {'incident_id': '6945f86d-26f2-531b-93ac-de735296a7e3', 'revision': 1, 'mitre_technique_id': 'T1071.004', 'mttd_sec': 20.403562, 'mttc_sec': 24.556039, 'mttr_sec': None, 'residual_status': 'contained'}
+      {'incident_id': '6945f86d-26f2-531b-93ac-de735296a7e3', 'revision': 2, 'mitre_technique_id': 'T1071.004', 'mttd_sec': 20.403562, 'mttc_sec': 24.556039, 'mttr_sec': 55.397541, 'residual_status': 'restored'}
+RESULT PASS 0 failed
+      lin01 asks files.corp.trident.test: 4 answered from 05:30:36Z
+      lin01 asks files.corp.trident.test: 17 without answer from 05:30:44Z
+      lin01 asks files.corp.trident.test: 2 answered from 05:31:18Z
+exit 0

@@ -1,0 +1,63 @@
+# Temporary VM 4120 on the lab server, source: git archive of commit 44d1b20. Network cut before the tests.
+Docker 29.1.3
+Docker Compose version 2.40.3+ds1-0ubuntu1~24.04.1
+network link: 0
+# lab/docker-check.sh build
+pgvector/pgvector:pg16 679MB
+postgres:17-alpine 439MB
+repo-blue:latest 610MB
+repo-console:latest 610MB
+repo-control:latest 183MB
+repo-endpoint:latest 183MB
+repo-router:latest 610MB
+repo-sender:latest 183MB
+trident-grc:local 243MB
+trident-lab-blue:latest 610MB
+trident-lab-ingest:latest 610MB
+trident-lab-router:latest 610MB
+exit 0
+# lab/docker-check.sh test
+== 1 standalone Blue: compose.yaml
+----------------------------------------------------------------------
+Ran 69 tests in 13.290s
+OK
+PASS smoke.py: profile, finding, incident, three alerts
+block Block · restored · verified  2026-12-26T05:29:04.196418Z · approver · endpoint 
+   Probe  Before  During  After  
+  sender in 
+ Connected  Blocked  Connected    control in 
+ Connected  Connected  Connected    sender out 
+ Connected  Connected  Connected    control out 
+ Connected  Connected  Connected
+isolate Isolate · restored · verified  2026-12-26T05:29:07.758355Z · approver · endpoint 
+   Probe  Before  During  After  
+  sender in 
+ Connected  Blocked  Connected    control in 
+ Connected  Blocked  Connected    sender out 
+ Connected  Blocked  Connected    control out 
+ Connected  Blocked  Connected
+PASS verify_lab.py: block and isolate, checked from outside, restored
+== 2 lab mode with ingest over TLS: compose.lab.yaml and compose.ingest.yaml
+/telemetry None 401
+/telemetry analyst 200
+/admin analyst 403
+/admin admin 200
+/lab admin 404
+/api/v1/assets/profile grc 404
+TLS GET /telemetry 404
+TLS POST /api/v1/telemetry 401
+PASS smoke_lab.py
+== 3 GRC next to it: GRC/compose.yaml and GRC/compose.blue.yaml
+----------------------------------------------------------------------
+Ran 58 tests in 0.428s
+OK
+PASS Blue profiles 12 max ms 18.508
+PASS service isolation, malformed events, unknown asset and timing validation
+PASS Blue outbox, duplicate, conflict, new revision and stale revision
+PASS native Blue enrichment
+[{'state': 'delivered', 'code': 201, 'tries': 1, 'next': 1798262994.8730218}]
+PASS native grc_delivery with temporary synthetic outbox
+PASS provisional Red JSON, reversed chain, unverified, duplicate and conflict
+ALL PASSED
+exit 0
+# containers left: 0, volumes left: 0
