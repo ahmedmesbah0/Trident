@@ -9,6 +9,7 @@ from urllib.parse import urlencode
 
 from jinja2 import Environment, FileSystemLoader
 
+from .containment import inventory
 from .events import instant
 from .store import now
 
@@ -31,7 +32,7 @@ VIEWS = {
 PERIMETER = ("FortiGate", "OPNsense")
 
 
-def dashboard(db, actor, rows, cases, view, q, source, kind, span, offset):
+def dashboard(db, actor, rows, cases, view, q, source, kind, span, offset, csrf=""):
     if view not in VIEWS:
         view = "overview"
     if span not in (30, 360, 1440):
@@ -39,7 +40,13 @@ def dashboard(db, actor, rows, cases, view, q, source, kind, span, offset):
     stamp = now()
     clock = instant(stamp)
     rows = sorted(rows, key=lambda r: instant(r["timestamp_utc"]), reverse=True)
-    counts = Counter(r["source"] for r in rows)
+    # Totals come from the database. `rows` holds only the newest records of each source.
+    grouped = db.tally("events", "source", "kind")
+    counts, categories = Counter(), Counter()
+    for (name, category), n in grouped.items():
+        counts[name] += n
+        if view != "network" or name in PERIMETER:
+            categories[category] += n
     scores = {s["source"]: s for s in db.all("feed_scores")}
     feeds = []
     for name in dict.fromkeys(["Linux auth", *PERIMETER, *sorted(counts)]):
@@ -62,6 +69,7 @@ def dashboard(db, actor, rows, cases, view, q, source, kind, span, offset):
                 state=state,
                 score=score,
                 last=contact["at"] if contact else None,
+                collector=contact.get("collector") if contact else None,
             )
         )
     if view == "network":
@@ -110,9 +118,9 @@ def dashboard(db, actor, rows, cases, view, q, source, kind, span, offset):
         for i, n in enumerate(bins)
     ]
     active = [c for c in cases if c["state"] not in ("benign", "resolved")]
-    categories = Counter(r["kind"] for r in rows)
     stats = dict(
-        stored=len(rows),
+        stored=sum(categories.values()),
+        loaded=len(rows),
         sessions=categories["session"],
         failures=categories["failure"],
         active=len(active),
@@ -158,6 +166,11 @@ def dashboard(db, actor, rows, cases, view, q, source, kind, span, offset):
     return template.render(
         ai=ai, evaluation=evaluation, mitre=mitre, hints=hints, provider=(os.getenv("AI_PROVIDER") or "openrouter").lower(),
         actor=actor,
+        csrf=csrf,
+        containable=[t["device"] for t in inventory().values() if not t["protected"]],
+        containments=sorted(
+            db.all("containments"), key=lambda r: r["requested_at"], reverse=True
+        ),
         view=view,
         views=VIEWS,
         clock=clock,

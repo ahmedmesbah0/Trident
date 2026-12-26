@@ -2,6 +2,7 @@
 
 import json
 import os
+from datetime import timedelta
 from uuid import NAMESPACE_URL, uuid5
 
 from .correlation import matches
@@ -10,12 +11,18 @@ from .live import analyze
 from .store import now
 
 
+def text(moment):
+    return moment.isoformat().replace("+00:00", "Z")
+
+
 def detect(db, event):
     # Correlation needs at most a 60 s burst plus a 10 minute follow-up.
     at = instant(event["timestamp_utc"])
+    # Read only that window so ingest cost does not grow with the archive.
+    edge = timedelta(seconds=661)
     rows = [
         r
-        for r in db.all("events")
+        for r in db.recent("events", since=text(at - edge), until=text(at + edge))
         if abs((at - instant(r["timestamp_utc"])).total_seconds()) <= 660
     ]
     analyze(

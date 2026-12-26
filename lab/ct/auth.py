@@ -1,4 +1,4 @@
-"""LIN01 only. Forward actual local su PAM records over pinned HTTPS."""
+"""LIN01 only. Forward actual local su PAM records (sessions and failed authentication) over pinned HTTPS."""
 import json
 import os
 import socket
@@ -25,11 +25,12 @@ with httpx.Client(verify=ssl.create_default_context(cafile="soc.crt"),
         for line in subprocess.check_output(cmd).decode().splitlines():
             j=json.loads(line)
             msg=j.get("MESSAGE","")
-            if isinstance(msg,str) and "pam_unix(su:session)" in msg:
+            failed=isinstance(msg,str) and "pam_unix(su:auth): authentication failure" in msg
+            if failed or isinstance(msg,str) and "pam_unix(su:session)" in msg:
                 stamp=datetime.fromtimestamp(int(j["__REALTIME_TIMESTAMP"])/1e6,timezone.utc)
                 event=dict(vendor="Linux auth",device="LIN01",timestamp_utc=stamp.isoformat(),
                     user=j.get("_AUDIT_LOGINUID"),process=j.get("_EXE"),raw_log=line,
-                    code=int(j.get("PRIORITY",0)),kind="session" if "session opened" in msg else "event")
+                    code=int(j.get("PRIORITY",0)),kind="failure" if failed else "session" if "session opened" in msg else "event")
                 reply=client.post("https://10.41.20.20:18042/api/v1/telemetry",json=event)
                 reply.raise_for_status()
                 print(reply.status_code,reply.json()["event_id"],flush=True)

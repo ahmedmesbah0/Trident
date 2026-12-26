@@ -37,6 +37,14 @@
 <h3>Evidence</h3>{% if case.brief_local %}<p>{{case.brief_local}}</p>{% endif %}
 {% for r in case.evidence %}<p>[R{{loop.index}}] {{r.timestamp_utc}} · code {{r.code}} · {{r.kind}} · <code>{{r.event_id or r.fingerprint[:12]}}</code></p>{% if lab_mode %}<details><summary>{{r.device}} · {{r.src_ip}} → {{r.dst_ip}} · {{r.host_id or "unmapped"}}</summary><p>{{r.raw_log}}</p></details>{% endif %}{% endfor %}
 {% if case.state not in ['resolved','benign'] %}{% for vote in ['investigating','benign','resolved'] %}<form method="post" action="/incident/{{case.id}}/review"><input type=hidden name=csrf value="{{csrf}}"><input type=hidden name=revision value="{{case.revision}}"><button name=decision value="{{vote}}">{{vote|capitalize}}</button></form>{% endfor %}{% endif %}
+{% if contain %}<h3>Containment</h3>
+{% for r in contain.requests %}<p>{{r.requested_at[:19]}} · block {{r.ip}} · <b>{{r.state}}</b> · {{r.policy}}</p>{% endfor %}
+{% if case.state=='investigating' and actor=='analyst' %}<form method="post" action="/incident/{{case.id}}/contain"><input type=hidden name=csrf value="{{csrf}}"><input type=hidden name=revision value="{{case.revision}}">
+<p>Block {{contain.device}} ({{contain.ip}}, tier {{contain.criticality_tier}}) at OPNsense. The approver sees the explanation above. The block ends by itself.</p>
+<label>Technique you confirmed <select name="technique">{% for k,v in contain.techniques.items() %}<option value="{{k}}">{{k}} {{v}}</option>{% endfor %}</select></label>
+<label>Seconds <input type="number" name="ttl" value="60" min="30" max="300"></label> <button>Request containment</button></form>
+{% elif case.state=='open' %}<small>Take the case into investigation to request containment of {{contain.device}}.</small>{% endif %}
+<p><a href="/telemetry?view=response">Containment requests →</a></p>{% endif %}
 </article>
 {% else %}
 {% if live or cases %}<h2>Live incidents</h2>

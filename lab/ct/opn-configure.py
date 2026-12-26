@@ -4,6 +4,7 @@ Result: the lab LAN (vmbr411) is deny-by-default and logged. Only blue-soc may r
 the AI provider on 443. FortiGate (172.16.1.1) syslog on WAN UDP 514 is forwarded to blue-soc UDP 5514. OPNsense sends
 its own filter log to blue-soc. A 'BLUE_BLOCK' alias (used by blue/drivers_live.OPNsenseBlock) is the response block list (empty until an approved action)."""
 import json, sys, httpx
+from pathlib import Path
 
 env = dict(l.strip().split("=", 1) for l in open("/opt/trident/opnsense-api.env") if "=" in l)
 c = httpx.Client(base_url=env["OPN_URL"], auth=(env["OPN_API_KEY"], env["OPN_API_SECRET"]), verify=False, timeout=60)
@@ -43,6 +44,7 @@ rules = [
     dict(sequence="10", action="block", interface="lan,wan", direction="in", ipprotocol="inet", protocol="any", source_net="BLUE_BLOCK", destination_net="any", log="1", description=TAG + "response block list"),
     dict(sequence="20", action="pass", interface="lan", direction="in", ipprotocol="inet", protocol="TCP/UDP", source_net="trident_soc", destination_net="(self)", destination_port="53", log="0", description=TAG + "SOC DNS to firewall"),
     dict(sequence="30", action="pass", interface="lan", direction="in", ipprotocol="inet", protocol="TCP", source_net="trident_soc", destination_net="trident_ai", destination_port="443", log="1", description=TAG + "SOC to AI provider only"),
+    dict(sequence="40", action="pass", interface="lan", direction="in", ipprotocol="inet", protocol="ICMP", icmptype="echoreq", source_net="10.41.20.41", destination_net="(self)", log="1", description=TAG + "containment probe path, LIN01 ping to firewall only"),
     dict(sequence="900", action="block", interface="lan", direction="in", ipprotocol="inet46", protocol="any", source_net="any", destination_net="any", log="1", description=TAG + "lab default deny (logged)"),
 ]
 for r in rules:
@@ -72,4 +74,17 @@ ok(c.post("/api/firewall/alias/reconfigure"), "alias reconfigure")
 ok(c.post("/api/firewall/filter/apply"), "filter apply")
 r = c.post("/api/firewall/d_nat/apply"); print("d_nat apply", r.status_code, r.text[:120])
 ok(c.post("/api/syslog/service/reconfigure"), "syslog reconfigure")
+
+# response worker account: may only add, list and delete table entries (alias_util), nothing else
+USER = "blue-soar"
+rows = c.get("/api/auth/user/search", params={"rowCount": -1}).json()["rows"]
+if not any(u["name"] == USER for u in rows):
+    import secrets
+    ok(c.post("/api/auth/user/add", json={"user": dict(name=USER, password=secrets.token_urlsafe(24), descr=TAG + "response worker",
+                                                       priv="page-diagnostics-tables", shell="", disabled="0")}), "add user " + USER)
+key = Path("/opt/trident/response.env")
+if not key.exists():
+    d = ok(c.post(f"/api/auth/user/add_api_key/{USER}", json={}), "API key for " + USER)
+    key.touch(mode=0o600)
+    key.write_text(f"OPN_KEY={d['key']}\nOPN_SECRET={d['secret']}\n")
 print("DONE")

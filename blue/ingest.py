@@ -137,6 +137,28 @@ def enrich(event):
             )
 
 
+def contact(db, source, **counters):
+    old = db.get("feed_contact", source) or {}
+    db.put("feed_contact", source, dict(old, at=now(), **counters), True)
+
+
+@app.post("/api/v1/heartbeat")
+def heartbeat(row: dict, actor=Depends(authenticate)):
+    """Collector counters. Lets a feed with no in-scope traffic be told apart from a dead one."""
+    names = ("received", "stored", "out_of_scope", "rejected", "dropped")
+    if set(row) != set(names) or any(
+        type(v) is not int or not 0 <= v < 2**53 for v in row.values()
+    ):
+        raise HTTPException(422)
+    if len(sources[actor]) != 1:
+        raise HTTPException(403)
+    source = next(iter(sources[actor]))
+    with db.transaction():
+        contact(db, source, collector=row)
+        db.prune("events", source, int(os.getenv("EVENT_KEEP", "20000")))
+    return {"ok": True}
+
+
 @app.post("/api/v1/telemetry")
 def ingest(request: Request, row: dict, actor=Depends(authenticate)):
     try:
@@ -174,7 +196,7 @@ def ingest(request: Request, row: dict, actor=Depends(authenticate)):
         from .lab_detection import detect
 
         detect(db, event)
-        db.put("feed_contact", event["source"], {"at": now()}, True)
+        contact(db, event["source"])
         return Response(
             content=encode({"event_id": key}),
             status_code=201,

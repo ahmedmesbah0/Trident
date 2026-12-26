@@ -9,7 +9,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.security import HTTPBasic
 from jinja2 import Environment, FileSystemLoader
 
-from . import rehearsal
+from . import containment, rehearsal
 from .drivers import execute, reconcile
 from .export import publish
 from .findings import receive
@@ -27,6 +27,7 @@ if not LAB and os.getenv("MODE", "fixture") != "fixture":
     raise RuntimeError("Only fixture drivers enabled")
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 db = Store()
+RECENT = int(os.getenv("DASHBOARD_ROWS", "2000"))
 secret = os.environ.get("BLUE_SECRET") or secrets.token_hex(32)
 page = Environment(loader=FileSystemLoader("blue"), autoescape=True).get_template(
     "index.html"
@@ -43,7 +44,7 @@ async def separate_modes(request, call_next):
             "/admin",
             "/telemetry",
             "/api/v1/findings",
-        ) and not path.startswith("/incident/"):
+        ) and not path.startswith(("/incident/", "/containment/")):
             from fastapi.responses import Response
 
             return Response(status_code=404)
@@ -230,7 +231,16 @@ def live(
     from .events import instant
 
     with db.transaction():
-        rows = db.all("events" if LAB else "observations")
+        # Newest rows of each source, so a busy firewall cannot push out a quiet host.
+        rows = (
+            [
+                r
+                for name in db.tally("events", "source")
+                for r in db.recent("events", source=name, limit=RECENT)
+            ]
+            if LAB
+            else db.all("observations")
+        )
         case = db.get("live_cases", key) if key else None
         if key and not case:
             raise HTTPException(404)
@@ -249,6 +259,7 @@ def live(
                     kind[:64],
                     span,
                     offset,
+                    csrf=password("csrf" + actor),
                 ),
                 headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"},
             )
@@ -274,6 +285,7 @@ def live(
             cases=cases(),
             case=case,
             csrf=password("csrf" + actor),
+            contain=containable(case) if LAB and case else None,
             recent=sorted(
                 rows, key=lambda r: instant(r["timestamp_utc"]), reverse=True
             )[:50],
@@ -304,6 +316,87 @@ def review(
         db.put("live_cases", key, case, True)
         db.log(actor=actor, live_case=key, decision=decision, revision=case["revision"])
     return RedirectResponse("/incident/" + key, 303)
+
+
+def containable(case):
+    """What the case page needs to offer a containment request."""
+    targets = containment.inventory()
+    key = containment.target_of(case, targets)
+    if not key:
+        return None
+    return dict(
+        targets[key],
+        techniques=containment.TECHNIQUES,
+        requests=[r for r in db.all(containment.KIND) if r["case"] == case["id"]],
+    )
+
+
+def grc_profile(asset):
+    """Fresh GRC context at decision time. Any failure leaves it stale, which holds the action."""
+    import httpx
+
+    url = os.getenv("GRC_URL", "")
+    if not url.startswith("https://"):
+        return dict(profile=None, fetched=now(), source="HTTP", error="GRC not configured")
+    with httpx.Client(
+        base_url=url,
+        headers={"Authorization": "Bearer " + os.getenv("GRC_TOKEN", "")},
+        trust_env=False,
+        verify=os.getenv("GRC_CA") or True,
+    ) as client:
+        return lookup(asset, client)
+
+
+@app.post("/incident/{key}/contain")
+def contain(
+    key: str,
+    revision: int = Form(),
+    technique: str = Form(),
+    ttl: int = Form(),
+    csrf: str = Form(),
+    actor=Depends(allow("analyst")),
+):
+    if not hmac.compare_digest(password("csrf" + actor), csrf):
+        raise HTTPException(403)
+    targets = containment.inventory()
+    with db.transaction():
+        case = db.get("live_cases", key)
+    if not case:
+        raise HTTPException(404)
+    asset = containment.target_of(case, targets)
+    context = grc_profile(asset) if asset else None
+    try:
+        with db.transaction():
+            case = db.get("live_cases", key)
+            if case["revision"] != revision:
+                raise HTTPException(409)
+            containment.request(db, case, technique, ttl, actor, context, targets)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from None
+    except RuntimeError as exc:
+        raise HTTPException(409, str(exc)) from None
+    return RedirectResponse("/telemetry?view=response", 303)
+
+
+@app.post("/containment/{key}/{vote}")
+def containment_vote(
+    key: str, vote: str, csrf: str = Form(), actor=Depends(allow("analyst", "approver"))
+):
+    if not hmac.compare_digest(password("csrf" + actor), csrf):
+        raise HTTPException(403)
+    try:
+        with db.transaction():
+            if vote == "release":
+                containment.release(db, key, actor)
+            elif vote in ("approve", "deny") and actor == "approver":
+                containment.decide(db, key, vote, actor, secret)
+            else:
+                raise HTTPException(403)
+    except PermissionError:
+        raise HTTPException(403) from None
+    except RuntimeError as exc:
+        raise HTTPException(409, str(exc)) from None
+    return RedirectResponse("/telemetry?view=response", 303)
 
 
 @app.get("/lab", response_class=HTMLResponse)

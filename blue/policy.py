@@ -16,8 +16,8 @@ actions = {
 }
 
 
-def decide(a, threshold=None, *, inventory=None):
-    p = (assets if inventory is None else inventory).get(a["target"])
+def guard(a, p, inventory):
+    """Checks no human and no score can override. Returns a verdict or None."""
     if not p or str(p.get("role", "")).lower() in protected or p.get("protected"):
         return "deny", "Protected or outside lab"
     if inventory is not None and (
@@ -33,6 +33,22 @@ def decide(a, threshold=None, *, inventory=None):
         or a["context"]["profile"]["criticality_tier"] != p["criticality_tier"]
     ):
         return "hold", "Refresh profile"
+    return None
+
+
+def confirmed(a, inventory):
+    """An analyst confirmed the case, so a second person decides. Never automatic."""
+    return guard(a, inventory.get(a["target"]), inventory) or (
+        "approval",
+        "Analyst confirmed the case. A separate approver must sign.",
+    )
+
+
+def decide(a, threshold=None, *, inventory=None):
+    p = (assets if inventory is None else inventory).get(a["target"])
+    blocked = guard(a, p, inventory)
+    if blocked:
+        return blocked
     if (
         not a["visible"]
         or not a["brief"]["supported"]
