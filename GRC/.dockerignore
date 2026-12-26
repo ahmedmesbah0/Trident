@@ -1,8 +1,6 @@
 *
 !requirements.txt
-!app.py
 !contracts/
 !assets.json
-!console.py
-!domain.py
+!*.py
 !ui.html

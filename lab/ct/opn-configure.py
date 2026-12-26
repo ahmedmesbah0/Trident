@@ -1,7 +1,7 @@
 """Run on blue-soc. Idempotent OPNsense setup for the TRIDENT lab, through the OPNsense REST API.
 
 Result: the lab LAN (vmbr411) is deny-by-default and logged. Only blue-soc may resolve DNS on the firewall and reach
-the AI provider on 443. FortiGate (172.16.1.1) syslog on WAN UDP 514 is forwarded to blue-soc UDP 5514. OPNsense sends
+the AI provider on 443. LIN01 and LIN02 may ask the firewall for names of the lab zone, nothing else, and every query is logged. FortiGate (172.16.1.1) syslog on WAN UDP 514 is forwarded to blue-soc UDP 5514. OPNsense sends
 its own filter log to blue-soc. A 'BLUE_BLOCK' alias (used by blue/drivers_live.OPNsenseBlock) is the response block list (empty until an approved action)."""
 import json, sys, httpx
 from pathlib import Path
@@ -36,6 +36,7 @@ def upsert(base, root, key_field, key, body):
 # aliases
 upsert("firewall/alias", "alias", "name", "trident_soc", dict(enabled="1", name="trident_soc", type="host", content="10.41.20.20", description=TAG + "SOC host"))
 upsert("firewall/alias", "alias", "name", "trident_hosts", dict(enabled="1", name="trident_hosts", type="host", content="10.41.20.10\n10.41.20.31\n10.41.20.42", description=TAG + "DC01, WS01, LIN02"))
+upsert("firewall/alias", "alias", "name", "trident_dns", dict(enabled="1", name="trident_dns", type="host", content="10.41.20.41\n10.41.20.42", description=TAG + "LIN01 and LIN02, lab names only"))
 upsert("firewall/alias", "alias", "name", "trident_chatter", dict(enabled="1", name="trident_chatter", type="network", content="10.41.20.255/32\n255.255.255.255/32\n224.0.0.0/24\n239.255.255.250/32", description=TAG + "local name and device discovery"))
 upsert("firewall/alias", "alias", "name", "trident_ai", dict(enabled="1", name="trident_ai", type="host", content="openrouter.ai", description=TAG + "AI provider (FQDN, resolved by the firewall)"))
 upsert("firewall/alias", "alias", "name", "BLUE_BLOCK", dict(enabled="1", name="BLUE_BLOCK", type="host", content="", description=TAG + "Response block list, changed only after human approval"))
@@ -48,6 +49,7 @@ rules = [
     dict(sequence="30", action="pass", interface="lan", direction="in", ipprotocol="inet", protocol="TCP", source_net="trident_soc", destination_net="trident_ai", destination_port="443", log="1", description=TAG + "SOC to AI provider only"),
     dict(sequence="40", action="pass", interface="lan", direction="in", ipprotocol="inet", protocol="ICMP", icmptype="echoreq", source_net="10.41.20.41", destination_net="(self)", log="1", description=TAG + "containment probe path, LIN01 ping to firewall only"),
     dict(sequence="50", action="pass", interface="lan", direction="in", ipprotocol="inet", protocol="UDP", source_net="trident_hosts", destination_net="(self)", destination_port="123", log="0", description=TAG + "lab hosts, time from the firewall only"),
+    dict(sequence="60", action="pass", interface="lan", direction="in", ipprotocol="inet", protocol="UDP", source_net="trident_dns", destination_net="10.41.20.1", destination_port="53", log="1", description=TAG + "lab names from the firewall resolver (logged)"),
     # Windows sends these all the time. They never leave the segment, so they are dropped without a log line.
     dict(sequence="890", action="block", interface="lan", direction="in", ipprotocol="inet", protocol="any", source_net="lan", destination_net="trident_chatter", log="0", description=TAG + "local discovery, dropped without a log"),
     dict(sequence="900", action="block", interface="lan", direction="in", ipprotocol="inet46", protocol="any", source_net="any", destination_net="any", log="1", description=TAG + "lab default deny (logged)"),
@@ -66,8 +68,21 @@ nat = dict(disabled="0", interface="wan", ipprotocol="inet", protocol="udp",
            target="10.41.20.20", log="1", descr=TAG + "FortiGate syslog to SOC", **{"local-port": "5514", "pass": "pass"})
 upsert("firewall/d_nat", "rule", "descr", nat["descr"], nat)
 
+# DNS sensor. The resolver logs each query. LIN01 and LIN02 get local data only, so no name they ask for can leave the lab.
+ok(c.post("/api/unbound/settings/set", json={"unbound": {"advanced": {"logqueries": "1"}}}), "resolver query log")
+rows = c.get("/api/unbound/settings/search_acl", params={"rowCount": -1}).json().get("rows", [])
+acl = dict(enabled="1", name="trident_dns", action="refuse_non_local", networks="10.41.20.41/32,10.41.20.42/32", description=TAG + "local names only")
+uuid = next((r["uuid"] for r in rows if r.get("name") == acl["name"]), None)
+ok(c.post("/api/unbound/settings/" + (f"set_acl/{uuid}" if uuid else "add_acl"), json={"acl": acl}), "resolver access list")
+rows = c.get("/api/unbound/settings/search_host_override", params={"rowCount": -1}).json().get("rows", [])
+for zone in ("corp.trident.test", "cdn.trident.test", "exfil.trident.test"):
+    host = dict(enabled="1", hostname="*", domain=zone, rr="A", server="10.41.20.1", description=TAG + zone)
+    uuid = next((r["uuid"] for r in rows if r.get("domain") == zone), None)
+    ok(c.post("/api/unbound/settings/" + (f"set_host_override/{uuid}" if uuid else "add_host_override"), json={"host": host}), "lab zone " + zone)
+ok(c.post("/api/unbound/service/reconfigure"), "resolver reconfigure")
+
 # remote syslog of OPNsense itself
-dest = dict(enabled="1", transport="udp4", program="filterlog", level="info,notice,warn,err,crit,alert,emerg", hostname="10.41.20.20", port="5514", rfc5424="1", description=TAG + "SOC")
+dest = dict(enabled="1", transport="udp4", program="filterlog,unbound", level="info,notice,warn,err,crit,alert,emerg", hostname="10.41.20.20", port="5514", rfc5424="1", description=TAG + "SOC")
 rows = c.get("/api/syslog/settings/search_destinations", params={"rowCount": -1}).json().get("rows", [])
 uuid = next((r["uuid"] for r in rows if r.get("description") == dest["description"]), None)
 ok(c.post("/api/syslog/settings/" + (f"set_destination/{uuid}" if uuid else "add_destination"), json={"destination": dest}), "syslog destination")

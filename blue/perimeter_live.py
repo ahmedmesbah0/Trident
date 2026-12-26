@@ -6,7 +6,7 @@ import re
 import shlex
 from datetime import datetime, timezone
 
-from .events import entropy, instant
+from .events import instant, name_entropy
 
 
 # The FortiGate is a production firewall. Only these fields are ever stored. Serial number, device name, policy,
@@ -58,7 +58,7 @@ def fortigate(line):
         src_ip=address(f.get("srcip")),
         dst_ip=address(f.get("dstip")),
         kind=kind,
-        dns_entropy=entropy(q),
+        dns_entropy=name_entropy(q),
         **{
             k: f.get(k)
             for k in (
@@ -78,7 +78,37 @@ def fortigate(line):
     )
 
 
+def resolver(header, body, line):
+    """A query in the log of the firewall's own resolver, Unbound. None for every other line of that program."""
+    q = re.match(r"\[\d+:\d+\] (?:info|query): (\S+) (\S+) ([A-Z0-9]+) IN$", body.strip())
+    if not q or "." not in q[2].rstrip("."):
+        return None
+    client = ipaddress.ip_address(q[1])
+    # Questions the firewall asks for itself say nothing about a lab host.
+    if client.is_loopback or str(client) == RESOLVER:
+        return None
+    name = q[2].rstrip(".").lower()
+    return dict(
+        vendor="OPNsense",
+        device=header[2],
+        timestamp_utc=instant(header[1]).isoformat(),
+        code=0,
+        raw_log=line,
+        src_ip=str(client),
+        dst_ip=RESOLVER,
+        dstport="53",
+        qname=name,
+        qtype=q[3],
+        dns_entropy=name_entropy(name),
+        kind="dns",
+    )
+
+
+RESOLVER = "10.41.20.1"  # the lab side of OPNsense
+
+
 def opnsense(line):
+    """One event, or None for a line that is valid but not about a lab host."""
     # RFC5424 with explicit time zone. Never infer a missing year.
     header = re.match(
         r"^<\d+>1 (\S+) (\S+) (\S+) \S+ \S+ (?:-|(?:\[[^\]]*\])+)\s+", line
@@ -102,6 +132,8 @@ def opnsense(line):
             raw_log=line,
             kind="connection" if e["event_type"] == "flow" else "event",
         )
+    if header and header[3] == "unbound":
+        return resolver(header, body, line)
     if not header or header[3] not in ("filterlog", "filter"):
         raise ValueError("need timestamped filterlog")
     v = body.split(",")

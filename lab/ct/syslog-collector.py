@@ -24,12 +24,12 @@ def main():
     cred = {n: (n, hmac.digest(secret, n.encode(), "sha256").hex()[:24]) for n, _ in SENDERS.values()}
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 1 << 22)
-    sock.bind(("10.41.20.20", 5514))
+    sock.bind(("10.41.20.20", int(os.getenv("SYSLOG_PORT", "5514"))))
     sock.settimeout(5)
     stats = {n: dict(received=0, stored=0, out_of_scope=0, rejected=0, dropped=0) for n in cred}
     seen = {n: 0 for n in cred}
     tokens, last, beat, report = RATE, time.monotonic(), 0.0, time.monotonic()
-    with httpx.Client(base_url="https://10.41.20.20:18042", trust_env=False, timeout=10,
+    with httpx.Client(base_url=os.getenv("INGEST_URL", "https://10.41.20.20:18042"), trust_env=False, timeout=10,
                       verify=ssl.create_default_context(cafile="/opt/trident/soc.crt")) as client:
         def post(path, name, body):
             try:
@@ -67,7 +67,7 @@ def main():
                     post("/api/v1/telemetry", name, dict(vendor=name, unparsed=type(exc).__name__,
                                                          bytes=len(data), sha256=hashlib.sha256(data).hexdigest()))
                 continue
-            if not in_scope(event):
+            if event is None or not in_scope(event):
                 s["out_of_scope"] += 1
                 continue
             if tokens < 1:

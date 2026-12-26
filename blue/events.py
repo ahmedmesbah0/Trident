@@ -61,6 +61,11 @@ def entropy(s):
     return -sum(n / len(s) * math.log2(n / len(s)) for n in Counter(s).values())
 
 
+def name_entropy(name):
+    """Entropy of the longest label. A whole name scores high just by being long, and the data of a tunnel sits in one label."""
+    return entropy(max(name.rstrip(".").split("."), key=len))
+
+
 names = ["failures", "users", "dns_entropy", "unusual_jobs"]
 
 

@@ -166,6 +166,8 @@ def listen(client, args):
                         if len(buf) > 8192:
                             raise ValueError
                         row = parser(buf.decode())
+                        if row is None:  # nothing about a lab host
+                            continue
                     except (
                         ArithmeticError,
                         ValueError,

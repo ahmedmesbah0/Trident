@@ -75,17 +75,19 @@ def matches(rows, limits, admins):
             and limits.get("N", 0) > 0
             and "E" in limits
         ):
+            # The FortiGate or the resolver log of OPNsense can see the names. Each sensor counts alone,
+            # so a query that both of them logged is not counted twice.
             groups = {}
-            for e in prior("FortiGate", 60):
+            for e in prior("FortiGate", 60) + prior("OPNsense", 60):
                 if (
                     e["dst_ip"] == end["dst_ip"]
-                    and e["qname"]
+                    and e.get("qname")
                     and str(e.get("dstport") or "53") == "53"
-                    and e["dns_entropy"] > limits["E"]
+                    and (e.get("dns_entropy") or 0) > limits["E"]
                 ):
                     parts = e["qname"].lower().rstrip(".").split(".", 1)
                     if len(parts) == 2:
-                        groups.setdefault(parts[1], []).append(e)
+                        groups.setdefault((e["vendor"], parts[1]), []).append(e)
             for group in groups.values():
                 if len(group) >= limits["N"]:
                     yield "R-NET-1", "T1071.004", group + [end]

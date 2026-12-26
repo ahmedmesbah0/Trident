@@ -29,7 +29,7 @@ def totals(group):
 
 
 def merged(db, rule, group):
-    """Add a new match to the unresolved case of the same rule, host and user. True when one exists.
+    """Add a new match to the unresolved case of the same rule, device, user and source address. True when one exists.
 
     One attack makes many matches: every root command after a cron change is one. An analyst needs one case."""
     last = group[-1]
@@ -39,7 +39,7 @@ def merged(db, rule, group):
         if (
             case.get("rule") != rule
             or case["state"] not in ("open", "investigating")
-            or (end["device"], end["user"]) != (last["device"], last["user"])
+            or any(end.get(k) != last.get(k) for k in ("device", "user", "src_ip"))
             or abs(gap.total_seconds()) > WINDOW
         ):
             continue
@@ -92,7 +92,7 @@ def detect(db, event):
         if db.get("live_cases", key) or merged(db, rule, group):
             continue
         notes = {
-            "R-NET-1": "High-entropy queries to one parent preceded a second firewall DNS flow.",
+            "R-NET-1": "High-entropy queries to one parent domain preceded another DNS flow through the lab firewall.",
             "R-WIN-1": "Distinct account failures preceded a session for one affected account.",
             "R-LIN-1": "A scheduler change preceded a different process by the same audit user.",
             "R-LIN-2": "The sudoers or non-admin privileged execution rule matched.",

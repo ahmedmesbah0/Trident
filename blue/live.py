@@ -37,7 +37,12 @@ def vector(rows):
         kinds.count("denied"),
         len({r["code"] for r in rows}),
         kinds.count("process"),
-        sum(k in ("registry", "wmi") for k in kinds),
+        # On Linux the same thing is a watched change to cron, systemd or sudoers.
+        sum(
+            r["kind"] in ("registry", "wmi")
+            or r.get("audit_key") in ("cron", "systemd", "sudoers")
+            for r in rows
+        ),
         max(r["dns_entropy"] for r in rows),
         kinds.count("session"),
     ]
@@ -110,7 +115,7 @@ def assess(source, rows, history):
         ),
         (
             min(0.90, x[5] / 20),
-            "Concentrated registry or WMI activity",
+            "Concentrated persistence changes",
             "Check for expected software or configuration changes.",
         ),
         (

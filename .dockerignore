@@ -5,6 +5,8 @@
 !tests/blue.json
 !requirements.txt
 !evaluate_lab.py
+!evaluation-v2.json
+!evaluation-lab.json
 !grc_delivery.py
 !contracts
 !contracts/**
