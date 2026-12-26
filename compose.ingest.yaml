@@ -18,3 +18,7 @@ services:
       db:
         condition: service_healthy
     networks: [isolated, local]
+    healthcheck:  # so that "up --wait" returns when the port answers
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8000), 2)"]
+      interval: 2s
+      retries: 45
