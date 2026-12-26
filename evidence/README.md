@@ -30,3 +30,12 @@ The original task cards remain open where acceptance requires live evidence.
 
 The response recorder is simulated. No real protection, live service availability
 or production detection quality is established by these tests.
+
+## Commit names in captured output
+
+On 2026-12-26 the history was rewritten to remove details of the production firewall, so later commits have new names. Captured files keep the name they were taken with.
+
+| In the file | Now | File |
+|---|---|---|
+| 44d1b20 | f53a45d | [docker.txt](live/T-0012/20261226/docker.txt) |
+| 86702f6 | 223a7f3 | [unit-tests.txt](live/T-0012/20261226/unit-tests.txt) |
