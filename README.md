@@ -55,6 +55,8 @@ docker compose up --build -d
 .venv/Scripts/python -m unittest discover -s tests -v
 ```
 
+On Linux use `.venv/bin/` instead of `.venv/Scripts/`. `lab/docker-check.sh` builds and tests every Docker file of the repo, including lab mode, ingest over TLS and GRC. It deletes the project's Docker data, so run it only on a machine made for it. [Last result](evidence/live/T-0012/20261226/docker.txt).
+
 Open [the console](http://127.0.0.1:18041/) with the analyst login printed
 by setup. Run setup again to redisplay local credentials. Keep the output private.
 Use a separate browser profile for the approver. Select LIN-01 or WIN-01

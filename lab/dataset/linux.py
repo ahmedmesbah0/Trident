@@ -43,15 +43,18 @@ def step(plan, run, what, text):
 
 
 def scenario(kind):
-    """LIN01 alone: linux.py tunnel or linux.py normal. T1071.004 self-test for R-NET-1 and its harmless look-alike."""
+    """LIN01 alone: linux.py tunnel, normal or watch. T1071.004 self-test for R-NET-1, its harmless look-alike,
+    and one ordinary query every two seconds that shows when a block starts and ends."""
     if kind == "tunnel":  # synthetic text cut into labels, as a tunnel client does
         names = [base64.b32encode(secrets.token_bytes(20)).decode().lower() + ".exfil.trident.test" for _ in range(30)]
     elif kind == "normal":  # a busy page: many ordinary names of one parent, and a few hashed ones of a content network
         words = "img static api login mail files print wiki docs news".split()
         names = [f"{w}{n}.corp.trident.test" for n in (1, 2, 3) for w in words] + [secrets.token_hex(8) + ".cdn.trident.test" for _ in range(6)]
+    elif kind == "watch":
+        names = [name for i in range(75) for name in ("files.corp.trident.test", None)]
     else:
-        raise SystemExit("tunnel or normal")
-    return dict(start=int(time.time()) + 1, server="10.41.20.1", runs=[dict(run=kind, minute=0, steps=[[i, "dns", n] for i, n in enumerate(names)])])
+        raise SystemExit("tunnel, normal or watch")
+    return dict(start=int(time.time()) + 1, server="10.41.20.1", runs=[dict(run=kind, minute=0, steps=[[i, "dns", n] for i, n in enumerate(names) if n])])
 
 
 def main():

@@ -30,6 +30,8 @@ curl.exe --cacert local/tls/grc.crt https://localhost:18443/health
 powershell -NoProfile -ExecutionPolicy Bypass -File smoke.ps1
 ```
 
+On Linux run `bash setup.sh` instead of `setup.ps1`, then the same Compose commands. `lab/docker-check.sh` in the repo root runs the peer tests there.
+
 For standalone startup use 'docker compose up -d --build --wait' without the overlay or peer tests. Stop the connected project with 'docker compose -f compose.yaml -f compose.blue.yaml down' before removing the lab network. The named database volume persists. Keep .env and local/ private. setup.ps1 creates credentials and a 90-day self-signed development certificate. Verify the certificate using the local public CRT. Browsers may warn until they trust it.
 
 ## Exchange

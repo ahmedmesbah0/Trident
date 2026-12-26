@@ -1,6 +1,6 @@
-"""Runs on blue-soc after failed `su` attempts on lin01. Drives the console exactly as two people would and prints evidence.
+"""Runs on blue-soc after an attack from lin01. Drives the console exactly as two people would and prints evidence.
 
-Usage: containment-e2e.py <UTC minute of the attack> <UTC minute of the benign control>"""
+Usage: containment-e2e.py ATTACK CONTROL [password|tunnel]. Both are UTC minutes, the start of the attack and of the harmless control."""
 import base64, hmac, json, os, re, sqlite3, sys, time, urllib.error, urllib.parse, urllib.request
 
 SECRET = os.environ["BLUE_SECRET"].encode()
@@ -42,18 +42,24 @@ def check(name, good, detail=""):
 
 
 attack, benign = sys.argv[1:3]
-cases = [c for c in rows("live_cases") if c["source"] == "Linux auth"]
-check("benign control raised no alert", not any(c["start"].startswith(benign) for c in cases),
-      f"{sum(e['kind'] == 'failure' and e['timestamp_utc'].startswith(benign) for e in rows('events'))} failure stored in {benign}")
-case = next((c for c in cases if c["start"].startswith(attack)), None)
-check("repeated failures raised an alert", bool(case))
+kind = sys.argv[3] if len(sys.argv) > 3 else "password"
+feed, counted, technique, what = dict(
+    password=("Linux auth", "failure", "T1110.001", "repeated failures"), tunnel=("OPNsense", "dns", "T1071.004", "the DNS tunnel"))[kind]
+cases = [c for c in rows("live_cases") if c["source"] == feed]
+stored = [e for e in rows("events") if e["source"] == feed and e["kind"] == counted and e["src_ip"] in (None, "10.41.20.41") and benign <= e["timestamp_utc"][:16] < attack]
+check("harmless control raised no alert", bool(stored) and not any(c["latest"][:16] >= benign and c["start"][:16] < attack for c in cases),
+      f"{len(stored)} {counted} records stored from {benign}")
+if kind == "tunnel":
+    cases = [c for c in cases if c.get("rule") == "R-NET-1"]
+case = next((c for c in cases if c["start"][:16] >= attack), None)
+check(what + " raised an alert", bool(case))
 if not case:
     sys.exit(1)
-print("     ", case["title"], "| score", case["score"], "| failures", case["metrics"]["failures"], "| tier", case["evidence"][0]["criticality_tier"])
+print("     ", case["title"], "| score", case["score"], "| records", case["count"], "| tier", case["evidence"][0]["criticality_tier"])
 print("     ", case["explanation"])
 check("alert carries evidence and explanation", bool(case["explanation"] and case["evidence"]))
 path = "/incident/" + case["id"]
-ask = dict(revision=case["revision"], technique="T1110.001", ttl=30)
+ask = dict(revision=case["revision"], technique=technique, ttl=30)
 check("containment refused before investigation", call(path + "/contain", "analyst", ask)[0] == 409)
 check("analyst takes the case", call(path + "/review", "analyst", dict(revision=case["revision"], decision="investigating"))[0] == 303)
 ask["revision"] += 1

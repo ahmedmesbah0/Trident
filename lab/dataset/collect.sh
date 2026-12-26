@@ -33,9 +33,9 @@ L
         sleep 1; systemctl is-active trident-ds-windows; echo "minute 0 at $(date -u -d @'$start' +%FT%TZ)"'
     ;;
 fetch)
-    $host '/root/gx 4115 cat /root/ds.log' | { grep '^{' || true; } > $out/linux.log
-    $host 'pct exec 4113 -- cat /root/ds.log' | { grep '^{' || true; } > $out/network.log
-    $host '/root/gx 4116 powershell.exe -NoProfile -Command "Get-Content C:\Windows\Temp\trident-ds.log"' | tr -d '\r' | { grep '^{' || true; } > $out/windows.log
+    $host '/root/gx 4115 cat /root/ds.log' < /dev/null | { grep '^{' || true; } > $out/linux.log
+    $host 'pct exec 4113 -- cat /root/ds.log' < /dev/null | { grep '^{' || true; } > $out/network.log
+    $host '/root/gx 4116 powershell.exe -NoProfile -Command "Get-Content C:\Windows\Temp\trident-ds.log"' < /dev/null | tr -d '\r' | { grep '^{' || true; } > $out/windows.log
     wc -l $out/*.log
     ;;
 esac

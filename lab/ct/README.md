@@ -7,7 +7,8 @@
 | Open both consoles | `lab\ct\open-soc.ps1` |
 | Install Blue code, collector, containment worker and probe | `bash lab/ct/response-deploy.sh` (add `--firewall` to apply `opn-configure.py`) |
 | Install GRC and run its 125 live checks | `bash lab/ct/grc-deploy.sh` (`--check` runs the checks only) |
-| Attack, alert, approval, block and rollback on LIN01 | `bash lab/ct/containment-e2e.sh` |
+| Attack, alert, approval, block and rollback on LIN01 | `bash lab/ct/containment-e2e.sh` (add `tunnel` for the DNS scenario) |
+| Labelled runs for the confusion matrix | [lab/dataset](../dataset/README.md) |
 | Start or stop DC01, WS01 and LIN02 | `bash lab/ct/endpoints.sh start` (or `stop`, `status`) |
 | Screenshots of both consoles | `python lab/ct/screenshots.py OUT blue` and `... grc`, with the passwords in the environment |
 
@@ -23,7 +24,7 @@ The GRC checks start a second copy of the app on port 8444 with an empty databas
 |---|---|---|---|---|
 | CT 4110 | blue-soc | 10.41.20.20 | SOC | |
 | CT 4114 | trident-grc | 10.41.20.30 | GRC | |
-| VM 4111 | opnsense-lab | 10.41.20.1 | Lab firewall | Filter log |
+| VM 4111 | opnsense-lab | 10.41.20.1 | Lab firewall | Filter log, DNS queries of LIN01 and LIN02 |
 | CT 4113 | lin01 | 10.41.20.41 | Linux container, tier 3 | Logins, su |
 | VM 4115 | lin02 | 10.41.20.42 | Ubuntu 24.04, tier 3 | Logins, sudo, auditd |
 | VM 4112 | dc01 | 10.41.20.10 | Domain controller of `trident.lab`, Server 2022 Core, tier 1 | Security log, Sysmon |
@@ -115,7 +116,7 @@ Verified: a new LIN01 event carries `host_id` and `criticality_tier` from GRC, a
 ## OPNsense lab firewall (VM 4111) and the AI broker
 
 - VM 4111 `opnsense-lab`: OPNsense 26.7 nano image (SHA256 checked, fetched inside a temporary CT that was then destroyed). LAN `vtnet0` on vmbr411 = 10.41.20.1/24, WAN `vtnet1` on vmbr0 by DHCP (172.16.1.4; reserve it for MAC BC:24:11:57:53:49). Default root password replaced; it and the API key live only on blue-soc in `/opt/trident/opnsense-root.txt` and `/opt/trident/opnsense-api.env` (mode 600). Serial console automation: `lab/ct/opn-console.py`.
-- `lab/ct/opn-configure.py` (run on blue-soc, idempotent): factory allow-any LAN rules disabled; lab LAN is deny-by-default and logged, except local discovery broadcasts, which are dropped without a log line; only blue-soc may use the firewall's DNS and reach `openrouter.ai:443`; `BLUE_BLOCK` alias + block rule for approved responses; WAN UDP 514 from 172.16.1.1 (FortiGate) forwarded to blue-soc UDP 5514; OPNsense filterlog sent to blue-soc (RFC 5424). Verified: example.com, 1.1.1.1 and pypi.org are blocked from blue-soc; lin01 and GRC keep no default route.
+- `lab/ct/opn-configure.py` (run on blue-soc, idempotent): factory allow-any LAN rules disabled; lab LAN is deny-by-default and logged, except local discovery broadcasts, which are dropped without a log line; only blue-soc may use the firewall's DNS freely and reach `openrouter.ai:443`; LIN01 and LIN02 may ask the firewall for the local zones `corp`, `cdn` and `exfil.trident.test` and get a refusal for any other name, so none of their queries leaves the lab; `BLUE_BLOCK` alias + block rule for approved responses; WAN UDP 514 from 172.16.1.1 (FortiGate) forwarded to blue-soc UDP 5514; OPNsense filterlog and resolver query log sent to blue-soc (RFC 5424). Queries of the firewall itself are dropped by the parser. Verified: example.com, 1.1.1.1 and pypi.org are blocked from blue-soc; lin01 and GRC keep no default route.
 - blue-soc: gateway 10.41.20.1. `trident-syslog` (`lab/ct/syslog-collector.py`) parses FortiGate/OPNsense by sender IP, rate-capped, and posts to the ingest API. It keeps only events that touch 10.41.0.0/16 or 172.16.1.4. `trident-router` (`lab/ct/ai-enable.sh`) runs the counts-only broker on 127.0.0.1:18043; key in `/opt/trident/ai.env` (root only), model `nvidia/nemotron-3.5-super-vl:free`, reasoning disabled so the answer fits the 300-token cap.
 - Response driver check: `OPNsenseBlock` applied, read back and rolled back a block of 10.41.20.99 with the OPNsense certificate pinned (`OPN_CA=/opt/trident/opnsense.crt`).
-- Snapshots: VM 4111 `baseline-trident`, CT 4110 `opnsense-ai`.
+- Snapshots: VM 4111 `baseline-trident`, `pre-dns-sensor`, CT 4110 `opnsense-ai`.
