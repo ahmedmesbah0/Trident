@@ -14,7 +14,7 @@ if [[ ${1:-} != --check && ${1:-} != --ai ]]; then
 fi
 name=grc_check port=8444; [[ ${1:-} != --ai ]] || { name=grc_check_ai; port=8445; }
 stage=$(mktemp -d); trap 'rm -rf "$stage"' EXIT
-cp lab/ct/grc-*.py GRC/samples/* "$stage/"
+cp lab/ct/grc-*.py grc/samples/* "$stage/"
 tar --owner=0 --group=0 -C "$stage" -c . | "${pve[@]}" "pct exec 4114 -- sh -c 'rm -rf /tmp/$name; mkdir -p /tmp/$name; tar -x -C /tmp/$name'"
 "${pve[@]}" "pct exec 4114 -- bash -s $name $port" <<'EOF'
 # The checks write dozens of synthetic records, so they get their own empty database and port. The live database is not touched.

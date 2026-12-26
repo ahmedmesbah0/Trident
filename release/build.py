@@ -314,7 +314,7 @@ text(
     252,
     410,
     "Reproduce locally",
-    "Python 3.14, FastAPI 0.168, scikit-learn 1.10 and PostgreSQL 17. Run python setup_lab.py then docker compose up -d --build. Keep MODE=fixture. DB_PASSWORD and BLUE_SECRET stay local.",
+    "Python 3.14, FastAPI 0.168, scikit-learn 1.10 and PostgreSQL 17. Deploy the live lab with bash lab/ct/response-deploy.sh (systemd on blue-soc). DB_PASSWORD and BLUE_SECRET stay local.",
     15,
 )
 text(

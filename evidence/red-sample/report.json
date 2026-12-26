@@ -1,0 +1,163 @@
+{
+  "engagement": "CNC 418 lab",
+  "target": "http://127.0.0.1:4280/",
+  "generated_at": "2026-12-26T22:10:08+00:00",
+  "model": [
+    "openai/gpt-oss-120b"
+  ],
+  "stop_reason": "model error at step 5: <HTTPError 429: 'Too Many Requests'>",
+  "summary": {
+    "steps": 5,
+    "evidence": 5,
+    "findings": 1
+  },
+  "steps": [
+    {
+      "index": 0,
+      "tool": "http_get",
+      "args": {
+        "url": "http://127.0.0.1:4280/"
+      },
+      "reason": "seed step: fetch the target root once",
+      "allowed": true,
+      "guard_reason": "host and port are in scope"
+    },
+    {
+      "index": 1,
+      "tool": "nuclei",
+      "args": {
+        "url": "http://127.0.0.1:4280/",
+        "timeout": 300
+      },
+      "reason": "seed step: run the scanner once against the root",
+      "allowed": true,
+      "guard_reason": "host and port are in scope"
+    },
+    {
+      "index": 2,
+      "tool": "web_probe",
+      "args": {
+        "url": "http://127.0.0.1:4280/",
+        "action": "login"
+      },
+      "reason": "chain step 1: authenticate to the lab app",
+      "allowed": true,
+      "guard_reason": "host and port are in scope"
+    },
+    {
+      "index": 3,
+      "tool": "web_probe",
+      "args": {
+        "url": "http://127.0.0.1:4280/",
+        "action": "sqli"
+      },
+      "reason": "chain step 2: test the login-protected page for SQL injection",
+      "allowed": true,
+      "guard_reason": "host and port are in scope"
+    },
+    {
+      "index": 4,
+      "tool": "web_probe",
+      "args": {
+        "url": "http://127.0.0.1:4280/",
+        "action": "xss"
+      },
+      "reason": "chain step 3: test reflected XSS on the same session",
+      "allowed": true,
+      "guard_reason": "host and port are in scope"
+    }
+  ],
+  "evidence": [
+    {
+      "ref": "EV-001",
+      "step_index": 0,
+      "tool": "http_get",
+      "args": {
+        "url": "http://127.0.0.1:4280/"
+      },
+      "started_at": "2026-12-26T22:06:19+00:00",
+      "finished_at": "2026-12-26T22:06:19+00:00",
+      "ok": true,
+      "exit_code": 200,
+      "stdout": "HTTP 200\nfinal_url: http://127.0.0.1:4280/login.php\n\n<!DOCTYPE html>\r\n\r\n<html lang=\"en-GB\">\r\n\r\n\t<head>\r\n\r\n\t\t<meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\" />\r\n\r\n\t\t<title>Login :: Damn Vulnerable Web Application (DVWA)</title>\r\n\r\n\t\t<link rel=\"stylesheet\" type=\"text/css\" href=\"dvwa/css/login.css\" />\r\n\r\n\t</head>\r\n\r\n\t<body>\r\n\r\n\t<div id=\"wrapper\">\r\n\r\n\t<div id=\"header\">\r\n\r\n\t<br />\r\n\r\n\t<p><img src=\"dvwa/images/login_logo.png\" /></p>\r\n\r\n\t<br />\r\n\r\n\t</div> <!--<div id=\"header\">-->\r\n\r\n\t<div id=\"content\">\r\n\r\n\t<form action=\"login.php\" method=\"post\">\r\n\r\n\t<fieldset>\r\n\r\n\t\t\t<label for=\"user\">Username</label> <input type=\"text\" class=\"loginInput\" size=\"20\" name=\"username\"><br />\r\n\r\n\r\n\t\t\t<label for=\"pass\">Password</label> <input type=\"password\" class=\"loginInput\" AUTOCOMPLETE=\"off\" size=\"20\" name=\"password\"><br />\r\n\r\n\t\t\t<br />\r\n\r\n\t\t\t<p class=\"submit\"><input type=\"submit\" value=\"Login\" name=\"Login\"></p>\r\n\r\n\t</fieldset>\r\n\r\n\t<input type='hidden' name='user_token' value='a9e97b7c4a9bc27d670c48ae245186f2' />\r\n\r\n\t</form>\r\n\r\n\t<br />\r\n\r\n\t\r\n\r\n\t<br />\r\n\t<br />\r\n\t<br />\r\n\t<br />\r\n\t<br />\r\n\t<br />\r\n\t<br />\r\n\t<br />\r\n\r\n\t</div > <!--<div id=\"content\">-->\r\n\r\n\t<div id=\"footer\">\r\n\r\n\t<p><a href=\"https://github.com/digininja/DVWA/\" target=\"_blank\">Damn Vulnerable Web Application (DVWA)</a></p>\r\n\r\n\t</div> <!--<div id=\"footer\"> -->\r\n\r\n\t</div> <!--<div id=\"wrapper\"> -->\r\n\r\n\t</body>\r\n\r\n</html>",
+      "stderr": "",
+      "sha256": "482f1a18848e08646300451e33231639e2f8c4125c41ecc5ea0edf94b7900ad7"
+    },
+    {
+      "ref": "EV-002",
+      "step_index": 1,
+      "tool": "nuclei",
+      "args": {
+        "url": "http://127.0.0.1:4280/",
+        "timeout": 300
+      },
+      "started_at": "2026-12-26T22:06:19+00:00",
+      "finished_at": "2026-12-26T22:09:17+00:00",
+      "ok": true,
+      "exit_code": 0,
+      "stdout": "{\"template\":\"http/technologies/waf-detect.yaml\",\"template-url\":\"https://cloud.projectdiscovery.io/public/waf-detect\",\"template-id\":\"waf-detect\",\"template-path\":\"/home/ziad/nuclei-templates/http/technologies/waf-detect.yaml\",\"info\":{\"name\":\"WAF Detection\",\"author\":[\"dwisiswant0\",\"lu4nx\",\"s4e-io\"],\"tags\":[\"waf\",\"tech\",\"misc\",\"discovery\"],\"description\":\"A web application firewall was detected.\",\"reference\":[\"https://github.com/Ekultek/WhatWaf\"],\"severity\":\"info\",\"metadata\":{\"max-request\":1},\"classification\":{\"cve-id\":null,\"cwe-id\":[\"cwe-200\"]}},\"matcher-name\":\"apachegeneric\",\"type\":\"http\",\"host\":\"127.0.0.1\",\"port\":\"4280\",\"scheme\":\"http\",\"url\":\"http://127.0.0.1:4280/\",\"path\":\"/\",\"matched-at\":\"http://127.0.0.1:4280/\",\"request\":\"POST / HTTP/1.1\\r\\nHost: 127.0.0.1:4280\\r\\nUser-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4.1 Mobile/15E148 Safari/604.1\\r\\nContent-Length: 27\\r\\nContent-Type: application/x-www-form-urlencoded\\r\\nAccept-Encoding: gzip\\r\\n\\r\\n_=\\u003cscript\\u003ealert(1)\\u003c/script\\u003e\",\"response\":\"HTTP/1.1 302 Found\\r\\nContent-Length: 0\\r\\nCache-Control: no-store, no-cache, must-revalidate\\r\\nContent-Type: text/html; charset=UTF-8\\r\\nDate: Sat, 26 Dec 2026 22:06:42 GMT\\r\\nExpires: Thu, 19 Nov 1981 08:52:00 GMT\\r\\nLocation: login.php\\r\\nPragma: no-cache\\r\\nServer: Apache/2.4.71 (Debian)\\r\\nSet-Cookie: ***\\r\\nSet-Cookie: ***\\r\\nSet-Cookie: ***\\r\\nX-Powered-By: PHP/8.6.0\\r\\n\\r\\n\",\"ip\":\"127.0.0.1\",\"timestamp\":\"2026-12-27T00:06:42.319239553+02:00\",\"curl-command\":\"curl -X 'POST' -d '_=\\u003cscript\\u003ealert(1)\\u003c/script\\u003e' -H 'Content-Type: application/x-www-form-urlencoded' -H 'Host: 127.0.0.1:4280' -H 'User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4.1 Mobile/15E148 Safari/604.1' 'http://127.0.0.1:4280/'\",\"matcher-status\":true}\n{\"template\":\"http/technologies/php-detect.yaml\",\"template-url\":\"https://cloud.projectdiscovery.io/public/php-detect\",\"template-id\":\"php-detect\",\"template-path\":\"/home/ziad/nuclei-templates/http/technologies/php-detect.yaml\",\"info\":{\"name\":\"PHP Detect\",\"author\":[\"y0no\"],\"tags\":[\"tech\",\"php\",\"discovery\"],\"severity\":\"info\",\"metadata\":{\"max-request\":1,\"product\":\"php\",\"shodan-query\":\"X-Powered-By: PHP\",\"vendor\":\"php\",\"verified\":true},\"classification\":{\"cve-id\":null,\"cwe-id\":null,\"cpe\":\"cpe:2.3:a:php:php:*:*:*:*:*:*:*:*\"}},\"type\":\"http\",\"host\":\"127.0.0.1\",\"port\":\"4280\",\"scheme\":\"http\",\"url\":\"http://127.0.0.1:4280/\",\"path\":\"/\",\"matched-at\":\"http://127.0.0.1:4280/login.php\",\"extracted-results\":[\"8.6.0\"],\"request\":\"GET / HTTP/1.1\\r\\nHost: 127.0.0.1:4280\\r\\nUser-Agent: Mozilla/5.0 (Fedora; Linux i686) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36\\r\\nAccept-Encoding: gzip\\r\\n\\r\\n\",\"response\":\"HTTP/1.1 200 OK\\r\\nCache-Control: no-cache, must-revalidate\\r\\nContent-Type: text/html;charset=utf-8\\r\\nDate: Sat, 26 Dec 2026 22:06:42 GMT\\r\\nExpires: Tue, 23 Jun 2009 12:00:00 GMT\\r\\nPragma: no-cache\\r\\nServer: Apache/2.4.71 (Debian)\\r\\nVary: Accept-Encoding\\r\\nX-Powered-By: PHP/8.6.0\\r\\n\\r\\n\\u003c!DOCTYPE html\\u003e\\r\\n\\r\\n\\u003chtml lang=\\\"en-GB\\\"\\u003e\\r\\n\\r\\n\\t\\u003chead\\u003e\\r\\n\\r\\n\\t\\t\\u003cmeta http-equiv=\\\"Content-Type\\\" content=\\\"text/html; charset=UTF-8\\\" /\\u003e\\r\\n\\r\\n\\t\\t\\u003ctitle\\u003eLogin :: Damn Vulnerable Web Application (DVWA)\\u003c/title\\u003e\\r\\n\\r\\n\\t\\t\\u003clink rel=\\\"stylesheet\\\" type=\\\"text/css\\\" href=\\\"dvwa/css/login.css\\\" /\\u003e\\r\\n\\r\\n\\t\\u003c/head\\u003e\\r\\n\\r\\n\\t\\u003cbody\\u003e\\r\\n\\r\\n\\t\\u003cdiv id=\\\"wrapper\\\"\\u003e\\r\\n\\r\\n\\t\\u003cdiv id=\\\"header\\\"\\u003e\\r\\n\\r\\n\\t\\u003cbr /\\u003e\\r\\n\\r\\n\\t\\u003cp\\u003e\\u003cimg src=\\\"dvwa/images/login_logo.png\\\" /\\u003e\\u003c/p\\u003e\\r\\n\\r\\n\\t\\u003cbr /\\u003e\\r\\n\\r\\n\\t\\u003c/div\\u003e \\u003c!--\\u003cdiv id=\\\"header\\\"\\u003e--\\u003e\\r\\n\\r\\n\\t\\u003cdiv id=\\\"content\\\"\\u003e\\r\\n\\r\\n\\t\\u003cform action=\\\"login.php\\\" method=\\\"post\\\"\\u003e\\r\\n\\r\\n\\t\\u003cfieldset\\u003e\\r\\n\\r\\n\\t\\t\\t\\u003clabel for=\\\"user\\\"\\u003eUsername\\u003c/label\\u003e \\u003cinput type=\\\"text\\\" class=\\\"loginInput\\\" size=\\\"20\\\" name=\\\"username\\\"\\u003e\\u003cbr /\\u003e\\r\\n\\r\\n\\r\\n\\t\\t\\t\\u003clabel for=\\\"pass\\\"\\u003ePassword\\u003c/label\\u003e \\u003cinput type=\\\"password\\\" class=\\\"loginInput\\\" AUTOCOMPLETE=\\\"off\\\" size=\\\"20\\\" name=\\\"password\\\"\\u003e\\u003cbr /\\u003e\\r\\n\\r\\n\\t\\t\\t\\u003cbr /\\u003e\\r\\n\\r\\n\\t\\t\\t\\u003cp class=\\\"submit\\\"\\u003e\\u003cinput type=\\\"submit\\\" value=\\\"Login\\\" name=\\\"Login\\\"\\u003e\\u003c/p\\u003e\\r\\n\\r\\n\\t\\u003c/fieldset\\u003e\\r\\n\\r\\n\\t\\u003cinput type='hidden' name='user_token' value='8fba027824e3c6cb616075d95e8a90aa' /\\u003e\\r\\n\\r\\n\\t\\u003c/form\\u003e\\r\\n\\r\\n\\t\\u003cbr /\\u003e\\r\\n\\r\\n\\t\\r\\n\\r\\n\\t\\u003cbr /\\u003e\\r\\n\\t\\u003cbr /\\u003e\\r\\n\\t\\u003cbr /\\u003e\\r\\n\\t\\u003cbr /\\u003e\\r\\n\\t\\u003cbr /\\u003e\\r\\n\\t\\u003cbr /\\u003e\\r\\n\\t\\u003cbr /\\u003e\\r\\n\\t\\u003cbr /\\u003e\\r\\n\\r\\n\\t\\u003c/div \\u003e \\u003c!--\\u003cdiv id=\\\"content\\\"\\u003e--\\u003e\\r\\n\\r\\n\\t\\u003cdiv id=\\\"footer\\\"\\u003e\\r\\n\\r\\n\\t\\u003cp\\u003e\\u003ca href=\\\"https://github.com/digininja/DVWA/\\\" target=\\\"_blank\\\"\\u003eDamn Vulnerable Web Application (DVWA)\\u003c/a\\u003e\\u003c/p\\u003e\\r\\n\\r\\n\\t\\u003c/div\\u003e \\u003c!--\\u003cdiv id=\\\"footer\\\"\\u003e --\\u003e\\r\\n\\r\\n\\t\\u003c/div\\u003e \\u003c!--\\u003cdiv id=\\\"wrapper\\\"\\u003e --\\u003e\\r\\n\\r\\n\\t\\u003c/body\\u003e\\r\\n\\r\\n\\u003c/html\\u003e\",\"ip\":\"127.0.0.1\",\"timestamp\":\"2026-12-27T00:06:42.319470263+02:00\",\"curl-command\":\"curl -X 'GET' -d '' -H 'Cookie: ***' -H 'Host: 127.0.0.1:4280' -H 'Referer: http://127.0.0.1:4280/' -H 'User-Agent: Mozilla/5.0 (Fedora; Linux i686) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36' 'http://127.0.0.1:4280/login.php'\",\"matcher-status\":true}\n{\"template\":\"http/technologies/php-detect.yaml\",\"template-url\":\"https://cloud.projectdiscovery.io/public/php-detect\",\"template-id\":\"php-detect\",\"template-path\":\"/home/ziad/nuclei-templates/http/technologies/php-detect.yaml\",\"info\":{\"name\":\"PHP Detect\",\"author\":[\"y0no\"],\"tags\":[\"tech\",\"php\",\"discovery\"],\"severity\":\"info\",\"metadata\":{\"max-request\":1,\"product\":\"php\",\"shodan-query\":\"X-Powered-By: PHP\",\"vendor\":\"php\",\"verified\":true},\"classification\":{\"cve-id\":null,\"cwe-id\":null,\"cpe\":\"cpe:2.3:a:php:php:*:*:*:*:*:*:*:*\"}},\"type\":\"http\",\"host\":\"127.0.0.1\",\"port\":\"4280\",\"scheme\":\"http\",\"url\":\"http://127.0.0.1:4280/\",\"path\":\"/\",\"matched-at\":\"http://127.0.0.1:4280/\",\"extracted-results\":[\"8.6.0\"],\"request\":\"GET / HTTP/1.1\\r\\nHost: 127.0.0.1:4280\\r\\nUser-Agent: Mozilla/5.0 (Fedora; Linux i686) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36\\r\\nAccept-Encoding: gzip\\r\\n\\r\\n\",\"response\":\"HTTP/1.1 302 Found\\r\\nCache-Control: no-store, no-cache, must-revalidate\\r\\nContent-Type: text/html; charset=UTF-8\\r\\nDate: Sat, 26 Dec 2026 22:06:42 GMT\\r\\nExpires: Thu, 19 Nov 1981 08:52:00 GMT\\r\\nLocation: login.php\\r\\nPragma: no-cache\\r\\nServer: Apache/2.4.71 (Debian)\\r\\nSet-Cookie: ***\\r\\nSet-Cookie: ***\\r\\nSet-Cookie: ***\\r\\nX-Powered-By: PHP/8.6.0\\r\\nContent-Length: 0\\r\\n\\r\\n\",\"ip\":\"127.0.0.1\",\"timestamp\":\"2026-12-27T00:06:42.339777394+02:00\",\"curl-command\":\"curl -X 'GET' -d '' -H 'Cookie: ***' -H 'Host: 127.0.0.1:4280' -H 'Referer: http://127.0.0.1:4280/' -H 'User-Agent: Mozilla/5.0 (Fedora; Linux i686) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36' 'http://127.0.0.1:4280/login.php'\",\"matcher-status\":true}\n{\"template\":\"http/misconfiguration/cookies-without-secure.yaml\",\"template-url\":\"https://cloud.projectdiscovery.io/public/cookies-without-secure\",\"template-id\":\"cookies-without-secure\",\"template-path\":\"/home/ziad/nuclei-templates/http/misconfiguration/cookies-without-secure.yaml\",\"info\":{\"name\":\"Cookies without Secure attribute - Detect\",\"author\":[\"vthiery\",\"rj coleman\"],\"tags\":[\"misconfig\",\"http\",\"cookie\",\"generic\",\"vuln\"],\"description\":\"Checks whether cookies in the HTTP response contain the Secure attribute. If the Secure flag is set, it means that the cookie can only be transmitted over HTTPS\\n\",\"impact\":\"Lack of Secure flag on cookies allows the cookie to be sent over unsecure HTTP, making it vulnerable to man-in-the-middle (MITM) attacks.\\n\",\"reference\":[\"https://owasp.org/www-community/controls/SecureCookieAttribute\"],\"severity\":\"info\",\"metadata\":{\"max-request\":1,\"verified\":true},\"classification\":{\"cve-id\":null,\"cwe-id\":[\"cwe-614\"],\"cvss-metrics\":\"CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N\"},\"remediation\":\"Ensure that all cookies are set with the Secure attribute to prevent MITM attacks.\\n\"},\"type\":\"javascript\",\"host\":\"127.0.0.1\",\"port\":\"4280\",\"url\":\"http://127.0.0.1:4280/\",\"matched-at\":\"127.0.0.1:4280\",\"extracted-results\":[\"security\",\"PHPSESSID\"],\"request\":\"content = template.http_all_headers\\nconst setCookieLines = content\\n    .split(/\\\\r\\\\n/)\\n    .filter(line =\\u003e line.trim().toLowerCase().startsWith('set-cookie:'***\\nconst nonSecureCookies = setCookieLines.filter(line =\\u003e !line.toLowerCase().includes('secure'));\\nconst cookieNames = nonSecureCookies.map(line =\\u003e {\\n    const match = line.match(/set-cookie:***\\n    return match ? match[1] : null;\\n}).filter(Boolean);\\ncookieNames\",\"response\":\"[security PHPSESSID PHPSESSID]\",\"ip\":\"127.0.0.1\",\"timestamp\":\"2026-12-27T00:06:46.483253951+02:00\",\"matcher-status\":true}\n{\"template\":\"http/exposures/files/readme-md.yaml\",\"template-url\":\"https://cloud.projectdiscovery.io/public/readme-md\",\"template-id\":\"readme-md\",\"template-path\":\"/home/ziad/nuclei-templates/http/exposures/files/readme-md.yaml\",\"info\":{\"name\":\"README.md file disclosure\",\"author\":[\"ambassify\"],\"tags\":[\"exposure\",\"markdown\",\"files\",\"vuln\"],\"description\":\"Internal documentation file often used in projects which can contain sensitive information.\",\"severity\":\"info\",\"metadata\":{\"max-request\":1,\"shodan-query\":\"html:\\\"README.MD\\\"\"}},\"type\":\"http\",\"host\":\"127.0.0.1\",\"port\":\"4280\",\"scheme\":\"http\",\"url\":\"http://127.0.0.1:4280/\",\"path\":\"/\",\"matched-at\":\"http://127.0.0.1:4280/README.md\",\"request\":\"GET /README.md HTTP/1.1\\r\\nHost: 127.0.0.1:4280\\r\\nUser-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36\\r\\nAccept: */*\\r\\nAccept-Language: en\\r\\nAccept-Encoding: gzip\\r\\n\\r\\n\",\"response\":\"HTTP/1.1 200 OK\\r\\nContent-Length: 35582\\r\\nAccept-Ranges: bytes\\r\\nContent-Type: text/markdown\\r\\nDate: Sat, 26 Dec 2026 22:07:05 GMT\\r\\nEtag: \\\"8afe-662586fd2e440\\\"\\r\\nLast-Modified: Fri, 11 Dec 2026 09:37:13 GMT\\r\\nServer: Apache/2.4.71 (Debian)\\r\\n\\r\\n# DAMN VULNERABLE WEB APPLICATION\\n\\nDamn Vulnerable Web Application (DVWA) is a PHP/MariaDB web application that is damn vulnerable. Its main goal is to be an aid for security professionals to test their skills and tools in a legal environment, help web developers better understand the processes of securing web applications and to aid both students \\u0026 teachers to learn about web application security in a controlled class room environment.\\n\\nThe aim of DVWA is to **practice some of the most common web vulnerabilities**, with **various levels of difficulty**, with a simple straightforward interface.\\nPlease note, there are **both documented and undocumented vulnerabilities** with this software. This is intentional. You are encouraged to try and discover as many issues as possible.\\n- - -\\n\\n## WARNING!\\n\\nDamn Vulnerable Web Application is damn vulnerable! **Do not upload it to your hosting provider's public html folder or any Internet facing servers**, as they will be compromised. It is recommended using a virtual machine (such as [VirtualBox](https://www.virtualbox.org/) or [VMware](https://www.vmware.com/)), which is set to NAT networking mode. Inside a guest machine, you can download and install [XAMPP](https://www.apachefriends.org/) for the web server and database.\\n\\n### Disclaimer\\n\\nWe do not take responsibility for the way in which any one uses this application (DVWA). We have made the purposes of the application clear and it should not be used maliciously. We have given warnings and taken measures to prevent users from installing DVWA on to live web servers. If your web server is compromised via an installation of DVWA, it is not our responsibility, it is the responsibility of the person/s who uploaded and installed it.\\n\\n- - -\\n\\n## License\\n\\nThis file is part of Damn Vulnerable Web Application (DVWA).\\n\\nDamn Vulnerable Web Application (DVWA) is free software: you can redistribute it and/or modify\\nit under the terms of the GNU General Public License as published by\\nthe Free Software Foundation, either version 3 of the License, or\\n(at your option) any later version.\\n\\nDamn Vulnerable Web Application (DVWA) is distributed in the hope that it will be useful,\\nbut WITHOUT ANY WARRANTY; without even the implied warranty of\\nMERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\\nGNU General Public License for more details.\\n\\nYou should have received a copy of the GNU General Public License\\nalong with Damn Vulnerable Web Application (DVWA).  If not, see \\u003chttps://www.gnu.org/licenses/\\u003e.\\n\\n- - -\\n\\n## Internationalisation\\n\\nThis file is available in multiple languages:\\n\\n- Arabic: [العربية](README.ar.md)\\n- Chinese: [简体中文](README.zh.md)\\n- French: [Français](README.fr.md)\\n- Korean: [한국어](README.ko.md)\\n- Persian: [فارسی](README.fa.md)\\n- Polish: [Polski](README.pl.md)\\n- Portuguese: [Português](README.pt.md)\\n- Spanish: [Español](README.es.md)\\n- Turkish: [Türkçe](README.tr.md)\\n- Indonesia: [Indonesia](README.id.md)\\n- Vietnamese: [Vietnamese](README.vi.md)\\n- Italian: [Italiano](README.it.md)\\n- Ukrainian: [Українська](README.uk.md)\\n- Russian: [Русский](README.ru.md)\\n\\nIf you would like to contribute a translation, please submit a PR. Note though, this does not mean just run it through Google Translate and send that in, those will be rejected. Submit your translated version by adding a new 'README.xx.md' file where xx is the two-letter code of your desired language (based on [ISO 639-1](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes)).\\n\\n- - -\\n\\n## Download\\n\\nWhile there are various versions of DVWA around, the only supported version is the latest source from the official GitHub repository. You can either clone it from the repo:\\n\\n```sh\\ngit clone https://github.com/digininja/DVWA.git\\n```\\n\\nOr [download a ZIP of the files](https://github.com/digininja/DVWA/archive/master.zip).\\n\\n- - -\\n\\n## Installation\\n\\n### Automated Installation 🛠️\\n\\n**Note, this is not an official DVWA script, it was written by [@IamCarron](https://github.com/IamCarron) and is maintained at [DVWA-Script](https://github.com/IamCarron/DVWA-Script). A lot of work went into creating the script and, when it was created, it did not do anything malicious, however it is recommended you review the script before blindly running it on your system, just in case. Please report any bugs to the [DVWA-Script repository](https://github.com/IamCarron/DVWA-Script), not here.**\\n\\nAn automated installation script for DVWA on Debian-based machines, including Kali, Ubuntu, Kubuntu, Linux Mint, Zorin OS... It automatically installs dependencies, configures PHP/Apache, and initializes the database tables ready for login (`admin` / `password`).\\n\\n**Note: This script requires root privileges and is tailored for Debian-based systems. Ensure you are running it as the root user.**\\n\\n#### Installation Requirements\\n\\n- **Operating System:** Debian-based system (Kali, Ubuntu, Kubuntu, Linux Mint, Zorin OS)\\n- **Privileges:** Execute as root user\\n\\n#### Installation Steps\\n\\n##### One-Liner\\n\\nThis will download an install script written by [@IamCarron](https://github.com/IamCarron) and run it automatically. This would not be included here if we did not trust the author and the script as it was when we reviewed it, but there is always the chance of someone going rogue, and so if you don't feel safe running someone else's code without reviewing it yourself, follow the manual process and you can review it once downloaded.\\n\\n```sh\\nsudo bash -c \\\"$(curl --fail --show-error --silent --location https://raw.githubusercontent.com/IamCarron/DVWA-Script/main/Install-DVWA.sh)\\\"\\n```\\n\\n##### Manually Running the Script\\n\\n1. **Download the script:**\\n\\n   ```sh\\n   wget https://raw.githubusercontent.com/IamCarron/DVWA-Script/main/Install-DVWA.sh\\n   ```\\n\\n2. **Make the script executable:**\\n\\n   ```sh\\n   chmod +x Install-DVWA.sh\\n   ```\\n\\n3. **Run the script as root:**\\n\\n   ```sh\\n   sudo ./Install-DVWA.sh\\n   ```\\n\\n### Installation Videos\\n\\n- [Installing DVWA on Kali running in VirtualBox](https://www.youtube.com/watch?v=WkyDxNJkgQ4)\\n- [Installing DVWA on Windows using XAMPP](https://youtu.be/Yzksa_WjnY0)\\n- [Installing Damn Vulnerable Web Application (DVWA) on Windows 10](https://www.youtube.com/watch?v=cak2lQvBRAo)\\n\\n### Windows + XAMPP\\n\\nThe easiest way to install DVWA is to download and install [XAMPP](https://www.apachefriends.org/) if you do not already have a web server setup.\\n\\nXAMPP is a very easy to install Apache Distribution for Linux, Solaris, Windows and Mac OS X. The package includes the Apache web server, MySQL, PHP, Perl, a FTP server and phpMyAdmin.\\n\\nThis [video](https://youtu.be/Yzksa_WjnY0) walks you through the installation process for Windows but it should be similar for other OSs.\\n\\n### Docker\\n\\nThanks to [hoang-himself](https://github.com/hoang-himself) and [JGillam](https://github.com/JGillam), every commit to the `master` branch causes a Docker image to be built and ready to be pulled down from GitHub Container Registry.\\n\\nFor more information on what you are getting, you can browse [the prebuilt Docker images](https://github.com/digininja/DVWA/pkgs/container/dvwa).\\n\\n#### Getting Started\\n\\nPrerequisites: Docker and Docker Compose.\\n\\n- If you are using Docker Desktop, both of these should be already installed.\\n- If you prefer Docker Engine on Linux, make sure to follow their [installation guide](https://docs.docker.com/engine/install/#server).\\n\\n**We provide support for the latest Docker release as shown above.**\\nIf you are using Linux and the Docker package that came with your package manager, it will probably work too, but support will only be best-effort.\\n\\nUpgrading Docker from the package manager version to upstream requires that you uninstall the old versions as seen in their manuals for [Ubuntu](https://docs.docker.com/engine/install/ubuntu/#uninstall-old-versions), [Fedora](https://docs.docker.com/engine/install/fedora/#uninstall-old-versions) and others.\\nYour Docker data (containers, images, volumes, etc.) should not be affected, but in case you do run into a problem, make sure to [tell Docker](https://www.docker.com/support) and use search engines in the mean time.\\n\\nThen, to get started:\\n\\n1. Run `docker version` and `docker compose version` to see if you have Docker and Docker Compose properly installed. You should be able to see their versions in the output.\\n\\n    For example:\\n\\n    ```text\\n    \\u003e\\u003e\\u003e docker version\\n    Client:\\n     [...]\\n     Version:           23.0.5\\n     [...]\\n\\n    Server: Docker Desktop 4.19.0 (106363)\\n     Engine:\\n      [...]\\n      Version:          23.0.5\\n      [...]\\n\\n    \\u003e\\u003e\\u003e docker compose version\\n    Docker Compose version v2.17.3\\n    ```\\n\\n    If you don't see anything or get a command not found error, follow the prerequisites to setup Docker and Docker Compose.\\n\\n2. Clone or download this repository and extract (see [Download](#download)).\\n3. Open a terminal of your choice and change its working directory into this folder (`DVWA`).\\n4. Run `docker compose up -d`.\\n\\nDVWA is now available at `http://localhost:4280`.\\n\\n**Notice that for running DVWA in containers, the web server is listening on port 4280 instead of the usual port of 80.**\\nFor more information on this decision, see [I want to run DVWA on a different port](#i-want-to-run-dvwa-on-a-different-port).\\n\\n#### Local Build\\n\\nIf you made local changes and want to build the project from loc",
+      "stderr": "",
+      "sha256": "ff5f039fa18c38b06c896e542e26fa90e9f8230dda31a0268d7918163aafbaba"
+    },
+    {
+      "ref": "EV-003",
+      "step_index": 2,
+      "tool": "web_probe",
+      "args": {
+        "url": "http://127.0.0.1:4280/",
+        "action": "login"
+      },
+      "started_at": "2026-12-26T22:09:17+00:00",
+      "finished_at": "2026-12-26T22:09:17+00:00",
+      "ok": true,
+      "exit_code": 200,
+      "stdout": "CHAIN-STEP 1: login - HTTP 200 - token: yes - session: PHPSESSID, security - logged_in: yes",
+      "stderr": "",
+      "sha256": "b4501f0ebd3a737490f8d03250b38e1616099455f67f559569aa8824a7d4a61e"
+    },
+    {
+      "ref": "EV-004",
+      "step_index": 3,
+      "tool": "web_probe",
+      "args": {
+        "url": "http://127.0.0.1:4280/",
+        "action": "sqli"
+      },
+      "started_at": "2026-12-26T22:09:17+00:00",
+      "finished_at": "2026-12-26T22:09:17+00:00",
+      "ok": false,
+      "exit_code": 200,
+      "stdout": "CHAIN-STEP 2: SQL injection - HTTP 200 | payload: 1' OR '1'='1 | rows_before: 0 | rows_after: 0 | confirmed: no",
+      "stderr": "row count did not change under injection",
+      "sha256": "59755be90c2b66da49d085d5a8cf5ecf6a1362d5f4a7b280cc02aaf838c3e074"
+    },
+    {
+      "ref": "EV-005",
+      "step_index": 4,
+      "tool": "web_probe",
+      "args": {
+        "url": "http://127.0.0.1:4280/",
+        "action": "xss"
+      },
+      "started_at": "2026-12-26T22:09:17+00:00",
+      "finished_at": "2026-12-26T22:09:17+00:00",
+      "ok": false,
+      "exit_code": 200,
+      "stdout": "CHAIN-STEP 3: reflected XSS - HTTP 200 | payload: <script>alert('tridentxss7391')</script> | reflected_unencoded: no | escaped: no | confirmed: no",
+      "stderr": "payload was not reflected unencoded",
+      "sha256": "b00c961db2db4fd39bc65cd4abaa5e42068759080c27a22e87b4089ea20cabc1"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-001",
+      "title": "Missing security headers (x-frame-options, x-content-type-options, content-security-policy)",
+      "severity": "low",
+      "target": "http://127.0.0.1:4280/",
+      "evidence_ref": "EV-001",
+      "owasp": "A05:2021 Security Misconfiguration",
+      "description": "Clickjacking: the page can be framed by another site; MIME sniffing: the browser may guess the content type; No CSP: injected script has nothing to stop it.",
+      "remediation": "Send the missing headers from the web server."
+    }
+  ]
+}

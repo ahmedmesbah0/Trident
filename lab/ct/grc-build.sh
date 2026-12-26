@@ -5,8 +5,8 @@ export DEBIAN_FRONTEND=noninteractive
 rm -rf /build/out /build/work; mkdir -p /build/out/debs /build/work/grc/libs; cd /build/work
 (
   echo "[libs] start"
-  /build/tool/bin/pip install -q --default-timeout 60 --retries 8 --target grc/libs -r /build/src/GRC/requirements.txt
-  cp -a /build/src/GRC/app.py /build/src/GRC/assets.json /build/src/GRC/contracts grc/
+  /build/tool/bin/pip install -q --default-timeout 60 --retries 8 --target grc/libs -r /build/src/grc/requirements.txt
+  cp -a /build/src/grc/app.py /build/src/grc/assets.json /build/src/grc/contracts grc/
   PYTHONPATH=grc/libs python3 -c "import psycopg,fastapi,uvicorn,jsonschema;print('[libs] imports ok')"
   tar --exclude=__pycache__ -C grc -czf /build/out/grc.tgz .
   echo "[libs] done"

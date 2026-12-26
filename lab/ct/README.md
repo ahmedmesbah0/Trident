@@ -33,7 +33,7 @@ The GRC checks start a second copy of the app on port 8444 with an empty databas
 
 DC01, WS01 and LIN02 need 7 GB together and do not start with the host. `endpoints.sh start` refuses when the host is short of memory. All of them sit on vmbr411 only and have no gateway. Windows is installed with Microsoft's public client setup keys and is not activated.
 
-`hosts.py` lists the hosts that Blue knows and writes `ASSET_MAP`, `RESPONSE_TARGETS` and `RULE_LIMITS` into `config.env` on blue-soc. The asset IDs come from `GRC/assets.json`.
+`hosts.py` lists the hosts that Blue knows and writes `ASSET_MAP`, `RESPONSE_TARGETS` and `RULE_LIMITS` into `config.env` on blue-soc. The asset IDs come from `grc/assets.json`.
 
 Administrator, recovery and lab user passwords are in `/root/trident-dc01.env` and `/root/trident-ws01.env` on the Proxmox host, readable by root only.
 
@@ -107,12 +107,12 @@ Local result on Ubuntu 24.04 with Docker networking disabled and UID 65532: the 
 
 GRC runs in its own unprivileged CT `4114` (`trident-grc`, 10.41.20.30) on vmbr411 only: no default route, no second NIC. PostgreSQL 16 and the pinned Python libraries run on Ubuntu's system Python 3.12. Nothing is downloaded on the Proxmox host. The CT is not reachable from outside vmbr411.
 
-1. Build packages in a temporary CT on vmbr0 (delete it afterwards): `pct create 4199 ... --net0 name=eth0,bridge=vmbr0,ip=dhcp`, install `curl python3-venv python3-pip`, push `GRC/` sources to `/build/src`, run `lab/ct/grc-build.sh`. It leaves `/build/out/grc.tgz` and `/build/out/debs`.
+1. Build packages in a temporary CT on vmbr0 (delete it afterwards): `pct create 4199 ... --net0 name=eth0,bridge=vmbr0,ip=dhcp`, install `curl python3-venv python3-pip`, push `grc/` sources to `/build/src`, run `lab/ct/grc-build.sh`. It leaves `/build/out/grc.tgz` and `/build/out/debs`.
 2. Create CT 4114 on vmbr411, then stream the bundle between CTs without storing it on the host: `pct exec 4199 -- tar -C /build/out -c ... | pct exec 4114 -- tar -x -C /opt/grc`.
 3. In 4114: `dpkg -i` the debs, then `bash /opt/grc/grc-install.sh`. It creates the least-privilege DB role, a 90-day certificate whose SAN is 10.41.20.30, and writes only `GRC_URL` and the Blue-scoped token to `blue-share.env`. `RED_TOKEN` and the DB password stay in 4114.
 4. Stream the public certificate and `blue-share.env` to blue-soc, then run `lab/ct/grc-link.sh` there. It backs up `config.env`, sets `GRC_URL`, `GRC_TOKEN` and `GRC_CA`, and enables `trident-grc-delivery.timer` (one-shot outbox delivery every minute).
 
-Verified: a new LIN01 event carries `host_id` and `criticality_tier` from GRC, and `GRC/tests/native.py` run on blue-soc returned 201 with a receipt in GRC. LIN01 is an explicit lab asset in `GRC/assets.json`. Certificate expires after 90 days; regenerate and re-copy it. Debian note: hosts with slow IPv6 should prefer IPv4 (`Acquire::ForceIPv4`, `gai.conf`).
+Verified: a new LIN01 event carries `host_id` and `criticality_tier` from GRC, and `grc/tests/native.py` run on blue-soc returned 201 with a receipt in GRC. LIN01 is an explicit lab asset in `grc/assets.json`. Certificate expires after 90 days; regenerate and re-copy it. Debian note: hosts with slow IPv6 should prefer IPv4 (`Acquire::ForceIPv4`, `gai.conf`).
 
 ## OPNsense lab firewall (VM 4111) and the AI broker
 

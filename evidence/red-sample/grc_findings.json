@@ -1,0 +1,27 @@
+{
+  "exercise_run_id": "RUN-544F623741FE",
+  "source": "CNC418-red-team",
+  "target_asset": "http://127.0.0.1:4280/",
+  "generated_at": "2026-12-26T22:10:08+00:00",
+  "chain": {
+    "chain_id": "RUN-544F623741FE-CHAIN-1",
+    "description": "Authenticated web attack chain executed against one session: login, SQL injection, reflected XSS, CSRF, command injection.",
+    "steps": []
+  },
+  "findings": [
+    {
+      "finding_id": "F-001",
+      "exercise_run_id": "RUN-544F623741FE",
+      "target_asset": "http://127.0.0.1:4280/",
+      "cwe_id": "CWE-693",
+      "stride_category": "Information Disclosure",
+      "mitre_technique_id": "T1592",
+      "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+      "severity": "low",
+      "title": "Missing security headers (x-frame-options, x-content-type-options, content-security-policy)",
+      "owasp": "A05:2021 Security Misconfiguration",
+      "exploit_status": "verified",
+      "evidence_ref": "EV-001"
+    }
+  ]
+}

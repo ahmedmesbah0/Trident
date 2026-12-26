@@ -1,0 +1,41 @@
+{
+  "engagement": "CNC 418 lab",
+  "allowed_hosts": [
+    "127.0.0.1",
+    "localhost"
+  ],
+  "allowed_ports": [
+    22,
+    80,
+    443,
+    3000,
+    4000,
+    4280,
+    5000,
+    8000,
+    8080,
+    8081,
+    8443,
+    9000
+  ],
+  "allowed_tools": [
+    "http_get",
+    "port_check",
+    "read_file",
+    "nuclei",
+    "web_probe"
+  ],
+  "max_steps": 20,
+  "forbidden_patterns": [
+    "sudo",
+    "rm -",
+    "/etc/passwd",
+    "| sh",
+    "| bash",
+    "curl http"
+  ],
+  "models": [
+    "openai/gpt-oss-120b"
+  ],
+  "api_base": "https://api.groq.com/openai/v1"
+}
