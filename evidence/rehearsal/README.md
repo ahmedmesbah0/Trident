@@ -16,3 +16,11 @@ Authenticated Blue telemetry and the GRC console returned HTTP 200. GRC health r
 | Offline suites on CT 4110 | 93 Blue, 68 GRC and 5 adapter tests passed |
 
 The direct connection from CT 4120 to the temporary port timed out. The recorded export crossed the Proxmox management channel. No live attack, persistent demo data, Docker run or external AI request was needed for this rehearsal.
+
+## Repeat run with database correlation
+
+The two profile lookups took 36.007 ms and 31.586 ms. Both findings returned 201.
+The incident returned 201, then 200 on duplicate submission. PostgreSQL held two
+Red receipts and one Blue receipt. Exactly one pair matched on finding ID, exercise
+run, asset and technique. The match was the shared fixture, separate from F-001.
+After cleanup there were zero demo databases and both web services remained active.

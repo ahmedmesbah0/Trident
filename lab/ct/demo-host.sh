@@ -51,6 +51,17 @@ for i in {1..150}; do
     kill -0 "$pid"
     if [[ -f $1/end ]]; then
         admin psql -At -d "$2" -c "select source,count(*) from receipts group by source order by source"
+        linked=$(admin psql -XAt -v ON_ERROR_STOP=1 -d "$2" <<'SQL'
+SELECT count(*) FROM receipts b JOIN receipts r
+  ON b.payload->>'finding_id' = r.event_id
+ AND b.payload->>'exercise_run_id' = r.payload->>'exercise_run_id'
+ AND b.payload->>'target_asset' = r.payload->>'target_asset'
+ AND b.payload->>'mitre_technique_id' = r.payload->>'mitre_technique_id'
+WHERE b.source = 'BLUE' AND r.source = 'RED';
+SQL
+        )
+        echo "Matched Blue incident and Red finding: $linked"
+        [[ $linked == 1 ]]
         exit 0
     fi
     sleep 1
