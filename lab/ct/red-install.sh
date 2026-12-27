@@ -1,0 +1,74 @@
+#!/bin/bash
+# Run on the workstation. Sets up the live Red Team environment inside CT 4120 (trident-red):
+# pushes the red/ code, installs the tools the code uses (a DVWA target via Docker, bound to
+# localhost only, and the nuclei scanner), so the agent in red/ can run for real against 127.0.0.1:4280.
+#
+# Usage: bash lab/ct/red-install.sh
+#
+# Safety: the lab is the user's own isolated capstone lab. DVWA is deliberately vulnerable, so it is
+# published ONLY on 127.0.0.1:4280 inside the container and is never reachable from outside the CT.
+# No production system is touched. Synthetic/教育 use only.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+pve=(ssh -i ~/.ssh/trident_lab root@172.16.1.10)
+CT=4120
+
+echo "== staging the red/ code into CT $CT:/opt/red =="
+tar --owner=0 --group=0 -C red -c \
+    contracts.py guard.py executor.py verifier.py planner.py reporter.py \
+    export_grc.py grc_adapter.py main.py config.json test_guard.py test_grc_adapter.py |
+    "${pve[@]}" "pct exec $CT -- sh -c 'rm -rf /opt/red; mkdir -p /opt/red; tar -x -C /opt/red'"
+
+echo "== running the installer inside CT $CT =="
+"${pve[@]}" "pct exec $CT -- bash -s" <<'REMOTE'
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
+
+# --- Docker (nesting is on for this CT) + the DVWA target ---------------------
+if ! command -v docker >/dev/null 2>&1; then
+    apt-get update -qq
+    apt-get install -y -qq docker.io curl ca-certificates >/dev/null
+    systemctl enable --now docker >/dev/null 2>&1 || true
+fi
+
+# DVWA, published on localhost only so nothing outside the container can reach it.
+if ! docker ps --format '{{.Names}}' | grep -qx dvwa; then
+    docker rm -f dvwa >/dev/null 2>&1 || true
+    docker run -d --name dvwa --restart unless-stopped \
+        -p 127.0.0.1:4280:80 vulnerables/web-dvwa >/dev/null
+fi
+
+# --- nuclei scanner (official release binary, fetched inside the CT) ----------
+if ! command -v nuclei >/dev/null 2>&1; then
+    arch=$(dpkg --print-architecture)   # amd64 / arm64
+    case "$arch" in amd64) na=linux_amd64;; arm64) na=linux_arm64;; *) na=linux_amd64;; esac
+    ver=$(curl -fsSL https://api.github.com/repos/projectdiscovery/nuclei/releases/latest \
+          | grep -oE '"tag_name": *"v[0-9.]+"' | grep -oE '[0-9.]+' | head -1)
+    ver=${ver:-3.3.7}
+    url="https://github.com/projectdiscovery/nuclei/releases/download/v${ver}/nuclei_${ver}_${na}.zip"
+    tmp=$(mktemp -d)
+    curl -fsSL "$url" -o "$tmp/n.zip"
+    (cd "$tmp" && (command -v unzip >/dev/null 2>&1 || (apt-get install -y -qq unzip >/dev/null)) && unzip -oq n.zip)
+    install -m 0755 "$tmp/nuclei" /usr/local/bin/nuclei
+    rm -rf "$tmp"
+    nuclei -update-templates -silent >/dev/null 2>&1 || true
+fi
+
+# --- a python venv for the agent (httpx is optional; the code uses the stdlib) ---
+command -v python3 >/dev/null 2>&1 || apt-get install -y -qq python3 >/dev/null
+
+echo "== waiting for DVWA to answer on 127.0.0.1:4280 =="
+for _ in $(seq 60); do
+    code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4280/login.php || true)
+    [ "$code" = "200" ] && break
+    sleep 2
+done
+
+echo "---- status ----"
+echo "nuclei : $(command -v nuclei && nuclei -version 2>&1 | head -1)"
+echo "docker : $(docker --version)"
+echo "dvwa   : container=$(docker inspect -f '{{.State.Status}}' dvwa 2>/dev/null) http=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4280/login.php)"
+echo "red    : $(ls /opt/red | tr '\n' ' ')"
+echo "Target for the agent: http://127.0.0.1:4280  (DVWA, admin/password, security low)."
+REMOTE
+echo "== done. To run the agent live:  bash lab/ct/red-run.sh =="
