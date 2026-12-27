@@ -9,6 +9,7 @@ import time
 
 class Console(socketserver.BaseRequestHandler):
     def handle(self):
+        # handle(): console relay — بينقل البيانات في الاتجاهين بين العميل ولوحة المراقبة
         with socket.create_connection(("127.0.0.1", 18041), timeout=10) as web:
             self.request.settimeout(10)
             peers = {web: self.request, self.request: web}

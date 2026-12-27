@@ -18,6 +18,7 @@ Privileged users must sign in with multi-factor authentication.
 
 
 def call(path, user, body=None):
+    # call(): user request — بيبعت طلب للحوكمة بصلاحيات المستخدم المحدد
     head = {"Authorization": "Basic " + base64.b64encode(f"{user}:{os.environ[user.upper() + '_PASSWORD']}".encode()).decode()}
     if body is not None:
         head |= {"Content-Type": "application/json", "X-CSRF": call("/ui/api/me", user)[1]["csrf"]}
@@ -29,12 +30,14 @@ def call(path, user, body=None):
 
 
 def check(name, good, detail=""):
+    # check(): test result — بيسجّل نتيجة الفحص وبيعرض تفاصيلها
     global failed
     failed += not good
     print("PASS" if good else "FAIL", name, str(detail)[:600], flush=True)
 
 
 def show_mappings(doc_fw):
+    # show_mappings(): AI mappings — بيعرض الروابط اللي اقترحها النموذج لبنود الإطار المطلوب
     rows = [m for m in call("/ui/api/mappings", "analyst")[1]["mappings"] if m["a"].startswith(doc_fw) and m["ai"]]
     for m in rows:
         print(f"      {m['a']} -> {m['b']} | rule: {m['relation'] if m['origin'] != 'AI suggestion' else '-'} | AI: {m['ai']['relation']} | {m['ai']['rationale']} {m['ai']['note']}")
@@ -42,12 +45,14 @@ def show_mappings(doc_fw):
 
 
 def ask(question, expect):
+    # ask(): citation check — بيسأل قاعدة المعرفة وبيراجع المراجع اللي ظهرت في الإجابة
     s, a = call("/ui/api/kb/ask", "auditor", dict(question=question))
     cites = {c["id"] for e in a.get("answer", []) for c in e["cites"]}
     check(f"question: {question}", s == 200 and (bool(cites & expect) if expect else not a["answer"]), " ".join(e["text"] for e in a.get("answer", [])) + " " + str(sorted(cites)) + (" searched " + str([c["id"] for c in a["searched"]]) if not a["answer"] else "") if s == 200 else a)
 
 
 def threats():
+    # threats(): threat review — بيراجع إن اقتراحات التهديدات مبنية على مسارات اعتماد فعلية
     s, t = call("/ui/api/threat-model/ai", "analyst", {})
     check("M10-02 threat suggestions with a real dependency path", s == 200 and t["threats"] > 0, t)
     for i in call("/ui/api/threat-model", "analyst")[1]["ideas"]:

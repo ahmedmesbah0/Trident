@@ -17,6 +17,7 @@ mine = mac(open(f"/sys/class/net/{NIC}/address").read().strip())
 
 def ask(address, owner):
     """An ARP request for the firewall. The firewall notes who asked."""
+    # ask(): ARP request — بيجهّز طلب تجريبي لجدار الحماية
     return gateway + mine + b"\x08\x06" + b"\x00\x01\x08\x00\x06\x04\x00\x01" + owner + socket.inet_aton(address) + bytes(6) + socket.inet_aton(FIREWALL)
 
 

@@ -12,6 +12,7 @@ KEY = os.environ["BLUE_COLLECTOR_PASSWORD"].encode()
 
 class Probe(BaseHTTPRequestHandler):
     def do_GET(self):
+        # do_GET(): reachability result — بيتحقق من الطلب وبيرجّع نتيجة اتصال موقّعة
         url = urlparse(self.path)
         nonce = (parse_qs(url.query).get("nonce") or [""])[0]
         if self.client_address[0] != "10.41.20.20" or url.path != "/probe" or not re.fullmatch("[a-f0-9]{32}", nonce):
@@ -29,6 +30,7 @@ class Probe(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def log_message(self, *args):
+        # log_message(): quiet handler — بيتجاهل رسائل التسجيل الافتراضية للطلبات
         pass
 
 

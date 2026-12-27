@@ -24,6 +24,7 @@ QUESTIONS = [
 
 
 def place(ranking, wanted):
+    # place(): first match — بيرجّع ترتيب أول نتيجة مطلوبة لو موجودة
     return next((n for n, i in enumerate(ranking, 1) if i in wanted), None)
 
 

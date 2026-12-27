@@ -19,12 +19,14 @@ cursor, place = Path("state/cursor"), Path("state/audit")
 
 
 def save(path, text):
+    # save(): atomic save — بيكتب النص في ملف مؤقت وبعدين بيستبدل الملف الأصلي
     path.with_suffix(".new").write_text(text)
     path.with_suffix(".new").replace(path)
 
 
 def login(j, line):
     """One journal record of su, sudo or sshd, or None when it is not a login result."""
+    # login(): login result — بيستخرج نتيجة تسجيل الدخول وبيتجاهل السجلات التانية
     msg = j.get("MESSAGE", "")
     if not isinstance(msg, str):
         return None
@@ -41,6 +43,7 @@ def login(j, line):
 
 
 def journal():
+    # journal(): journal cursor — بيقرا سجلات الدخول من آخر نقطة وقف عندها
     cmd = ["journalctl", "-q", "--no-pager", "-o", "json", "-t", "su", "-t", "sudo", "-t", "sshd", "-t", "sshd-session"]
     cmd += ["--after-cursor", cursor.read_text()] if cursor.exists() else ["--since", "-1min"]
     for line in subprocess.check_output(cmd).decode().splitlines():
@@ -52,6 +55,7 @@ def audited():
     """Keyed SYSCALL records since the last read. A rotated log is read from its start.
 
     An outbound connection is two records with one ID: SYSCALL, then SOCKADDR with the destination."""
+    # audited(): audit records — بيجمع سجلات التدقيق الجديدة وبيراعي تبديل ملف السجل
     from blue.agents import audit, endpoint
     waiting = None
     inode, offset = json.loads(place.read_text()) if place.exists() else (None, None)
@@ -83,6 +87,7 @@ def audited():
 
 
 def main():
+    # main(): event delivery — بيجمع أحداث الدخول والتدقيق ويبعتها لمركز المراقبة
     with httpx.Client(verify=ssl.create_default_context(cafile="soc.crt"), auth=(HOST, os.environ["BLUE_COLLECTOR_PASSWORD"]),
                       trust_env=False, timeout=10) as client:
         while True:

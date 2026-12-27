@@ -16,10 +16,12 @@ BEAT = 30
 
 
 def in_scope(event):
+    # in_scope(): network scope — بيراجع لو عنوان المصدر أو الوجهة ضمن شبكات المعمل
     return any(ip and ipaddress.ip_address(ip) in net for ip in (event["src_ip"], event["dst_ip"]) for net in SCOPE)
 
 
 def main():
+    # main(): syslog intake — بيستقبل سجلات الشبكة وبيوجّه الأحداث لخدمة المراقبة
     secret = os.environ["BLUE_SECRET"].encode()
     cred = {n: (n, hmac.digest(secret, n.encode(), "sha256").hex()[:24]) for n, _ in SENDERS.values()}
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -32,6 +34,7 @@ def main():
     with httpx.Client(base_url=os.getenv("INGEST_URL", "https://10.41.20.20:18042"), trust_env=False, timeout=10,
                       verify=ssl.create_default_context(cafile="/opt/trident/soc.crt")) as client:
         def post(path, name, body):
+            # post(): event submission — بيبعت البيانات بحساب المرسل وبيرجّع كود الاستجابة
             try:
                 return client.post(path, json=body, auth=cred[name]).status_code
             except httpx.HTTPError:

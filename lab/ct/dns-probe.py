@@ -4,6 +4,7 @@ import socket
 
 
 def ask(server, name="openrouter.ai", timeout=3):
+    # ask(): DNS check — بيتأكد إن خادم الأسماء بيرد قبل انتهاء المهلة
     ident = secrets.token_bytes(2)
     query = ident + b"\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00"
     query += b"".join(bytes([len(p)]) + p.encode() for p in name.split(".")) + b"\0\0\x01\0\x01"

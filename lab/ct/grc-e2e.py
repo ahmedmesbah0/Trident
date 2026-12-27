@@ -10,6 +10,7 @@ fixture = json.loads(open("e2e-fixture.json").read())
 
 
 def call(path, user=None, token=None, body=None):
+    # call(): GRC request — بيبعت طلب اختبار بحساب المستخدم أو رمز الخدمة
     headers = {"Content-Type": "application/json"}
     if user:
         pw = os.environ[user.upper() + "_PASSWORD"]
@@ -28,10 +29,12 @@ def call(path, user=None, token=None, body=None):
 
 
 def risk():
+    # risk(): risk lookup — بيجيب سجل الخطر المطلوب من قائمة المخاطر
     return next(r for r in call("/ui/api/risks", "analyst")[1] if r["id"] == RISK)
 
 
 def step(text, ok):
+    # step(): step result — بيطبع نتيجة الخطوة وبيحفظها مع باقي النتائج
     print(("PASS " if ok else "FAIL ") + text)
     results.append(ok)
 

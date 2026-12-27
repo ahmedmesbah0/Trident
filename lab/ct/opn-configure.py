@@ -12,6 +12,7 @@ TAG = "TRIDENT: "
 
 
 def ok(r, what):
+    # ok(): response check — بيراجع حالة الرد ونتيجة العملية وبيوضّح سبب الفشل
     d = r.json() if r.headers.get("content-type", "").startswith("application/json") else {"raw": r.text[:200]}
     good = r.status_code == 200 and d.get("result", "saved") in ("saved", "ok", "deleted", "Disabled", "Enabled")
     print(("OK   " if good else "FAIL ") + what, "" if good else json.dumps(d)[:600])
@@ -21,11 +22,13 @@ def ok(r, what):
 
 
 def find(path, field, value):
+    # find(): record lookup — بيرجّع معرّف أول سجل فيه القيمة المطلوبة
     rows = c.get(path, params={"rowCount": -1}).json().get("rows", [])
     return next((r["uuid"] for r in rows if r.get(field) == value), None)
 
 
 def upsert(base, root, key_field, key, body):
+    # upsert(): save settings — بيحدّث الإعداد الموجود أو بيضيفه لو مش موجود
     uuid = find(f"/api/{base}/search_{'item' if root == 'alias' else 'rule'}", key_field, key)
     action = "set" if uuid else "add"
     noun = "item" if root == "alias" else "rule"

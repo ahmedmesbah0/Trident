@@ -7,6 +7,7 @@ ASSET = "5f4d9ade-4caa-528d-a289-05ff3a63580b"
 
 
 def call(path, token=None, body=None, raw=None):
+    # call(): API test — بيبعت بيانات منظّمة أو محتوى خام لاختبار رد الخدمة
     h = {"Content-Type": "application/json"}
     if token: h["Authorization"] = "Bearer " + os.environ[token + "_TOKEN"]
     data = raw if raw is not None else (json.dumps(body).encode() if body is not None else None)
@@ -21,6 +22,7 @@ def call(path, token=None, body=None, raw=None):
 
 res = []
 def check(name, got, want):
+    # check(): expected result — بيقارن النتيجة الفعلية بالنتيجة المتوقعة
     ok = got == want if not isinstance(want, tuple) else got in want
     res.append(ok); print(("PASS " if ok else "FAIL ") + f"{name}: {got}" + ("" if ok else f" (wanted {want})"))
 

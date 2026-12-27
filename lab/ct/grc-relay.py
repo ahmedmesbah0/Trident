@@ -9,6 +9,7 @@ import time
 
 class Console(socketserver.BaseRequestHandler):
     def handle(self):
+        # handle(): GRC relay — بينقل البيانات في الاتجاهين بين العميل وخدمة الحوكمة
         with socket.create_connection(("10.41.20.30", 8443), timeout=10) as web:
             self.request.settimeout(10)
             peers = {web: self.request, self.request: web}

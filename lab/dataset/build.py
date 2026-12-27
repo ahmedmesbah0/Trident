@@ -18,6 +18,7 @@ DEVICE = {"Windows Security": "DC01", "Linux auditd": "LIN02"}
 
 
 def main(plan, folder):
+    # main(): evaluation manifest — بيطابق الخطة بالأحداث المسجّلة وبيستبعد التشغيلات الناقصة أو المتأخرة عن دقيقتها
     done, start = defaultdict(list), {}
     for p in {r["platform"] for r in plan["runs"]}:
         start[p] = json.loads((folder / f"{p}.json").read_text())["start"]

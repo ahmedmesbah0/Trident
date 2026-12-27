@@ -25,10 +25,12 @@ TOKENS = 100000  # external AI tokens per UTC day for Blue and GRC together, unt
 
 
 def asset(name):
+    # asset(): stable asset ID — بيولّد نفس المعرّف للاسم حتى لو حالة الحروف اتغيّرت
     return str(uuid.uuid5(uuid.NAMESPACE_URL, "trident-lab/" + name.lower()))
 
 
 def settings():
+    # settings(): host settings — بيربط أسماء الأجهزة وعناوينها بمعرّفات الأصول
     return {
         "ASSET_MAP": {k: asset(n) for n, (ip, _, _) in HOSTS.items() for k in (n, ip)},
         "RESPONSE_TARGETS": {n: dict(asset=asset(n), ip=ip, role=role, criticality_tier=tier, can=TARGETS[n]) for n, (ip, role, tier) in HOSTS.items() if n in TARGETS},

@@ -12,6 +12,7 @@ run = "20261213T123938Z"
 
 
 def data(n):
+    # data(): evidence path — بيحدد مجلد الأدلة حسب رقم الاختبار والتشغيل
     return Path("evidence", f"T-{n:04}", run)
 
 
@@ -23,11 +24,13 @@ c.setTitle("TRIDENT Blue | CNC 411 fixture review")
 
 
 def box(x, y, w, h, color):
+    # box(): filled rectangle — بيرسم مستطيل باللون والمقاسات المطلوبة
     c.setFillColor(HexColor(color))
     c.rect(x, 540 - y - h, w, h, stroke=0, fill=1)
 
 
 def line(x, y, t, size=16, color=navy, bold=False):
+    # line(): single line — بيتأكد إن السطر داخل حدود الصفحة وبيرسمه بالخط المحدد
     f = "Helvetica-Bold" if bold else "Helvetica"
     assert x + c.stringWidth(t, f, size) < 944, t
     c.setFillColor(HexColor(color))
@@ -36,6 +39,7 @@ def line(x, y, t, size=16, color=navy, bold=False):
 
 
 def page(n, title, section):
+    # page(): page header — بيجهّز الصفحة وبيضيف العنوان واسم القسم
     if n > 1:
         c.showPage()
     box(0, 0, 960, 540, "#f5f8fa")
@@ -56,6 +60,7 @@ def page(n, title, section):
 
 
 def text(x, y, w, title, body, size=16):
+    # text(): wrapped text — بيرسم العنوان وبيوزّع النص على سطور حسب العرض المتاح
     line(x, y, title, 17, teal, True)
     for i, t in enumerate(simpleSplit(body, "Helvetica", size, w)):
         assert y + 26 + i * (size + 5) < 489, t
@@ -63,6 +68,7 @@ def text(x, y, w, title, body, size=16):
 
 
 def table(x, y, widths, rows, h=31):
+    # table(): table layout — بيرسم صفوف الجدول حسب عرض كل عمود وارتفاع الصف
     for j, row in enumerate(rows):
         pos = x
         box(

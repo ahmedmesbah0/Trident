@@ -8,15 +8,18 @@ since, failed = sys.argv[1].rstrip("Z"), 0
 
 
 def pw(role):
+    # pw(): role password — بيشتق كلمة سر للدور المطلوب
     return hmac.digest(SECRET, role.encode(), "sha256").hex()[:24]
 
 
 class Stay(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *a):
+        # redirect_request(): stop redirects — بيمنع التحويل التلقائي عشان الاختبار يراجع الرد الأصلي
         return None
 
 
 def post(path, form):
+    # post(): form submission — بيبعت بيانات النموذج لاختبار حماية الأصول
     data = urllib.parse.urlencode(dict(form, csrf=pw("csrfanalyst"))).encode()
     auth = "Basic " + base64.b64encode(f"analyst:{pw('analyst')}".encode()).decode()
     try:
@@ -26,11 +29,13 @@ def post(path, form):
 
 
 def rows(kind):
+    # rows(): read records — بيقرا السجلات حسب النوع من غير ما يعدّل قاعدة البيانات
     with sqlite3.connect("file:/opt/trident/state/events.db?mode=ro", uri=True, timeout=20) as c:
         return [json.loads(v) for (v,) in c.execute("select value from records where kind=?", (kind,))]
 
 
 def check(name, good, detail=""):
+    # check(): test result — بيسجّل نتيجة الفحص وبيعرض تفاصيلها
     global failed
     failed += not good
     print("PASS" if good else "FAIL", name, detail, flush=True)

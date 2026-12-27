@@ -6,6 +6,7 @@ vmid, steps = sys.argv[1], json.loads(sys.argv[2])
 s = socket.socket(socket.AF_UNIX); s.connect(f"/var/run/qemu-server/{vmid}.serial0"); s.settimeout(0.5)
 buf = ""
 def pump():
+    # pump(): console output — بيشيل رموز التحكم وبيعرض النص وبيحتفظ بآخر جزء منه
     global buf
     try:
         d = s.recv(65536).decode("utf-8", "replace")

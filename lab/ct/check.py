@@ -10,6 +10,7 @@ db=Store()
 role="analyst"
 password=hmac.digest(os.environ["BLUE_SECRET"].encode(),role.encode(),"sha256").hex()[:24]
 def sessions():
+    # sessions(): session IDs — بيرجّع معرّفات جلسات جهاز لينكس الأول من قاعدة الأحداث
     with db.transaction():
         return {r["event_id"] for r in db.all("events") if r["device"]=="LIN01" and r["kind"]=="session"}
 

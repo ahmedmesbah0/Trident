@@ -19,6 +19,7 @@ db = Store(os.environ["DATABASE_URL"])
 
 
 def profile(asset):
+    # profile(): asset profile — بيجيب بيانات الأصل من خدمة الحوكمة
     with httpx.Client(base_url=os.environ["GRC_URL"], headers={"Authorization": "Bearer " + os.environ["GRC_TOKEN"]},
                       trust_env=False, verify=os.environ["GRC_CA"]) as c:
         return lookup(asset, c)
@@ -26,6 +27,7 @@ def profile(asset):
 
 def agent(target):
     """Independent sensor on the contained host. An unreachable or unsigned sensor is unknown, never 'blocked'."""
+    # agent(): sensor result — بيعتبر النتيجة مجهولة لو الحساس مش متاح أو التوقيع مش سليم
     key = hmac.digest(SECRET.encode(), target["device"].encode(), "sha256").hex()[:24].encode()
     nonce = secrets.token_hex(16)
     try:
@@ -41,6 +43,7 @@ def agent(target):
 
 def path(address, port):
     """Can the SOC open this port? A refusal also proves the path. Used where the host itself is cut off from everything."""
+    # path(): path check — بيراجع إمكانية الوصول للجهاز على المنفذ المحدد
     try:
         socket.create_connection((address, port), 3).close()
         return True
@@ -53,6 +56,7 @@ def path(address, port):
 @contextmanager
 def tools(row, target):
     """The driver of one action, and its probe: (target, control)."""
+    # tools(): action tools — بيختار أداة تنفيذ الإجراء وطريقة التحقق من نتيجته
     if row["action"] == "disable":
         control = "labuser20" if row["account"] != "labuser20" else "labuser19"
         yield ADDisableUser(Directory(), row["account"]), lambda: (may_log_on(row["account"], row["ip"]), may_log_on(control, row["ip"]))
@@ -65,6 +69,7 @@ def tools(row, target):
 
 
 def act(row, how):
+    # act(): action dispatch — بيجهّز بيانات الهدف وبيربط الإجراء بأدواته
     target = containment.inventory()[row["target"]]
     try:
         with tools(row, target) as (driver, probe):
@@ -78,10 +83,12 @@ def act(row, how):
 
 
 def approved(row, driver, probe):
+    # approved(): approved action — بيمرّر طلب الاحتواء المعتمد للتنفيذ والتحقق
     containment.run(db, row, driver, probe, profile, containment.inventory(), SECRET)
 
 
 def waiting(*states):
+    # waiting(): state filter — بيرجّع طلبات الاحتواء اللي حالتها ضمن الحالات المطلوبة
     with db.transaction():
         return [r for r in db.all(containment.KIND) if r["state"] in states]
 

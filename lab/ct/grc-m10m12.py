@@ -11,6 +11,7 @@ ASSET = next(k for k, a in assets.items() if k == "5f4d9ade-4caa-528d-a289-05ff3
 
 
 def call(path, user=None, body=None, token=None):
+    # call(): GRC request — بيبعت طلب اختبار بصلاحيات المستخدم أو الخدمة
     h = {"Content-Type": "application/json"}
     if user:
         pw = os.environ[user.upper() + "_PASSWORD"]
@@ -26,10 +27,12 @@ def call(path, user=None, body=None, token=None):
 
 
 def check(name, cond, extra=""):
+    # check(): test result — بيسجّل نتيجة الفحص وبيعرض تفاصيلها
     res.append(bool(cond)); print(("PASS " if cond else "FAIL ") + name + (f" [{extra}]" if extra != "" else ""))
 
 
 def b64(name):
+    # b64(): Base64 sample — بيقرا ملف العينة وبيرمّزه عشان يتبعت مع الطلب
     return base64.b64encode(open(f"{SAMPLES}/{name}", "rb").read()).decode()
 
 

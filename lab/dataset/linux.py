@@ -20,6 +20,7 @@ lock = threading.Lock()
 
 def ask(server, name):
     """One query from a fresh source port, so the firewall sees a flow for each. Returns the response code."""
+    # ask(): DNS query — بيبعت استعلام للاسم المطلوب لخادم الأسماء
     ident = secrets.token_bytes(2)
     query = ident + b"\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00"
     query += b"".join(bytes([len(p)]) + p.encode() for p in name.split(".")) + b"\0\0\x01\0\x01"
@@ -32,6 +33,7 @@ def ask(server, name):
 
 
 def step(plan, run, what, text):
+    # step(): step timing — بينفّذ خطوة من الخطة وبيسجّل توقيتها الفعلي
     at = time.time()
     try:
         code = ask(plan["server"], text) if what == "dns" else subprocess.run(
@@ -45,6 +47,7 @@ def step(plan, run, what, text):
 def scenario(kind):
     """LIN01 alone: linux.py tunnel, normal or watch. T1071.004 self-test for R-NET-1, its harmless look-alike,
     and one ordinary query every two seconds that shows when a block starts and ends."""
+    # scenario(): DNS test case — بيختار حالة اختبار لمراجعة الكشف أو متابعة الاتصال
     if kind == "tunnel":  # synthetic text cut into labels, as a tunnel client does
         names = [base64.b32encode(secrets.token_bytes(20)).decode().lower() + ".exfil.trident.test" for _ in range(30)]
     elif kind == "normal":  # a busy page: many ordinary names of one parent, and a few hashed ones of a content network
@@ -58,6 +61,7 @@ def scenario(kind):
 
 
 def main():
+    # main(): scheduled run — بيقرا الخطة وبيشغّل كل خطوة في ميعادها
     plan = scenario(sys.argv[1]) if len(sys.argv) > 1 else json.load(sys.stdin)
     todo = sorted((plan["start"] + 60 * r["minute"] + s[0], i, r, s) for i, r in enumerate(plan["runs"]) for s in r["steps"])
     jobs = []

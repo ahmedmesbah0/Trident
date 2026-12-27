@@ -5,6 +5,7 @@ B = os.environ.get("GRC_BASE", "https://10.41.20.30:8443")
 res = []
 
 def call(path, user=None, body=None, token=None, csrf=True):
+    # call(): GRC request — بيبعت طلب اختبار مع اختيار تضمين رمز الحماية
     h = {"Content-Type": "application/json"}
     if user:
         pw = os.environ[user.upper() + "_PASSWORD"]
@@ -22,9 +23,11 @@ def call(path, user=None, body=None, token=None, csrf=True):
         except Exception: return e.code, None
 
 def check(name, cond, extra=""):
+    # check(): test result — بيسجّل نتيجة الفحص وبيعرض تفاصيلها
     res.append(bool(cond)); print(("PASS " if cond else "FAIL ") + name + (f" [{extra}]" if extra else ""))
 
 def pdf(text):
+    # pdf(): sample PDF — بيحوّل النص لمستند تجريبي لاختبار القراءة
     content = zlib.compress(("BT /F1 12 Tf 50 700 Td " + " ".join(f"({l}) Tj 0 -14 Td" for l in text.split("\n")) + " ET").encode())
     return b"%PDF-1.4\n10 0 obj\n<< /Type /Page /Contents 11 0 R >>\nendobj\n11 0 obj\n<< /Filter /FlateDecode >>\nstream\n" + content + b"\nendstream\nendobj\n%%EOF"
 
