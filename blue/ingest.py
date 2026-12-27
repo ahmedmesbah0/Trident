@@ -30,6 +30,7 @@ sources = {
 
 
 def authenticate(c=Depends(HTTPBasic())):
+    # authenticate(): check lab feed credentials — بيتأكد من بيانات دخول الفيد
     if os.getenv("SYNTHETIC_LAB") != "yes":
         raise HTTPException(403)
     expected = hmac.digest(
@@ -52,6 +53,7 @@ HINTS = {
 
 
 def canonical(row, actor):
+    # canonical(): normalize and validate one record — بيظبط ويتأكد من السجل الواحد
     if row["vendor"] not in sources[actor] or not row["device"] or not row["raw_log"]:
         raise ValueError
     if actor not in ("FortiGate", "OPNsense") and row["device"] != actor:
@@ -127,6 +129,7 @@ def canonical(row, actor):
 
 
 def enrich(event):
+    # enrich(): attach asset profile from GRC — بيضيف بروفايل الأصل من نظام الحوكمة
     address = (
         event["src_ip"]
         if event["vendor"] in ("FortiGate", "OPNsense")
@@ -160,6 +163,7 @@ def enrich(event):
 
 
 def contact(db, source, **counters):
+    # contact(): update feed last-seen counters — بيحدّث عدّادات آخر ظهور للفيد
     old = db.get("feed_contact", source) or {}
     db.put("feed_contact", source, dict(old, at=now(), **counters), True)
 
@@ -169,12 +173,14 @@ arrivals = Counter()
 
 
 def trim(db, source):
+    # trim(): prune old events for a source — بيمسح الأحداث القديمة للمصدر
     db.prune("events", source, int(os.getenv("EVENT_KEEP", "20000")))
 
 
 @app.post("/api/v1/heartbeat")
 def heartbeat(row: dict, actor=Depends(authenticate)):
     """Collector counters. Lets a feed with no in-scope traffic be told apart from a dead one."""
+    # heartbeat(): collector counters endpoint — نقطة عدّادات الكولكتر
     names = ("received", "stored", "out_of_scope", "rejected", "dropped")
     if set(row) != set(names) or any(
         type(v) is not int or not 0 <= v < 2**53 for v in row.values()
@@ -191,6 +197,7 @@ def heartbeat(row: dict, actor=Depends(authenticate)):
 
 @app.post("/api/v1/telemetry")
 def ingest(request: Request, row: dict, actor=Depends(authenticate)):
+    # ingest(): validate, store and detect on event — بيتأكد ويخزّن ويكشف على الحدث
     try:
         event = canonical(row, actor)
     except (KeyError, ValueError, TypeError, OverflowError):

@@ -8,6 +8,7 @@ app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
 
 @app.api_route("/{path:path}", methods=["GET", "POST"])
 async def forward(request: Request, path: str):
+    # forward(): proxy the request to the blue backend — بيمرّر الطلب للباك إند على اللوب باك من غير ريدايركت ولا بروكسي
     data = await request.body()
     if len(data) > 1048576:
         return Response(status_code=413)

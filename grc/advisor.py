@@ -16,12 +16,14 @@ import knowledge as kb
 
 class Unavailable(RuntimeError):
     def __init__(self, status, reason):
+        # __init__(): keep status — بيخزّن كود الحالة وسبب إن الوسيط مش متاح
         super().__init__(reason)
         self.status = status
 
 
 def call(task, data, subject=""):
     """Returns (answer, how). GRC knows only the broker of blue-soc. The provider key is not on this machine."""
+    # call(): broker request — بيبعت الطلب لوسيط الـ AI ويرجّع الرد أو يرمي خطأ
     url, token = os.getenv("AI_URL"), os.getenv("AI_TOKEN")
     if not url or not token:
         raise Unavailable(503, "No AI broker is configured")
@@ -46,11 +48,13 @@ def call(task, data, subject=""):
 # ---- checks ------------------------------------------------------------------------------------------------------------
 
 def flat(text):
+    # flat(): normalize text — بيوحّد النص ويشيل الزيادات والعلامات علشان المقارنة
     return re.sub(r"\s+", " ", text.translate(str.maketrans("“”‘’–—", "\"\"''--"))).strip(" .\"'").lower()
 
 
 def quoted(quote, source):
     """The words are really in the source, and there are enough of them to mean something."""
+    # quoted(): quote in source — بيتأكد إن الاقتباس فعلاً موجود في المصدر وكفاية كلمات
     return len(quote.split()) >= 3 and flat(quote) in flat(source)
 
 
@@ -58,26 +62,31 @@ NAMES = {w: str(i) for i, w in enumerate("zero one two three four five six seven
 
 
 def numbers(text):
+    # numbers(): collect numbers — بيجمّع الأعداد المكتوبة بالأرقام أو بالحروف
     return set(re.findall(r"\d+(?:\.\d+)?", text)) | {NAMES[w] for w in re.findall(r"[a-z]+", text.lower()) if w in NAMES}
 
 
 def invented(text, source):
     """Digits in the text that no source contains."""
+    # invented(): fabricated digits — بيطلّع الأرقام اللي في النص ومفيش مصدر فيه
     return set(re.findall(r"\d+(?:\.\d+)?", text)) - numbers(source)
 
 
 def bare(text):
     """Citations stand in their own field, so ids in brackets are taken out of the sentence."""
+    # bare(): strip citations — بيشيل أرقام الاستشهاد اللي بين الأقواس من الجملة
     return re.sub(r"\s*[\[(][ACKF]\d+(?:\s*(?:,|;|and)\s*[ACKF]\d+)*[\])]", "", text).strip()
 
 
 def named(text, ids):
     """The model writes C1 or K2 in a reason. A reader needs the name of the clause."""
+    # named(): expand ids — بيحوّل اختصارات زي C1 و K2 لأسماء البنود الحقيقية
     return re.sub(r"\b[CK]\d+\b", lambda m: ids[m[0]]["id"] if m[0] in ids else m[0], text).strip()
 
 
 def cited(entries, sources, more=""):
     """Entries whose citations all exist and whose numbers are in the cited sources. Returns (kept, dropped)."""
+    # cited(): keep valid cites — بيسيب بس المدخلات اللي استشهاداتها وأرقامها كلها صح
     kept = []
     for e in entries:
         cites = list(dict.fromkeys(c.strip("[] ") for c in e["cites"]))
@@ -91,6 +100,7 @@ def cited(entries, sources, more=""):
 
 def map_request(pairs):
     """pairs: [(clause, [candidates])]. Short ids keep the prompt small and make a made-up id visible."""
+    # map_request(): build prompt — بيجهّز الطلب للموديل باختصارات قصيرة للبنود
     ids, data, n = {}, [], 0
     for i, (clause, candidates) in enumerate(pairs, 1):
         ids[f"C{i}"], options = clause, []
@@ -104,6 +114,7 @@ def map_request(pairs):
 
 def map_check(answer, request, ids):
     """[(clause, reading, [match])] and the reasons for everything that was dropped."""
+    # map_check(): validate mapping — بيتأكد من قراءة الموديل والروابط ويسقط أي غلط
     allowed = {c["id"]: {k["id"] for k in c["candidates"]} for c in request["clauses"]}
     out, dropped, seen = [], [], set()
     for r in answer["clauses"]:
@@ -146,6 +157,7 @@ NEUTRAL = {"fortigate": "perimeter firewall", "cisco": "network switch", "dc": "
 
 def threat_request(assets, edges, threats, points):
     """Roles, tiers and dependencies. No host name, address or owner."""
+    # threat_request(): neutral graph — بيجهّز رسم الأصول من غير أسماء ولا عناوين
     ids = {f"A{i}": key for i, key in enumerate(assets, 1)}
     back = {v: k for k, v in ids.items()}
     needs, known = {}, {}
@@ -158,6 +170,7 @@ def threat_request(assets, edges, threats, points):
 
 
 def threat_check(answer, request, ids):
+    # threat_check(): validate threats — بيتأكد إن مسارات التهديد موجودة ويسقط المفبرك
     linked = {frozenset((a, b)) for a, targets in request["needs"].items() for b in targets}
     threats, points, dropped, seen = [], [], 0, {(a, c) for a, cs in request["known"].items() for c in cs}
     for t in answer["threats"]:
@@ -181,6 +194,7 @@ def threat_check(answer, request, ids):
 # ---- policy drafts (M08-03) ----------------------------------------------------------------------------------------------------
 
 def strictest(clauses):
+    # strictest(): tightest limits — بيطلّع أصرم حد رقمي عبر كل البنود
     limits = {}
     for c in clauses:
         for k, (op, v) in c["params"].items():
@@ -189,6 +203,7 @@ def strictest(clauses):
 
 
 def policy_request(control, clauses):
+    # policy_request(): build policy prompt — بيجهّز طلب السياسة للموديل بالبنود والحدود
     used = [c for c in clauses if c["id"] in control["implements"]]
     ids = {f"C{i}": c for i, c in enumerate(used, 1)}
     return dict(control=control["name"], owner=control["owner"], strictest={k: f"{op} {v}" for k, (op, v) in strictest(used).items()},
@@ -197,6 +212,7 @@ def policy_request(control, clauses):
 
 def policy_check(answer, request, ids):
     """The three documents, or None when a tier has nothing left."""
+    # policy_check(): validate policy — بيتأكد من استشهادات الوثايق التلاتة ويطلّعها
     sources, limits = {c["id"]: c["text"] for c in request["clauses"]}, " ".join(request["strictest"].values())
     tiers, dropped = {}, 0
     for tier in ("executive", "standard", "procedure"):
@@ -216,6 +232,7 @@ def policy_check(answer, request, ids):
 
 def aar_request(incident, tier, levels, controls):
     """Facts without a name, an address or log text."""
+    # aar_request(): anonymized facts — بيجهّز حقايق الحادثة من غير اسم ولا عنوان ولا نص لوج
     action = str(incident.get("containment_action") or "").lower()
     what = next((name for word, name in (("disable", "one account was disabled"), ("isolate", "the host was isolated"), ("block", "one address was blocked")) if word in action), "a containment step is recorded" if action else "no containment is recorded")
     how = " by the automatic policy" if "automatic" in action else " after a person approved it" if incident.get("approval_id") else ""
@@ -228,6 +245,7 @@ def aar_request(incident, tier, levels, controls):
 
 
 def aar_check(answer, request):
+    # aar_check(): validate review — بيتأكد من مراجعة الحادثة ويسيب المدعوم بالحقايق بس
     sources, controls = {f["id"]: f["text"] for f in request["facts"]}, {c["id"] for c in request["controls"]}
     summary, a = cited(answer["summary"], sources)
     causes, b = cited(answer["possible_causes"], sources)
@@ -239,11 +257,13 @@ def aar_check(answer, request):
 # ---- questions (RAG answer) ----------------------------------------------------------------------------------------------------------
 
 def ask_request(question, clauses):
+    # ask_request(): build question prompt — بيجهّز طلب السؤال للموديل بالبنود المسترجعة
     ids = {f"C{i}": c for i, c in enumerate(clauses, 1)}
     return dict(question=question, clauses=[dict(id=i, framework=kb.FRAMEWORKS.get(c["fw"], c["fw"]), text=c["title"] + ". " + c["text"]) for i, c in ids.items()]), ids
 
 
 def ask_check(answer, request, ids):
+    # ask_check(): validate answer — بيسيب بس الإجابة المستشهدة ببنود مفيدة
     useful = {r["clause"].strip("[] ") for r in answer["reading"] if r["helps"]}
     kept, dropped = cited([e for e in answer["answer"] if useful & {c.strip("[] ") for c in e["cites"]}], {c["id"]: c["framework"] + " " + c["text"] for c in request["clauses"]})
     return [dict(text=e["text"], cites=[dict(id=ids[c]["id"], citation=ids[c]["citation"], text=ids[c]["text"]) for c in e["cites"]]) for e in kept], dropped

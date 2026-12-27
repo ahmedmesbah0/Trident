@@ -38,6 +38,7 @@ PERIMETER = ("FortiGate", "OPNsense")
 
 def drawing(graph):
     """Places the hosts on an ellipse and joins the lines of all accounts between two hosts to one arrow."""
+    # drawing(): lay hosts on an ellipse and merge arrows — بيوزّع الأجهزة على بيضاوي ويدمج خطوط الحسابات لسهم واحد
     hosts = graph["hosts"]
     spot = {
         h: (round(320 + 240 * cos(2 * pi * i / len(hosts) - pi / 2)), round(200 + 145 * sin(2 * pi * i / len(hosts) - pi / 2)))
@@ -66,6 +67,7 @@ def drawing(graph):
 
 
 def dashboard(db, actor, rows, cases, view, q, source, kind, span, offset, csrf=""):
+    # dashboard(): build the read-only view model for the template — بيحضّر كل بيانات الصفحة للعرض من غير ما يمسّ الكاشف
     if view not in VIEWS:
         view = "overview"
     if span not in (30, 360, 1440):
@@ -176,6 +178,7 @@ def dashboard(db, actor, rows, cases, view, q, source, kind, span, offset, csrf=
     )
 
     def link(**changes):
+        # link(): build a /telemetry query URL — بيركّب رابط الفلاتر الحالية مع أي تغيير جديد
         params = dict(
             view=view, span=span, q=q, source=source, kind=kind, offset=offset
         )
@@ -183,6 +186,7 @@ def dashboard(db, actor, rows, cases, view, q, source, kind, span, offset, csrf=
         return "/telemetry?" + urlencode({k: v for k, v in params.items() if v})
 
     def results(name):
+        # results(): load a JSON eval file if present — بيقرا ملف نتائج JSON ويرجّع None لو مش موجود
         try:
             return json.loads((Path(__file__).parent.parent / name).read_text(encoding="utf-8"))
         except (OSError, ValueError):

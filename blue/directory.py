@@ -14,6 +14,7 @@ DISABLED = 2  # ADS_UF_ACCOUNTDISABLE
 
 
 def tlv(tag, *parts):
+    # tlv(): encode a BER tag-length-value — بيرمّز الوسم والطول والقيمة
     body = b"".join(parts)
     size = len(body)
     if size < 128:
@@ -23,15 +24,18 @@ def tlv(tag, *parts):
 
 
 def number(value, tag=2):
+    # number(): encode a signed integer TLV — بيرمّز عدد صحيح بإشارته
     return tlv(tag, value.to_bytes(value.bit_length() // 8 + 1, "big", signed=True))
 
 
 def word(value, tag=4):
+    # word(): encode a string as a TLV — بيرمّز النص مع الوسم والطول
     return tlv(tag, value.encode())
 
 
 def items(data):
     """The TLV elements in a constructed value, as (tag, value)."""
+    # items(): parse TLV elements into (tag, value) pairs — بيفكّ عناصر الـ TLV لأزواج تاج وقيمة
     out, at = [], 0
     while at < len(data):
         tag, size, at = data[at], data[at + 1], at + 2
@@ -46,6 +50,7 @@ def items(data):
 
 
 def exactly(sock, size):
+    # exactly(): read exactly N bytes or fail — بيقرأ بالظبط N بايت وإلا بيفشل
     data = b""
     while len(data) < size:
         more = sock.recv(size - len(data))
@@ -59,6 +64,7 @@ def exactly(sock, size):
 
 def request(account, realm):
     """An AS-REQ without pre-authentication data. It carries no secret and cannot log anyone on."""
+    # request(): build an AS-REQ with no pre-auth data — بيبني رسالة AS-REQ من غير بيانات سرية
     name = lambda kind, *parts: tlv(0x30, tlv(0xA0, number(kind)), tlv(0xA1, tlv(0x30, *(word(p, 0x1B) for p in parts))))
     body = tlv(
         0x30,
@@ -76,6 +82,7 @@ def request(account, realm):
 def may_log_on(account, host, realm="TRIDENT.LAB", timeout=5):
     """True when the domain controller asks this account for its password, False when the account is disabled or
     locked. None for every other answer, because that proves nothing."""
+    # may_log_on(): probe over Kerberos if an account can log on — بيختبر لو الحساب مسموح له يسجّل دخول
     try:
         with socket.create_connection((host, 88), timeout) as sock:
             message = request(account, realm)
@@ -99,6 +106,7 @@ class Directory:
     """One TLS connection for each question. The certificate of the domain controller is pinned."""
 
     def __init__(self):
+        # __init__(): read AD env config and pin the TLS cert — بيقرا إعدادات الدومين وبيثبّت شهادة الاتصال
         self.host = os.environ["AD_HOST"]
         self.name = os.environ["AD_NAME"]
         self.root = "OU=Lab-TestUsers," + ",".join("DC=" + p for p in self.name.split(".")[1:])
@@ -106,6 +114,7 @@ class Directory:
         self.tls = ssl.create_default_context(cafile=os.environ["AD_CA"])
 
     def ask(self, *operations):
+        # ask(): bind then run LDAP operations over TLS — بيتصل بالدليل وبينفّذ العمليات عبر قناة مشفّرة
         out = []
         with socket.create_connection((self.host, 636), 5) as raw, self.tls.wrap_socket(raw, server_hostname=self.name) as sock:
             bind = tlv(0x60, number(3), word(self.login[0]), word(self.login[1], 0x80))
@@ -130,6 +139,7 @@ class Directory:
 
     def flags(self, account):
         """Distinguished name and userAccountControl of one lab account directly inside the test OU."""
+        # flags(): fetch DN and userAccountControl of a lab account — بيجيب الـ DN وحالة الحساب من الدليل
         if not ACCOUNT.fullmatch(account):
             raise ValueError("lab test accounts only")
         found = self.ask(tlv(
@@ -149,5 +159,6 @@ class Directory:
 
     def replace(self, dn, old, new):
         """Removes the old value and adds the new one in one step, so a change made meanwhile makes it fail."""
+        # replace(): swap old flag value for new atomically — بيبدّل القيمة القديمة بالجديدة في خطوة واحدة
         change = lambda kind, value: tlv(0x30, number(kind, 10), tlv(0x30, word("userAccountControl"), tlv(0x31, word(str(value)))))
         self.ask(tlv(0x66, word(dn), tlv(0x30, change(1, old), change(0, new))))

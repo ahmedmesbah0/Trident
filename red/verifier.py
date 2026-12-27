@@ -33,15 +33,18 @@ PROTECTED = (401, 403)
 
 class Verifier:
     def __init__(self):
+        # __init__(): finding counter — عداد بسيط لترقيم الفايندنجز
         self._n = 0
 
     def _new_id(self):
+        # _new_id(): next finding id — بيطلّع معرّف جديد للنتيجة
         self._n += 1
         return "F-%03d" % self._n
 
     # --- the one public method -------------------------------------------
     def check(self, evidence, target):
         """Return a list of Finding for one piece of Evidence. Usually empty."""
+        # check(): evidence -> findings — بيوجّه كل أداة لقاعدتها، والغالب بيرجّع لستة فاضية
         if evidence.tool == "port_check":
             return self._check_port(evidence, target)
         if evidence.tool == "http_get":
@@ -54,6 +57,7 @@ class Verifier:
 
     # --- rules ------------------------------------------------------------
     def _check_port(self, ev, target):
+        # _check_port(): risky open port — بيطلّع فايندنج بس لو بورت خطير فتح فعلاً
         if not ev.ok:
             return []
         port = int(ev.args.get("port", 0))
@@ -72,6 +76,7 @@ class Verifier:
         )]
 
     def _check_http(self, ev, target):
+        # _check_http(): dir listing + headers — بيراجع عرض المجلدات وترويسات الأمان الناقصة مع الرد الناجح بس
         if not ev.ok:
             return []
         status = ev.exit_code or 0
@@ -111,6 +116,7 @@ class Verifier:
     @staticmethod
     def _headers(text):
         """Pull the header block out of what the executor wrote."""
+        # _headers(): parse the header block — بيفصل الهيدرز من اللي الـ executor كتبه
         found = {}
         for line in text.splitlines()[:60]:
             if ":" in line:
@@ -119,6 +125,7 @@ class Verifier:
         return found
 
     def _finding(self, **kw):
+        # _finding(): build + validate — بيبني فايندنج ويتأكد إنه مظبوط قبل ما يرجّعه
         f = Finding(id=self._new_id(), owasp=kw.pop("owasp"), **kw)
         problems = validate_finding(f)
         if problems:
@@ -128,6 +135,7 @@ class Verifier:
     def _check_nuclei(self, ev, target):
         """nuclei prints one JSON object per line. Each hit is already a check
         that matched, so we keep the ones that carry a real severity."""
+        # _check_nuclei(): keep real hits — بياخد بس نتايج nuclei اللي ليها severity حقيقية
         out = []
         for line in ev.stdout.splitlines():
             line = line.strip()
@@ -169,6 +177,7 @@ class Verifier:
     }
 
     def _check_web_probe(self, ev, target):
+        # _check_web_probe(): map action -> finding — بيحوّل الإجراء المؤكد لنتيجة حسب قواعد الويب
         if not ev.ok:
             return []
         action = str(ev.args.get("action", "")).lower()

@@ -6,6 +6,7 @@ from .events import entropy, instant
 
 # بيطابق الأحداث اللي بينها أقل من 60 ثانية عشان يمسك النمط المتتابع.
 def match(seq):
+    # match(): detect two close events and match the attack pattern — بيدور على حدثين قريبين من بعض ويطابق نمط الهجوم
     for j, end in enumerate(seq):
         for start in seq[:j]:
             if (
@@ -60,6 +61,7 @@ def match(seq):
 
 
 def windows(events):
+    # windows(): group events by host+ip and yield 60s windows — بيجمع الأحداث حسب الجهاز والـ IP ويطلع نوافذ الدقيقة
     groups = defaultdict(list)
     for e in events:
         groups[e["host_id"], e.get("src_ip")].append(e)

@@ -68,6 +68,7 @@ MODELS = [
 
 
 def init():
+    # init(): seed database — بيعمل الجداول ويزرع البنود والروابط والضوابط والموديلات
     with psycopg.connect() as db:
         db.execute("SELECT pg_advisory_xact_lock(4192)")
         db.execute(SCHEMA)
@@ -94,19 +95,23 @@ def init():
 
 
 def all_clauses(db):
+    # all_clauses(): fetch clauses — بيرجّع كل البنود اللي مش مرفوضة
     return rows(db, "SELECT * FROM kb_clauses WHERE review IS DISTINCT FROM 'rejected' ORDER BY fw, id")
 
 
 def sync_conflicts(db):
+    # sync_conflicts(): record conflicts — بيسجّل تعارضات الاحتفاظ في الجدول
     for c in kb.conflicts(all_clauses(db)):
         db.execute("INSERT INTO kb_conflicts(a,b,topic) VALUES (%s,%s,%s) ON CONFLICT DO NOTHING", (c["a"], c["b"], c["topic"]))
 
 
 def controls(db):
+    # controls(): fetch controls — بيرجّع كل الضوابط مرتبة
     return rows(db, "SELECT * FROM org_controls ORDER BY id")
 
 
 def mappings(db):
+    # mappings(): fetch mappings — بيرجّع كل الروابط مرتبة
     return rows(db, "SELECT * FROM kb_mappings ORDER BY id")
 
 
@@ -114,6 +119,7 @@ def mappings(db):
 
 @router.get("/ui/api/kb")
 def kb_summary(q: str = "", fw: str = "", user=Depends(human())):
+    # kb_summary(): KB overview — بيلخّص قاعدة المعرفة والأطر والمستندات والبحث
     with psycopg.connect() as db:
         clauses = all_clauses(db)
         docs = rows(db, "SELECT d.*, (SELECT count(*) FROM kb_clauses c WHERE c.doc_id=d.id AND c.obligation AND c.ai IS NULL AND c.review IS DISTINCT FROM 'rejected') AS unread FROM kb_documents d ORDER BY created_at DESC")
@@ -129,6 +135,7 @@ def kb_summary(q: str = "", fw: str = "", user=Depends(human())):
 
 @router.post("/ui/api/documents")
 def upload(body: dict, user=Depends(write("analyst", "ciso"))):
+    # upload(): ingest document — بيقرا المستند ويقسّمه بنود ويقترح روابط ويخزّنهم
     name, content = str(body.get("name", ""))[:200], body.get("content_b64")
     fw = str(body.get("framework", "")).strip()[:40] or "UPLOADED"
     if not name or not isinstance(content, str):
@@ -169,6 +176,7 @@ def upload(body: dict, user=Depends(write("analyst", "ciso"))):
 @router.post("/ui/api/clauses/review")
 def clause_review(body: dict, user=Depends(write("analyst", "ciso"))):
     """An analyst confirms, corrects or rejects what the parser extracted (PRD-01). Seed clauses are not editable here."""
+    # clause_review(): review clause — بيأكّد أو يصحّح أو يرفض بند متقرى من محلّل
     decision, cid = body.get("decision"), body.get("clause_id")
     if decision not in ("confirm", "correct", "reject"):
         raise HTTPException(422, "decision must be confirm, correct or reject")
@@ -203,6 +211,7 @@ def clause_review(body: dict, user=Depends(write("analyst", "ciso"))):
 
 @router.get("/ui/api/mappings")
 def mapping_list(status: str = "", user=Depends(human())):
+    # mapping_list(): list mappings — بيرجّع الروابط والتعارضات مع نص البنود
     with psycopg.connect() as db:
         data = rows(db, "SELECT m.*, ca.citation AS a_citation, ca.text AS a_text, cb.citation AS b_citation, cb.text AS b_text "
                         "FROM kb_mappings m JOIN kb_clauses ca ON ca.id=m.a LEFT JOIN kb_clauses cb ON cb.id=m.b ORDER BY m.id")
@@ -216,6 +225,7 @@ def mapping_list(status: str = "", user=Depends(human())):
 
 @router.post("/ui/api/mappings/{mid}/decision")
 def mapping_decision(mid: int, body: dict, user=Depends(write("analyst", "riskowner", "ciso"))):
+    # mapping_decision(): decide mapping — بيأكد الربط أو بيرفضه وبيسجّل القرار
     decision, relation = body.get("decision"), body.get("relation")
     if decision not in ("confirm", "reject"):
         raise HTTPException(422, "decision must be confirm or reject")
@@ -233,6 +243,7 @@ def mapping_decision(mid: int, body: dict, user=Depends(write("analyst", "riskow
 
 @router.post("/ui/api/conflicts/{cid}/decision")
 def conflict_decision(cid: int, body: dict, user=Depends(write("ciso"))):
+    # conflict_decision(): adjudicate conflict — بيحكم في تعارض احتفاظ بقرار وسبب مكتوب
     decision = str(body.get("decision", ""))
     if decision not in ("follow_a", "follow_b", "split_by_data_class", "escalate_legal") or not str(body.get("note", "")).strip():
         raise HTTPException(422, "A decision and a written reason are required")
@@ -248,12 +259,14 @@ def conflict_decision(cid: int, body: dict, user=Depends(write("ciso"))):
 # ---- gaps, drift, traceability (M09-03, M09-04) ----------------------------------------------------------------------------
 
 def red_findings(db):
+    # red_findings(): red receipts — بيطلّع فايندنجز الريد من الإيصالات
     return [dict(finding_id=r[0], asset=r[1], cwe=r[2]) for r in db.execute(
         "SELECT event_id, payload->>'target_asset', payload->>'cwe_id' FROM receipts WHERE source='RED' ORDER BY received_at")]
 
 
 @router.get("/ui/api/gaps")
 def gap_report(user=Depends(human())):
+    # gap_report(): gaps and drift — بيحسب الفجوات والانحراف ويرجّع التقرير
     with psycopg.connect() as db:
         cl, ct, mp = all_clauses(db), controls(db), mappings(db)
         findings = red_findings(db)
@@ -266,6 +279,7 @@ def gap_report(user=Depends(human())):
 
 @router.get("/ui/api/trace")
 def trace(clause: str = "", user=Depends(human())):
+    # trace(): traceability chain — بيبني سلسلة التتبّع من البند للضابط للسياسة للدليل
     with psycopg.connect() as db:
         cl, ct, mp = all_clauses(db), controls(db), mappings(db)
         pol = rows(db, "SELECT id, control_id, tier, title, status FROM policy_docs ORDER BY created_at")
@@ -292,12 +306,14 @@ def trace(clause: str = "", user=Depends(human())):
 
 @router.get("/ui/api/policies")
 def policy_list(user=Depends(human())):
+    # policy_list(): list policies — بيرجّع وثايق السياسات والضوابط
     with psycopg.connect() as db:
         return dict(policies=rows(db, "SELECT * FROM policy_docs ORDER BY created_at DESC, tier"), controls=controls(db))
 
 
 @router.post("/ui/api/policies/generate")
 def policy_generate(body: dict, user=Depends(write("analyst", "ciso"))):
+    # policy_generate(): template policies — بيولّد سياسات بقالب ثابت من غير LLM ويخزّنها
     with psycopg.connect() as db:
         ct = {c["id"]: c for c in controls(db)}
         control = ct.get(body.get("control_id"))
@@ -316,6 +332,7 @@ def policy_generate(body: dict, user=Depends(write("analyst", "ciso"))):
 
 @router.post("/ui/api/policies/{pid}/decision")
 def policy_decision(pid: str, body: dict, user=Depends(write("ciso"))):
+    # policy_decision(): approve policy — بيوافق أو يرفض وثيقة سياسة
     if body.get("decision") not in ("approve", "reject"):
         raise HTTPException(422, "decision must be approve or reject")
     with psycopg.connect() as db:
@@ -333,6 +350,7 @@ def policy_decision(pid: str, body: dict, user=Depends(write("ciso"))):
 
 @router.get("/ui/api/ai-models")
 def models(user=Depends(human())):
+    # models(): list models — بيرجّع سجل الموديلات مع فجوات كل واحد
     with psycopg.connect() as db:
         data = rows(db, "SELECT * FROM ai_models ORDER BY owner, name")
     for m in data:
@@ -342,6 +360,7 @@ def models(user=Depends(human())):
 
 @router.post("/ui/api/ai-models")
 def model_upsert(body: dict, user=Depends(write("analyst", "ciso"))):
+    # model_upsert(): save model — بيتحقّق من سجل الموديل ويحفظه ويرجّع فجواته
     text = ("name", "owner", "provider", "purpose", "data_categories", "data_minimization", "autonomy", "autonomy_limit",
             "prompt_injection_controls", "last_evaluation", "status")
     flags = ("untrusted_input", "pii_leaves_boundary")

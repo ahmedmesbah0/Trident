@@ -11,10 +11,12 @@ seed = 411
 
 
 def scenario(platform, bad=True, noise=0, shift=False):
+    # scenario(): build a synthetic event sequence — بيعمل سلسلة أحداث وهمية للسيناريو
     role = {"windows": "client", "network": "web", "linux": "linux"}[platform]
     host = next(k for k, p in assets.items() if p["role"] == role)
 
     def event(i, v, **kw):
+        # event(): make one fixture event row — بيعمل صف حدث واحد للفكشر
         return dict(
             host_id=host,
             timestamp_utc=f"2026-12-01T10:00:{i:02}Z",
@@ -54,6 +56,7 @@ def scenario(platform, bad=True, noise=0, shift=False):
 
 
 def dataset(split):
+    # dataset(): build labeled train/test rows — بيبني صفوف التدريب والاختبار بالليبلز
     rng = random.Random(str(seed) + split)
     rows = []
     truth = {}
@@ -76,6 +79,7 @@ def dataset(split):
 
 @lru_cache
 def model():
+    # model(): fit isolation forest on benign — بيدرّب الموديل على الأحداث السليمة
     rows, truth = dataset("train")
     return IsolationForest(n_estimators=80, random_state=seed).fit(
         [r["x"] for r in rows if not truth[r["run"]]]
@@ -83,12 +87,14 @@ def model():
 
 
 def forest_scores(xs):
+    # forest_scores(): anomaly scores from the forest — بيطلع درجات الشذوذ من الموديل
     return (-model().score_samples(xs)).round(6).tolist()
 
 
 @lru_cache
 def reference():
     """Learn feature scales and nearest benign patterns from training only."""
+    # reference(): learn scales and nearest benign — بيتعلّم المقاييس وأقرب نمط سليم
     import numpy as np
     from sklearn.neighbors import NearestNeighbors
 
@@ -99,6 +105,7 @@ def reference():
 
 
 def scores(xs):
+    # scores(): blend forest and distance novelty — بيدمج درجة الموديل مع بُعد الجدّة
     # Forest scores saturate outside the fitted range. Distance adds novelty there.
     import numpy as np
 

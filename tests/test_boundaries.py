@@ -19,10 +19,12 @@ from blue.store import Store
 
 class Boundaries(TestCase):
     def test_citation_required(self):
+        # test_citation_required(): brief supported only when every event is cited — بيتأكد إن البريف مايتدعمش غير لما كل الأحداث يتعملها مرجعية
         events = sample["events"]
         for count in (0, 1, 2):
 
             def generator(request):
+                # generator(): mock LLM reply carrying N citations — بيرجّع رد الموديل المزيّف وفيه N مرجع
                 return httpx.Response(
                     200,
                     json={
@@ -42,6 +44,7 @@ class Boundaries(TestCase):
                 self.assertEqual("suggestion" in brief, count == 2)
 
     def test_policy_binding(self):
+        # test_policy_binding(): signature bound to its own target — بيتأكد إن التوقيع مربوط بهدفه وبيترفض لو الهدف اتغيّر
         with (
             TemporaryDirectory() as tmp,
             Store(str(Path(tmp) / "lab.db")).transaction() as db,
@@ -54,6 +57,7 @@ class Boundaries(TestCase):
             self.assertEqual(db.all("actions"), [])
 
     def test_revision_history(self):
+        # test_revision_history(): receipts walk verified then restored — بيتأكد إن سجل الإيصالات بيمشي من التحقق للاسترجاع
         with (
             TemporaryDirectory() as tmp,
             Store(str(Path(tmp) / "lab.db")).transaction() as db,
@@ -80,6 +84,7 @@ class Boundaries(TestCase):
             )
 
     def test_auto_fixture_only(self):
+        # test_auto_fixture_only(): auto response runs in fixture mode only — بيتأكد إن الرد الأوتوماتيك يشتغل في وضع الاختبار بس
         with (
             TemporaryDirectory() as tmp,
             Store(str(Path(tmp) / "lab.db")).transaction() as db,

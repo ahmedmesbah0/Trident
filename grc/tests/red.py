@@ -14,6 +14,7 @@ finding = dict(fixture["finding"], finding_id=str(uuid.uuid4()))
 
 
 def send(payload):
+    # send(): test submission — بيبعت بيانات الاختبار لخدمة الحوكمة
     req = Request("https://localhost:18443/api/v1/findings", json.dumps(payload).encode(),
                   {"Authorization": "Bearer " + env["RED_TOKEN"], "Content-Type": "application/json"})
     try:

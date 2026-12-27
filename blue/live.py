@@ -26,10 +26,12 @@ CUTOFF = 0.80
 
 
 def minute(r):
+    # minute(): floor a timestamp to the minute — بياخد وقت الحدث وينزّله لأقرب دقيقة
     return instant(r["timestamp_utc"]).replace(second=0, microsecond=0).isoformat()
 
 
 def vector(rows):
+    # vector(): count features for one minute — بيحسب أرقام الدقيقة: فشل ورفض وعمليات وإنتروبي
     kinds = [r["kind"] for r in rows]
     return [
         len(rows),
@@ -49,6 +51,7 @@ def vector(rows):
 
 
 def assess(source, rows, history):
+    # assess(): score a window via KNN and rules — بيقيّم الدقيقة بالجيران الأقرب وقواعد ثابتة ويطلّع احتمال خطر
     x = vector(rows)
     prior = history[-120:]
     reference = [0] * len(x)
@@ -58,6 +61,7 @@ def assess(source, rows, history):
         scale = [max(f, median(col) * 0.5) for f, col in zip(FLOORS, zip(*prior))]
 
         def norm(row):
+            # norm(): scale a row by the baseline — بيقسّم القيم على المقياس عشان تبقى على نفس النسبة
             return [n / s for n, s in zip(row, scale)]
 
         nn = NearestNeighbors(n_neighbors=3, algorithm="kd_tree").fit(
@@ -153,6 +157,7 @@ def assess(source, rows, history):
 
 
 def analyze(db, rows, changed=None):
+    # analyze(): group rows by source and minute, then open cases — بيجمّع السجلات ويفتح أو يحدّث البلاغات من غير تكرار
     groups = defaultdict(lambda: defaultdict(list))
     for r in rows:
         groups[r["source"]][minute(r)].append(r)

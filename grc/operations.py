@@ -30,12 +30,14 @@ CREATE TABLE IF NOT EXISTS aar_signoffs (incident_id text, revision bigint, root
 
 
 def init():
+    # init(): create the resilience module tables — بيعمل جداول موديول الـ resilience في قاعدة البيانات
     with psycopg.connect() as db:
         db.execute("SELECT pg_advisory_xact_lock(4193)")
         db.execute(SCHEMA)
 
 
 def text(body, field, limit=1000):
+    # text(): require a non-empty bounded string field — بيتأكد إن الحقل نص موجود وطوله في الحدود
     value = body.get(field)
     if not isinstance(value, str) or not value.strip() or len(value) > limit:
         raise HTTPException(422, f"{field.replace('_', ' ')} is required, up to {limit} characters")
@@ -43,11 +45,13 @@ def text(body, field, limit=1000):
 
 
 def utcnow():
+    # utcnow(): current time in UTC — بيرجّع الوقت الحالي بالتوقيت العالمي
     return datetime.now(timezone.utc)
 
 
 def receipts(db):
     """Latest Blue revision per incident, every Blue revision, and Red findings."""
+    # receipts(): split stored receipts into findings and revisions — بيقسّم الإيصالات لفايندنجز وريفيجنز وآخر نسخة لكل حادثة
     findings, revisions = {}, []
     for r in rows(db, "SELECT source,event_id,revision,payload,received_at FROM receipts ORDER BY received_at, revision"):
         if r["source"] == "RED":
@@ -64,12 +68,14 @@ def receipts(db):
 # ---- methodology (M10-01) ---------------------------------------------------------------------------------------------
 
 def active_method(db):
+    # active_method(): read the currently chosen methodology — بيرجّع الميثودولوجي المختارة دلوقتي أو الافتراضية
     row = rows(db, "SELECT method,params,reason,chosen_by,at FROM methodology_choices ORDER BY id DESC LIMIT 1")
     return row[0] if row else dict(method="NIST-800-30", params={}, reason="Project default", chosen_by="system", at=None)
 
 
 @router.get("/ui/api/methodology")
 def methodology(method: str = "", user=Depends(human())):
+    # methodology(): score every risk under a chosen method — بيحسب كل المخاطر بالميثودولوجي المطلوبة للعرض
     recompute("system")
     with psycopg.connect() as db:
         active = active_method(db)
@@ -94,6 +100,7 @@ def methodology(method: str = "", user=Depends(human())):
 
 @router.post("/ui/api/methodology")
 def choose_method(body: dict, user=Depends(write("analyst", "riskowner", "ciso"))):
+    # choose_method(): validate and record a methodology choice — بيتأكد من الاختيار ويسجّله مع السبب في التدقيق
     method, reason = body.get("method"), text(body, "reason")
     params = body.get("params") or {}
     if not isinstance(params, dict):
@@ -113,6 +120,7 @@ def choose_method(body: dict, user=Depends(write("analyst", "riskowner", "ciso")
 
 @router.get("/ui/api/threat-model")
 def threat_model(user=Depends(human())):
+    # threat_model(): build the dependency graph and STRIDE threats — بيبني الجراف وتهديدات STRIDE ونقط الانهيار المفردة
     with psycopg.connect() as db:
         findings, _, _ = receipts(db)
         reviews = {r["threat_id"]: r for r in rows(db, "SELECT * FROM threat_reviews")}
@@ -130,6 +138,7 @@ def threat_model(user=Depends(human())):
 
 @router.post("/ui/api/threat-model/review")
 def threat_review(body: dict, user=Depends(write("analyst", "riskowner", "ciso"))):
+    # threat_review(): record an analyst decision on a threat — بيسجّل قرار المحلّل على تهديد ويمنع رفض المدعوم بدليل
     tid, decision, note = body.get("threat_id"), body.get("decision"), text(body, "note")
     if decision not in ("relevant", "not relevant"):
         raise HTTPException(422, "decision must be relevant or not relevant")
@@ -151,6 +160,7 @@ def threat_review(body: dict, user=Depends(write("analyst", "riskowner", "ciso")
 @router.post("/ui/api/bia/validate")
 def bia_validate(body: dict, user=Depends(write("analyst", "riskowner", "ciso"))):
     """Hard gate: a plan that breaks the invariant is refused, not stored with a warning."""
+    # bia_validate(): hard gate on the BIA timeline and RPO — بيرفض الخطة لو عدّت حد التوقف أو فقد البيانات
     try:
         unit = body.get("unit", "minutes")
         values = [domain.to_minutes(body.get(k), unit) for k in ("mtd", "rto", "wrt", "rpo", "rpo_limit")]
@@ -165,6 +175,7 @@ def bia_validate(body: dict, user=Depends(write("analyst", "riskowner", "ciso"))
 
 @router.get("/ui/api/recovery-site")
 def recovery_site(budget: float, user=Depends(human())):
+    # recovery_site(): recommend a recovery site per asset — بيقترح موقع تعافي لكل أصل في حدود الميزانية
     if not 0 <= budget <= 10_000_000:
         raise HTTPException(422, "Budget must be between 0 and 10,000,000")
     return dict(budget=budget, rows=[dict(asset=a["hostname"], tier=a["criticality_tier"], mtd=a["mtd_minutes"], rpo=a["rpo_minutes"], **rs.recommend_site(a, RECOVERY, budget)) for a in assets.values()],
@@ -173,6 +184,7 @@ def recovery_site(budget: float, user=Depends(human())):
 
 @router.get("/ui/api/sla")
 def sla_list(user=Depends(human())):
+    # sla_list(): list past SLA audits and assets — بيرجّع تدقيقات الـ SLA السابقة وقايمة الأصول
     with psycopg.connect() as db:
         data = rows(db, "SELECT * FROM sla_audits ORDER BY created_at DESC LIMIT 20")
     for d in data:
@@ -182,6 +194,7 @@ def sla_list(user=Depends(human())):
 
 @router.post("/ui/api/sla")
 def sla_audit(body: dict, user=Depends(write("analyst", "riskowner", "ciso"))):
+    # sla_audit(): audit an uploaded SLA document — بيحلّل مستند الـ SLA المرفوع ويخزّن العلامات
     name, asset_id = text(body, "name", 200), body.get("asset_id") or None
     if asset_id and asset_id not in assets:
         raise HTTPException(422, "Unknown asset")
@@ -199,6 +212,7 @@ def sla_audit(body: dict, user=Depends(write("analyst", "riskowner", "ciso"))):
 # ---- breach clock (M12-03) -------------------------------------------------------------------------------------------------
 
 def moment(value, name, low=None):
+    # moment(): parse a past ISO time with bounds — بيقرا وقت ISO ويتأكد إنه مش في المستقبل ولا قبل اللي قبله
     try:
         at = rs.parse_utc(value)
     except (ValueError, TypeError, OverflowError):
@@ -212,6 +226,7 @@ def moment(value, name, low=None):
 
 @router.get("/ui/api/breaches")
 def breach_list(user=Depends(human())):
+    # breach_list(): open breach cases with live clocks and drafts — بيرجّع حالات الخرق المفتوحة بساعاتها ومسوداتها
     now = utcnow()
     with psycopg.connect() as db:
         _, _, latest = receipts(db)
@@ -232,6 +247,7 @@ def breach_list(user=Depends(human())):
 
 @router.post("/ui/api/breaches")
 def breach_open(body: dict, user=Depends(write("analyst", "riskowner", "ciso"))):
+    # breach_open(): open a breach case for an incident — بيفتح حالة خرق لحادثة ويبدأ الساعة
     incident_id, regimes, note = body.get("incident_id"), body.get("regimes"), text(body, "data_note")
     if not isinstance(regimes, list) or not regimes or any(r not in ("GDPR", "PDPL") for r in regimes):
         raise HTTPException(422, "Choose GDPR, PDPL or both")
@@ -251,6 +267,7 @@ def breach_open(body: dict, user=Depends(write("analyst", "riskowner", "ciso")))
 
 
 def case_for_update(db, cid):
+    # case_for_update(): lock and fetch a breach case by id — بيقفل ويجيب حالة الخرق بالـ id للتعديل
     try:
         uuid.UUID(cid)
     except ValueError:
@@ -263,6 +280,7 @@ def case_for_update(db, cid):
 
 @router.post("/ui/api/breaches/{cid}/approve")
 def breach_approve(cid: str, body: dict, user=Depends(write("ciso"))):
+    # breach_approve(): CISO approves sending a notice — السيزو بيوافق على إرسال الإخطار من غير ما يبعته
     note = text(body, "note")
     with psycopg.connect() as db:
         case = case_for_update(db, cid)
@@ -277,6 +295,7 @@ def breach_approve(cid: str, body: dict, user=Depends(write("ciso"))):
 
 @router.post("/ui/api/breaches/{cid}/sent")
 def breach_sent(cid: str, body: dict, user=Depends(write("analyst", "riskowner", "ciso"))):
+    # breach_sent(): record that a notice was sent — بيسجّل إن الإخطار اتبعت لواجب معيّن بعد الموافقة
     duty = next((d for d in rs.DUTIES if d["id"] == body.get("duty")), None)
     with psycopg.connect() as db:
         case = case_for_update(db, cid)
@@ -298,6 +317,7 @@ def breach_sent(cid: str, body: dict, user=Depends(write("analyst", "riskowner",
 
 @router.get("/ui/api/aar")
 def aar_list(user=Depends(human())):
+    # aar_list(): scored after-action reviews with sign-off — بيرجّع مراجعات ما بعد الحادث مقيّمة مع حالة التوقيع
     with psycopg.connect() as db:
         findings, _, latest = receipts(db)
         signed = {(r["incident_id"], r["revision"]): r for r in rows(db, "SELECT * FROM aar_signoffs")}
@@ -317,6 +337,7 @@ def aar_list(user=Depends(human())):
 
 @router.post("/ui/api/aar/{incident_id}/signoff")
 def aar_signoff(incident_id: str, body: dict, user=Depends(write("riskowner", "ciso"))):
+    # aar_signoff(): sign off a specific AAR revision — بيوقّع على نسخة محدّدة من المراجعة ويمنع التكرار
     cause, lessons, revision = text(body, "root_cause", 2000), text(body, "lessons", 2000), body.get("revision")
     with psycopg.connect() as db:
         _, _, latest = receipts(db)
@@ -335,6 +356,7 @@ def aar_signoff(incident_id: str, body: dict, user=Depends(write("riskowner", "c
 
 @router.get("/ui/api/timeline")
 def trace_timeline(asset_id: str = "", user=Depends(human())):
+    # trace_timeline(): one ordered trace for an asset — بيجمّع خط زمني واحد مرتّب لكل أحداث الأصل
     if asset_id and asset_id not in assets:
         raise HTTPException(404, "Unknown asset")
     with psycopg.connect() as db:

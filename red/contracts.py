@@ -26,6 +26,7 @@ class Step:
     @staticmethod
     def from_model(raw: str) -> "Step":
         """Parse what the model returned. Raise ValueError if it is not a valid step."""
+        # from_model(): parse + validate a step — بيحوّل رد الموديل لـ Step ويرفضه لو مش مظبوط
         data = json.loads(raw)
         if not isinstance(data, dict):
             raise ValueError("step must be a JSON object")
@@ -38,6 +39,7 @@ class Step:
         return Step(tool=tool, args=args, reason=str(data.get("reason", "")))
 
     def to_dict(self) -> dict:
+        # to_dict(): Step as a dict — بيحوّل الخطوة لديكشنري
         return asdict(self)
 
 
@@ -61,6 +63,7 @@ class Evidence:
     sha256: str
 
     def to_dict(self) -> dict:
+        # to_dict(): Evidence as a dict — بيحوّل الدليل لديكشنري
         return asdict(self)
 
 
@@ -78,6 +81,7 @@ class Finding:
     remediation: str = ""
 
     def to_dict(self) -> dict:
+        # to_dict(): Finding as a dict — بيحوّل الفايندنج لديكشنري
         return asdict(self)
 
 
@@ -86,6 +90,7 @@ SEVERITIES = ("low", "medium", "high", "critical")
 
 def validate_finding(f: Finding) -> list:
     """Return the list of problems. An empty list means the finding is well formed."""
+    # validate_finding(): check a finding — بيرجّع قايمة المشاكل، وفاضية يعني الفايندنج سليم
     problems = []
     if not f.id.startswith("F-"):
         problems.append("finding.id must look like F-001")

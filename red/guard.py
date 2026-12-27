@@ -26,6 +26,7 @@ class Decision:
 
 class Guard:
     def __init__(self, config: dict):
+        # __init__(): load the allowlists — بيحمّل قوائم الأجهزة والمنافذ والأدوات المسموحة من الإعدادات
         self.allowed_hosts = set(config["allowed_hosts"])
         self.allowed_ports = set(config["allowed_ports"])
         self.allowed_tools = set(config["allowed_tools"])
@@ -34,6 +35,7 @@ class Guard:
 
     # --- the single entry point ---------------------------------------------
     def check(self, step: Step, step_index: int) -> Decision:
+        # check(): allow or deny one step — بيتأكد من الحد، الأداة، الأنماط الممنوعة، وبعدين قواعد الأداة
         if step_index >= self.max_steps:
             return Decision(False, "step budget exhausted (%d)" % self.max_steps)
 
@@ -52,6 +54,7 @@ class Guard:
 
     # --- per-tool argument rules --------------------------------------------
     def _check_http_get(self, args: dict) -> Decision:
+        # _check_http_get(): http(s) url in scope — بيتأكد اللينك http(s) والهوست/البورت في النطاق
         url = str(args.get("url", ""))
         parsed = urlparse(url)
         if parsed.scheme not in ("http", "https"):
@@ -60,6 +63,7 @@ class Guard:
         return self._check_host_port(parsed.hostname, parsed.port or default)
 
     def _check_nuclei(self, args: dict) -> Decision:
+        # _check_nuclei(): http(s) url in scope — بيتأكد إن الرابط جوه النطاق المسموح
         url = str(args.get("url", ""))
         parsed = urlparse(url)
         if parsed.scheme not in ("http", "https"):
@@ -68,9 +72,11 @@ class Guard:
         return self._check_host_port(parsed.hostname, parsed.port or default)
 
     def _check_port_check(self, args: dict) -> Decision:
+        # _check_port_check(): host+port in scope — بيعدّي الهوست والبورت على قاعدة النطاق
         return self._check_host_port(str(args.get("host", "")), args.get("port"))
 
     def _check_web_probe(self, args: dict) -> Decision:
+        # _check_web_probe(): http(s) url in scope — بيتأكد اللينك والهوست/البورت قبل بروب الويب
         url = str(args.get("url", ""))
         parsed = urlparse(url)
         if parsed.scheme not in ("http", "https"):
@@ -79,6 +85,7 @@ class Guard:
         return self._check_host_port(parsed.hostname, parsed.port or default)
 
     def _check_read_file(self, args: dict) -> Decision:
+        # _check_read_file(): only under /lab/ — بيمنع قراءة ملفات برّه مجلد المعمل
         path = str(args.get("path", ""))
         if not path.startswith("/lab/"):
             return Decision(False, "read_file is limited to /lab/")
@@ -88,6 +95,7 @@ class Guard:
 
     # --- the shared host and port rule --------------------------------------
     def _check_host_port(self, host, port) -> Decision:
+        # _check_host_port(): the shared scope rule — بيرفض أي جهاز أو منفذ مش في قائمة السماح
         if not host or host not in self.allowed_hosts:
             return Decision(False, "host '%s' is outside the engagement scope" % host)
         try:

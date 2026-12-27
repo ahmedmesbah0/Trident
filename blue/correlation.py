@@ -11,6 +11,7 @@ def matches(rows, limits, admins, new=None):
 
     A match never holds a record later than its last one or of another vendor (the two firewalls count as one), so
     other endings are skipped. A burst then costs one arriving record a pass over the window, not over its square."""
+    # matches(): yield every completed rule hit in time order — بيطلّع كل قاعدة اكتملت في الأحداث مرتّبة بالوقت
     timed = sorted(((instant(e["timestamp_utc"]), e) for e in rows), key=lambda p: p[0])
     times = [t for t, _ in timed]
     ordered = [e for _, e in timed]
@@ -22,6 +23,7 @@ def matches(rows, limits, admins, new=None):
             continue
 
         def prior(vendor, seconds, same="src_ip", i=i, end=end, t=t):
+            # prior(): same-key records just before this one — بيرجّع سجلات نفس المصدر اللي قبل الحدث بالثواني المطلوبة
             return [
                 x
                 for x in ordered[

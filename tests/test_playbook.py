@@ -29,32 +29,39 @@ TARGETS = {
 
 
 def stamp(seconds):
+    # stamp(): timestamp N seconds into the window — بيرجّع وقت بعد N ثانية في النافذة
     return (datetime.now(timezone.utc) - timedelta(seconds=60 - seconds)).isoformat().replace("+00:00", "Z")
 
 
 def event(i, **more):
+    # event(): build a canonical event row — بيبني صف حدث قياسي للتست
     return dict(dict(event_id=f"e{i}", timestamp_utc=stamp(i), src_ip=None, dst_ip=None, user=None, process=None, audit_key=None, code=0), **more)
 
 
 def case(rule, technique, evidence):
+    # case(): wrap evidence in a live case — بيلفّ الأدلة في كيس للاختبار
     return dict(id=rule, rule=rule, technique=technique, state="open", opened=now(), revision=1, title=rule, explanation="why", evidence=evidence)
 
 
 def tunnel():
+    # tunnel(): DNS-tunnel case fixture — بيبني كيس لنفق DNS بتاع الشبكة
     names = [event(i, vendor="OPNsense", device="fw", kind="dns", src_ip=IP, dst_ip="10.0.0.1", dstport="53", qname=f"q{i}.x.test", dns_entropy=4.5) for i in range(20)]
     return case("R-NET-1", "T1071.004", names + [event(21, vendor="OPNsense", device="fw", kind="connection", src_ip=IP, dst_ip="10.0.0.1", dstport="53")])
 
 
 def sudoers():
+    # sudoers(): sudoers-abuse case fixture — بيجهّز حالة إساءة استخدام صلاحيات الإدارة
     return case("R-LIN-2", "T1548.003", [event(1, vendor="Linux auditd", device="LIN02", kind="event", user="1001", audit_key="sudoers")])
 
 
 def cron():
+    # cron(): cron-persistence case fixture — بيجهّز حالة استمرارية عن طريق المهام المجدولة
     base = dict(vendor="Linux auditd", device="LIN02", user="1001")
     return case("R-LIN-1", "T1053.003", [event(1, kind="event", audit_key="cron", process="/a", **base), event(2, kind="process", process="/b", **base)])
 
 
 def spray():
+    # spray(): password-spray case fixture — بيبني كيس رش باسوردات
     base = dict(vendor="Windows Security", device="DC01", src_ip="10.9.9.9")
     bad = [event(i, kind="failure", code=4625, user=f"labuser{i:02d}", **base) for i in range(11, 17)]
     return case("R-WIN-1", "T1110.003", bad + [event(20, kind="session", code=4624, user="labuser16", **base)])
@@ -62,38 +69,47 @@ def spray():
 
 class Fake:
     def __init__(self, target):
+        # __init__(): fake driver starts off — بيبدأ الدرايفر المزيّف مقفول
         self.target, self.on, self.calls = target, False, 0
 
     def precheck(self):
+        # precheck(): no-op precheck — بيحاكي الفحص المبدئي من غير أي إجراء
         pass
 
     def apply(self):
+        # apply(): turn on and count the call — بيشغّل البلوك ويعدّ النداء
         self.on, self.calls = True, self.calls + 1
 
     def readback(self):
+        # readback(): report the current state — بيرجّع الحالة الحالية
         return self.on
 
     def rollback(self):
+        # rollback(): turn the block off — بيقفل البلوك ويرجّع صح
         self.on = False
         return True
 
 
 class Playbook(unittest.TestCase):
     def setUp(self):
+        # setUp(): temp db with response targets — بيجهّز داتابيز مؤقتة وأهداف استجابة
         self.db = Store(str(Path(self.enterContext(tempfile.TemporaryDirectory())) / "p.db"))
         auto = dict(hosts=["LIN02"], ttl=30, per_hour=2)
         self.enterContext(patch.dict(os.environ, RESPONSE_TARGETS=json.dumps(TARGETS), AUTO_RESPONSE=json.dumps(auto)))
 
     def context(self, key):
+        # context(): fresh profile lookup for a key — بيرجّع بحث بروفايل طازة للأصل
         return dict(profile=dict(assets[key]), fetched=now(), ms=1)
 
     def plan(self, *cases):
+        # plan(): store cases then plan containment — بيخزّن الكيسات ويطلّع خطة الاحتواء
         with self.db.transaction():
             for c in cases:
                 self.db.put("live_cases", c["id"], c, True)
         return {r["intent"]: r for r in containment.plan(self.db, self.context, containment.inventory(), LIMITS, set())}
 
     def execute(self, row, driver, secret="s"):
+        # execute(): run containment with a fake clock — بيشغّل الاحتواء بساعة مزيّفة ويرجّع السجل
         ticks = iter(range(0, 100000, 20))
         containment.run(self.db, row, driver, lambda: (not driver.on, True), self.context, containment.inventory(), secret,
                         sleep=lambda s: None, clock=lambda: next(ticks))
@@ -101,6 +117,7 @@ class Playbook(unittest.TestCase):
             return self.db.get(containment.KIND, row["id"])
 
     def test_measured_rule_blocks_a_tier_three_host_alone_once(self):
+        # test_measured_rule_blocks_a_tier_three_host_alone_once(): auto-block a tier-3 host once — بيتأكد إن القاعدة بتبلك هوست تير-3 لوحده مرة واحدة
         row = self.plan(tunnel())["block_ip"]
         self.assertEqual((row["state"], row["mode"]), ("approved", "automatic"))
         self.assertEqual(self.plan(), {})  # one plan for each case
@@ -113,6 +130,7 @@ class Playbook(unittest.TestCase):
         self.assertEqual((self.execute(dict(row), driver)["state"], driver.calls), ("refused", 1))
 
     def test_high_impact_and_unsure_rules_wait_for_a_person(self):
+        # test_high_impact_and_unsure_rules_wait_for_a_person(): risky rules wait for approval — بيتأكد إن القواعد الخطيرة أو غير المؤكدة بتستنى موافقة
         rows = self.plan(sudoers())
         self.assertEqual((rows["block_ip"]["state"], rows["isolate_host"]["state"]), ("approved", "approval"))
         rows = self.plan(cron())  # measured precision 0.81; the isolation is still waiting from the case before
@@ -125,6 +143,7 @@ class Playbook(unittest.TestCase):
         self.assertIn("0.81", row["policy"])
 
     def test_brakes(self):
+        # test_brakes(): config, pause and rate brakes — بيتأكد من فرامل الإعداد والإيقاف والمعدل
         rows = lambda c: self.plan(c)["block_ip"]
         with patch.object(containment, "settings", lambda: dict(hosts=[], ttl=30)):
             self.assertEqual(rows(dict(tunnel(), id="a"))["state"], "approval")
@@ -141,6 +160,7 @@ class Playbook(unittest.TestCase):
         self.assertEqual(self.plan(dict(tunnel(), id="d", opened="2026-01-01T00:00:00Z")), {})  # too old
 
     def test_edited_evidence_and_protected_hosts_start_nothing(self):
+        # test_edited_evidence_and_protected_hosts_start_nothing(): weak or protected starts nothing — بيتأكد إن الأدلة الناقصة أو الهوست المحمي مابيبدأش حاجة
         weak = tunnel()
         weak["evidence"] = weak["evidence"][-5:]
         self.assertEqual(self.plan(weak), {})
@@ -153,6 +173,7 @@ class Playbook(unittest.TestCase):
         self.assertEqual((self.execute(row, driver)["state"], driver.calls), ("refused", 0))  # paused between plan and run
 
     def test_account_is_disabled_only_with_a_signature(self):
+        # test_account_is_disabled_only_with_a_signature(): disable needs a signed approval — بيتأكد إن تعطيل الحساب محتاج توقيع موافقة
         row = self.plan(spray())["disable_user"]
         self.assertEqual((row["state"], row["account"], row["tier"]), ("approval", "labuser16", 1))
         driver = Fake("labuser16")
@@ -172,9 +193,11 @@ class Playbook(unittest.TestCase):
 
 class Rules(unittest.TestCase):
     def found(self, rows, **limits):
+        # found(): list rule hits with counts — بيرجّع القواعد اللي ضربت وعددها
         return [(rule, technique, len(group)) for rule, technique, group in matches(rows, dict(LIMITS, K=3, **limits), set())]
 
     def test_kerberoasting(self):
+        # test_kerberoasting(): spot RC4 service ticket runs — بيتأكد إنه بيمسك طلبات تذاكر RC4 للخدمات
         ask = lambda i, service, etype="0x17", user="labuser07", **m: event(
             i, vendor="Windows Security", device="DC01", kind="event", code=4769, user=user, src_ip="10.9.9.9", service=service, etype=etype, **m)
         attack = [ask(1, "svc-a"), ask(2, "svc-b"), ask(3, "svc-c")]
@@ -188,6 +211,7 @@ class Rules(unittest.TestCase):
         self.assertEqual(found, "labuser07")
 
     def test_address_conflict(self):
+        # test_address_conflict(): an ARP move pair flags spoofing — بيتأكد إن نقلة الـ ARP بتتحسب انتحال
         line = lambda second, a, b: opnsense(
             f"<6>1 2026-01-01T00:00:{second:02d}+00:00 OPNsense.internal kernel - - [meta sequenceId=\"9\"] <6>[1234] arp: 10.41.20.42 moved from bc:24:11:00:00:0{a} to bc:24:11:00:00:0{b} on vtnet0")
         rows = [dict(line(s, a, b), event_id=str(s)) for s, a, b in ((1, 1, 2), (9, 2, 1))]
@@ -197,6 +221,7 @@ class Rules(unittest.TestCase):
         self.assertIsNone(opnsense("<6>1 2026-01-01T00:00:01+00:00 OPNsense.internal kernel - - - vtnet0: link state changed to UP"))
 
     def test_ticket_fields_are_optional_text(self):
+        # test_ticket_fields_are_optional_text(): optional kerberos fields kept as text — بيتأكد إن حقول الكيربروس الاختيارية بتتساب نص
         row = dict(vendor="Windows Security", device="DC01", raw_log="x", kind="event", timestamp_utc="2026-01-01T00:00:00Z", code=4769)
         plain = ingest.canonical(dict(row), "DC01")
         self.assertNotIn("etype", plain)  # older records keep their identity
@@ -206,6 +231,7 @@ class Rules(unittest.TestCase):
 
 
 def message(sock):
+    # message(): read one length-prefixed LDAP message — بيقرا رسالة واحدة بطول متغيّر من السوكيت
     size = directory.exactly(sock, 2)[1]
     if size > 127:
         size = int.from_bytes(directory.exactly(sock, size - 128), "big")
@@ -214,10 +240,13 @@ def message(sock):
 
 class Server(unittest.TestCase):
     def test_kerberos_answers(self):
+        # test_kerberos_answers(): map KDC error codes to a logon verdict — بيتأكد إن أكواد خطأ الـ KDC بتترجم لحكم تسجيل الدخول
         def answer(code):
+            # answer(): serve one fake KDC reply — بيردّ برد KDC مزيّف بكود معيّن
             here, there = socket.socketpair()
 
             def serve():
+                # serve(): read the AS-REQ and send the coded reply — بيقرا الطلب ويبعت الرد بالكود
                 size = int.from_bytes(directory.exactly(there, 4), "big")
                 ((tag, _),) = items(directory.exactly(there, size))
                 body = tlv(0x7E, tlv(0x30, tlv(0xA0, number(5)), tlv(0xA6, number(code)))) if tag == 0x6A else b""
@@ -232,9 +261,11 @@ class Server(unittest.TestCase):
             self.assertIsNone(may_log_on("labuser01", "dc"))
 
     def test_ldap_changes_one_flag(self):
+        # test_ldap_changes_one_flag(): disable flips only the disable bit — بيتأكد إن التعطيل بيقلب بت واحد بس
         state = dict(flags=512, admin="0", ops=[])
 
         def serve(sock):
+            # serve(): fake LDAP server for bind, search and modify — سيرفر LDAP مزيّف بيردّ على عمليات الربط والبحث والتعديل
             while True:
                 try:
                     (_, ident), (tag, value) = message(sock)
@@ -258,12 +289,14 @@ class Server(unittest.TestCase):
                         done(0x67)
 
         def connect(*a):
+            # connect(): socketpair wired to the fake server — بيوصّل سوكيت بالسيرفر المزيّف
             here, there = socket.socketpair()
             threading.Thread(target=serve, args=(there,), daemon=True).start()
             return here
 
         class Plain:
             def wrap_socket(self, raw, server_hostname):
+                # wrap_socket(): skip TLS in the test — بيعدي الـ TLS ويرجّع السوكيت زي ما هو
                 return raw
 
         ad = Directory.__new__(Directory)

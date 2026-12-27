@@ -40,6 +40,7 @@ class Observation(BaseModel):
     @field_validator("timestamp_utc")
     @classmethod
     def timestamp(cls, t):
+        # timestamp(): reject clocks ahead and normalize to Z — بيرفض الوقت اللي قدام ويظبط صيغته
         d = instant(t)
         if d > instant(now()) + timedelta(minutes=5):
             raise ValueError("clock ahead")
@@ -47,6 +48,7 @@ class Observation(BaseModel):
 
 
 def save(db, rows):
+    # save(): store observations, dedup, trim rolling history — بيخزن الملاحظات ويشيل التكرار ويقص القديم
     result = {"new": 0, "duplicates": 0, "conflicts": 0}
     changed = {}
     for row in rows:

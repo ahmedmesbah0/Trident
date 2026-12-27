@@ -144,6 +144,7 @@ class Job(Strict):
 
 
 def caller(authorization: str = Header("")):
+    # caller(): check bearer token — بيتأكد إن التوكن صح قبل ما يعدّي الطلب
     token = os.getenv("GRC_AI_TOKEN", "")
     if len(token) < 32 or not secrets.compare_digest(authorization.encode(), ("Bearer " + token).encode()):
         raise HTTPException(401)
@@ -151,6 +152,7 @@ def caller(authorization: str = Header("")):
 
 def releasable(db, incident):
     """An incident may be described outside only when Blue knows its case and no evidence is from the production firewall."""
+    # releasable(): gate incident release — بيقرر لو الحادثة ينفع تتبعت لموديل بره
     for row in db.all("incidents"):
         if row["incident_id"] == incident:
             case = db.get("live_cases", str(row["xai"].get("alert_id")))
@@ -160,6 +162,7 @@ def releasable(db, incident):
 
 def complete(task, text, client):
     """One provider call. Returns the parsed answer (or None) and what it used."""
+    # complete(): one provider call and parse — بيكلّم المزوّد مرة ويرجّع الرد متفكك
     form, most, system = TASKS[task]
     start = time.perf_counter()
     r = client.post(ENDPOINTS["openrouter"], headers={"Authorization": "Bearer " + os.environ["OPENROUTER_API_KEY"]}, json={
@@ -177,6 +180,7 @@ def complete(task, text, client):
 
 @app.post("/task/{task}", dependencies=[Depends(caller)])
 def run(task: str, job: Job):
+    # run(): handle a task endpoint — بياخد المهمة وينضّف الداتا ويحاسب على الحد اليومي
     if task not in TASKS:
         raise HTTPException(404)
     text = PRIVATE.sub("[removed]", json.dumps(job.data, ensure_ascii=False))

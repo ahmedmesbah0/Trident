@@ -54,6 +54,7 @@ FRESH = 600  # seconds after which a playbook no longer starts by itself
 
 def inventory():
     """RESPONSE_TARGETS = {"LIN01": {"asset": id, "ip": address, "role": "linux", "criticality_tier": 3, "can": ["block_ip"]}}"""
+    # inventory(): parse response targets from the env var — بيقرأ الأجهزة المستهدفة من المتغيّر البيئي
     hosts = json.loads(os.getenv("RESPONSE_TARGETS") or "{}")
     return {
         t["asset"]: dict(t, device=name, can=t.get("can", ["block_ip"]), protected=t["ip"] in PROTECTED)
@@ -63,6 +64,7 @@ def inventory():
 
 def precision():
     """Measured precision of each rule on the labelled lab runs, and the level an automatic action needs."""
+    # precision(): load measured rule precision and threshold — بيحمّل دقة القواعد والحد المطلوب للأوتوماتيك
     try:
         return json.loads((Path(__file__).parent.parent / "evaluation-rules.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -71,6 +73,7 @@ def precision():
 
 def target_of(case, targets):
     """The one inventory host all the evidence came from, or None."""
+    # target_of(): the single host all evidence came from — بيحدّد الجهاز الوحيد اللي كل الأدلة جت منه
     devices = {e.get("device") for e in case["evidence"]}
     addresses = {e.get("src_ip") for e in case["evidence"]}
     found = [k for k, t in targets.items() if devices == {t["device"]} or addresses == {t["ip"]}]
@@ -79,16 +82,19 @@ def target_of(case, targets):
 
 def account_of(case):
     """The synthetic account the evidence ends with, or None. For a spray that is the one whose password was found."""
+    # account_of(): the synthetic lab account in the evidence — بيطلّع حساب اللاب اللي في الأدلة
     user = str(case["evidence"][-1].get("user") or "").casefold()
     return user if ACCOUNT.fullmatch(user) else None
 
 
 def alert(row, context):
+    # alert(): wrap a row with its id and context — بيلفّ الصف مع الـ id والسياق
     return dict(row, id_alert=row["id"], context=context)
 
 
 def subject(row, targets):
     """What the policy judges. Disabling an account is judged by the account, not by the server that holds it."""
+    # subject(): what the policy judges for this action — بيبني الحاجة اللي السياسة بتحكم عليها
     known = targets.get(row["target"])
     if known and row["action"] == "disable":
         known = dict(known, role="test_user", protected=not ACCOUNT.fullmatch(row["account"] or ""))
@@ -96,6 +102,7 @@ def subject(row, targets):
 
 
 def draft(case, intent, technique, ttl, actor, targets):
+    # draft(): validate inputs and build a containment request — بيتأكد من المدخلات ويبني طلب الاحتواء
     if technique not in TECHNIQUES or intent not in INTENTS or not TTL[0] <= ttl <= TTL[1]:
         raise ValueError("technique, action or duration")
     target = target_of(case, targets)
@@ -133,6 +140,7 @@ def draft(case, intent, technique, ttl, actor, targets):
 
 
 def pending(db, row):
+    # pending(): is an equivalent request already open — بيشوف لو فيه طلب زيّه مفتوح بالفعل
     return any(
         all(r.get(k) == row.get(k) for k in ("target", "action", "account")) and r["state"] in OPEN
         for r in db.all(KIND)
@@ -140,6 +148,7 @@ def pending(db, row):
 
 
 def record(db, row, state, why):
+    # record(): persist a request with its verdict and audit it — بيخزّن الطلب مع الحكم ويسجّله
     row.update(state=state, policy=why)
     db.put(KIND, row["id"], row)
     db.log(actor=row["requested_by"], containment=row["id"], live_case=row["case"], intent=row["intent"], verdict=state, policy=why)
@@ -148,6 +157,7 @@ def record(db, row, state, why):
 
 def request(db, case, technique, ttl, actor, context, targets, intent="block_ip"):
     """Analyst step. Stores the policy verdict with the evidence the approver will see."""
+    # request(): analyst step storing the policy verdict — خطوة المحلّل بتخزّن حكم السياسة مع الأدلة
     row = draft(case, intent, technique, ttl, actor, targets)
     if case["state"] != "investigating":
         raise RuntimeError("take the case into investigation first")
@@ -161,15 +171,18 @@ def request(db, case, technique, ttl, actor, context, targets, intent="block_ip"
 
 def settings():
     """AUTO_RESPONSE = {"hosts": ["LIN01"], "ttl": 60, "per_hour": 6}. Without it every proposal waits for a person."""
+    # settings(): read the automatic-response config — بيقرأ إعدادات الرد الأوتوماتيك
     return json.loads(os.getenv("AUTO_RESPONSE") or "{}")
 
 
 def paused(db):
+    # paused(): is the automatic tier paused — بيشوف لو الرد الأوتوماتيك متوقّف
     return bool((db.get("switch", "automatic") or {}).get("paused"))
 
 
 def judge(db, row, context, targets):
     """Verdict for a playbook action. The limits here come before the score, so a burst of alerts cannot cut the lab off."""
+    # judge(): verdict for a playbook action within rate limits — بيحكم على إجراء الـ playbook في حدود المعدّل
     known, auto = precision(), settings()
     verdict, why = automatic(
         alert(row, context), subject(row, targets), known["rules"].get(row["rule"], {}).get("confidence"), known["threshold"]
@@ -189,11 +202,13 @@ def judge(db, row, context, targets):
 
 def holds(case, limits, admins):
     """The rule still completes on the stored evidence, so an edited case cannot start an action."""
+    # holds(): does the rule still fire on the stored evidence — بيتأكد إن القاعدة لسه بتتحقّق على الأدلة المخزّنة
     return any(rule == case["rule"] for rule, _, _ in matches(case["evidence"], limits, admins))
 
 
 def plan(db, lookup, targets, limits, admins):
     """Turns new rule cases into playbook actions. Runs in the worker, never in the console or the detector."""
+    # plan(): turn fresh rule cases into playbook actions in the worker — بيحوّل الحالات الجديدة لإجراءات ينفّذها العامل
     with db.transaction():
         done = {r["id"] for r in db.all("playbooks")}
         cases = [
@@ -233,6 +248,7 @@ def plan(db, lookup, targets, limits, admins):
 
 def decide(db, key, vote, actor, secret):
     """Approver step. The signature is bound to this target, action and policy version for two minutes."""
+    # decide(): approver signs or denies the request — خطوة المعتمِد بتوقّع أو ترفض الطلب
     row = db.get(KIND, key)
     if not row or row["state"] != "approval":
         raise RuntimeError("not awaiting approval")
@@ -249,6 +265,7 @@ def decide(db, key, vote, actor, secret):
 
 
 def release(db, key, actor):
+    # release(): mark an active containment for release — بيعلّم الاحتواء النشط إنه يترفع
     row = db.get(KIND, key)
     if not row or row["state"] != "active":
         raise RuntimeError("not active")
@@ -259,6 +276,7 @@ def release(db, key, actor):
 
 def publish(db, row, status):
     """Queue an incident revision for GRC. Missing times stay null."""
+    # publish(): queue an incident revision for GRC — بيضيف نسخة الحادثة لطابور الحوكمة
     old = row.get("incident") or {}
     what = row["account"] if row["action"] == "disable" else row["device"]
     by = "automatic policy, " + row["policy"] if row.get("mode") == "automatic" else "approved by " + row["decided_by"]
@@ -288,6 +306,7 @@ def publish(db, row, status):
 
 
 def save(db, row, **changes):
+    # save(): persist worker changes, keep any pending release — بيخزّن تغييرات الـ worker ويحافظ على طلب الرفع
     row.update(changes)
     with db.transaction():
         # Keep a release request that arrived while the worker was busy.
@@ -300,6 +319,7 @@ def save(db, row, **changes):
 
 def undo(db, row, driver, probe):
     """Rollback is not optional. A block we cannot prove removed stays visible as reconcile."""
+    # undo(): roll back and verify, else stay reconcile — بيراجع التراجع عن التغييرات وبيسيب الحالة قيد التسوية لو التأكيد فشل
     state = "reconcile"
     try:
         if driver.rollback():
@@ -317,6 +337,7 @@ def undo(db, row, driver, probe):
 
 def run(db, row, driver, probe, lookup, targets, secret, sleep=time.sleep, clock=time.time):
     """Worker step for one approved request. The probes answer (target, control): host path or log-on, both true when healthy."""
+    # run(): apply one approved action with probes and a TTL — بينفّذ إجراء معتمَد واحد مع فحص ومدة صلاحية
     context = lookup(row["target"])
     auto = row.get("mode") == "automatic"
     with db.transaction():
@@ -362,5 +383,6 @@ def run(db, row, driver, probe, lookup, targets, secret, sleep=time.sleep, clock
 
 def recover(db, row, driver, probe):
     """After a worker restart, remove whatever an interrupted run left behind."""
+    # recover(): clean up whatever an interrupted run left — بينضّف أثر تشغيل اتقطع بعد إعادة التشغيل
     row["interrupted"] = True
     undo(db, row, driver, probe)

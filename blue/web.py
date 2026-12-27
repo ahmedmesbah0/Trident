@@ -35,6 +35,7 @@ page = pages.get_template("index.html")
 
 @app.middleware("http")
 async def separate_modes(request, call_next):
+    # separate_modes(): gate allowed paths per lab/fixture mode — بيفصل المسارات المسموحة حسب وضع اللاب
     if LAB:
         path = request.url.path
         if path == "/":
@@ -53,11 +54,14 @@ async def separate_modes(request, call_next):
 
 
 def password(role):
+    # password(): derive a role's HMAC password — بيشتق كلمة سر لكل دور
     return hmac.digest(secret.encode(), role.encode(), "sha256").hex()[:24]
 
 
 def allow(*roles):
+    # allow(): build an auth dependency for these roles — بيبني حارس صلاحيات للأدوار دي
     def check(c=Depends(HTTPBasic())):
+        # check(): verify basic-auth user and role — بيتأكد من اليوزر والدور في المصادقة
         if c.username not in identities[1:] + ["collector"] or not hmac.compare_digest(
             password(c.username), c.password
         ):
@@ -81,6 +85,7 @@ RIGHTS = {  # shown to the administrator. The checks themselves are the allow() 
 @app.get("/admin/report")
 def admin_report(actor=Depends(allow("admin"))):
     """The administrator view as data. It holds no event and no account name of a case."""
+    # admin_report(): the admin view as data, no case content — بيرجّع بيانات لوحة الأدمن من غير محتوى الحالات
     with db.transaction():
         contacts = {f: db.get("feed_contact", f) for f in sorted(db.tally("events", "source"))} if LAB else {}
         return dict(
@@ -93,6 +98,7 @@ def admin_report(actor=Depends(allow("admin"))):
 
 @app.get("/admin", response_class=HTMLResponse)
 def admin(who: str = "", actor=Depends(allow("admin"))):
+    # admin(): render the admin HTML page — بيعرض صفحة الإدارة
     report = admin_report(actor)
     with db.transaction():
         log = sorted(db.all("audit"), key=lambda r: r["at"], reverse=True)
@@ -107,6 +113,7 @@ def admin(who: str = "", actor=Depends(allow("admin"))):
 
 @app.post("/admin/budget")
 def budget(tokens: int = Form(ge=0, le=10_000_000), csrf: str = Form(), actor=Depends(allow("admin"))):
+    # budget(): set the daily AI token limit — بيحدّد حد التوكنز اليومي للذكاء الاصطناعي
     if not hmac.compare_digest(password("csrf" + actor), csrf):
         raise HTTPException(403)
     with db.transaction():
@@ -119,6 +126,7 @@ def budget(tokens: int = Form(ge=0, le=10_000_000), csrf: str = Form(), actor=De
 @app.get("/queue", response_class=HTMLResponse)
 @app.get("/alert/{key}", response_class=HTMLResponse)
 def inbox(request: Request, key: str = "", actor=Depends(allow("analyst", "approver"))):
+    # inbox(): render the analyst queue and open cases — بيعرض طابور المحلّل والحالات المفتوحة
     with db.transaction():
         alerts = db.all("alerts")
         if request.url.path == "/queue":
@@ -144,6 +152,7 @@ def inbox(request: Request, key: str = "", actor=Depends(allow("analyst", "appro
 
 
 def tick():
+    # tick(): one background maintenance pass — دورة صيانة واحدة في الخلفية
     with db.transaction():
         rehearsal.refresh(db)
         reconcile(db)
@@ -151,6 +160,7 @@ def tick():
 
 
 async def worker():
+    # worker(): loop running tick every couple of seconds — بيلفّ وينفّذ tick كل ثانيتين
     while True:
         await asyncio.sleep(2)
         await asyncio.to_thread(tick)
@@ -158,6 +168,7 @@ async def worker():
 
 @asynccontextmanager
 async def lifespan(app):
+    # lifespan(): app startup/shutdown and worker task — بيدير تشغيل التطبيق وإيقافه ومهمة الخلفية
     if LAB:
         yield
         return
@@ -176,6 +187,7 @@ app.router.lifespan_context = lifespan
 
 @app.get("/api/v1/assets/profile")
 def profile(asset_id: str, actor=Depends(allow("grc"))):
+    # profile(): return a GRC asset profile — بيرجّع بيانات الأصل لخدمة الحوكمة
     if asset_id not in assets:
         raise HTTPException(404)
     return assets[asset_id]
@@ -183,18 +195,21 @@ def profile(asset_id: str, actor=Depends(allow("grc"))):
 
 @app.post("/api/v1/findings")
 def findings(data: dict = Body(), actor=Depends(allow("red"))):
+    # findings(): accept red-team findings over the API — بيستقبل نتائج الفريق الأحمر من واجهة الخدمة
     with db.transaction():
         return JSONResponse({}, status_code=receive(db, data, lab=LAB))
 
 
 @app.post("/api/v1/incidents")
 def incidents(data: dict = Body(), actor=Depends(allow("grc"))):
+    # incidents(): accept GRC incidents over the API — بيستقبل حوادث الحوكمة من واجهة الخدمة
     with db.transaction():
         return JSONResponse({}, status_code=accept(db, data, True))
 
 
 @app.post("/decision/{key}/{vote}")
 def decision(key: str, vote: str, csrf: str = Form(), actor=Depends(allow("approver"))):
+    # decision(): approver approves or denies an alert and executes — المعتمِد بيوافق أو يرفض التنبيه وبينفّذ
     if not hmac.compare_digest(password("csrf" + actor), csrf) or vote not in (
         "approve",
         "deny",
@@ -219,6 +234,7 @@ def decision(key: str, vote: str, csrf: str = Form(), actor=Depends(allow("appro
 
 @app.post("/summary/{key}")
 def generate(key: str, csrf: str = Form(), actor=Depends(allow("analyst", "approver"))):
+    # generate(): produce an AI summary for an alert — بيطلب ملخّص ذكاء اصطناعي للتنبيه
 
     from .events import features
 
@@ -249,11 +265,13 @@ def telemetry(
     rows: list[Observation] = Body(min_length=1, max_length=500),
     actor=Depends(allow("collector")),
 ):
+    # telemetry(): save collector observations — بيخزّن القراءات اللي وصلت من المجمّع
     with db.transaction():
         return save(db, rows)
 
 
 def cases():
+    # cases(): live cases newest first — بيرجّع الحالات الحيّة من الأحدث للأقدم
     return sorted(db.all("live_cases"), key=lambda c: c["latest"], reverse=True)
 
 
@@ -269,6 +287,7 @@ def live(
     span: int = 30,
     offset: int = 0,
 ):
+    # live(): render the telemetry dashboard or one incident — بيرسم صفحة التيليمتري أو الحادثة
     from .events import instant
 
     with db.transaction():
@@ -343,6 +362,7 @@ def review(
     csrf: str = Form(),
     actor=Depends(allow("analyst", "approver")),
 ):
+    # review(): record an analyst case-state decision — بيسجّل قرار المحلّل على حالة القضية
     if not hmac.compare_digest(password("csrf" + actor), csrf) or decision not in (
         "investigating",
         "benign",
@@ -363,6 +383,7 @@ def review(
 
 def containable(case):
     """What the case page needs to offer a containment request."""
+    # containable(): what the case page offers for containment — بيحضّر اللي صفحة الحالة محتاجاه عشان الاحتواء
     targets = containment.inventory()
     key = containment.target_of(case, targets)
     if not key:
@@ -378,6 +399,7 @@ def containable(case):
 
 def grc_profile(asset):
     """Fresh GRC context at decision time. Any failure leaves it stale, which holds the action."""
+    # grc_profile(): fetch fresh GRC context at decision time — بيجيب سياق الـ GRC لحظة القرار
     import httpx
 
     url = os.getenv("GRC_URL", "")
@@ -402,6 +424,7 @@ def contain(
     csrf: str = Form(),
     actor=Depends(allow("analyst")),
 ):
+    # contain(): analyst requests a containment action on a case — المحلّل بيطلب إجراء احتواء على الحالة
     if not hmac.compare_digest(password("csrf" + actor), csrf):
         raise HTTPException(403)
     targets = containment.inventory()
@@ -427,6 +450,7 @@ def contain(
 @app.post("/containment/automatic/{switch}")
 def automatic_switch(switch: str, csrf: str = Form(), actor=Depends(allow("approver"))):
     """Stops or allows the automatic tier. Running actions end by themselves or with Release."""
+    # automatic_switch(): pause or resume the automatic tier — بيوقّف أو بيشغّل الرد الأوتوماتيك
     if not hmac.compare_digest(password("csrf" + actor), csrf) or switch not in ("pause", "resume"):
         raise HTTPException(403)
     with db.transaction():
@@ -439,6 +463,7 @@ def automatic_switch(switch: str, csrf: str = Form(), actor=Depends(allow("appro
 def containment_vote(
     key: str, vote: str, csrf: str = Form(), actor=Depends(allow("analyst", "approver"))
 ):
+    # containment_vote(): release, approve or deny a containment — بيرفع أو يوافق أو يرفض الاحتواء
     if not hmac.compare_digest(password("csrf" + actor), csrf):
         raise HTTPException(403)
     try:
@@ -458,6 +483,7 @@ def containment_vote(
 
 @app.get("/lab", response_class=HTMLResponse)
 def lab(actor=Depends(allow("analyst", "approver"))):
+    # lab(): render the rehearsal lab page — بيرسم صفحة بروفة اللاب
     with db.transaction():
         rehearsal.refresh(db)
         return page.render(
@@ -473,6 +499,7 @@ def lab(actor=Depends(allow("analyst", "approver"))):
 
 @app.post("/lab/{action}")
 def run_lab(action: str, ticket: str = Form(), actor=Depends(allow("approver"))):
+    # run_lab(): authorize and dispatch a lab drill — بياخد تصريح ويطلق تمرين اللاب
     with db.transaction():
         if not rehearsal.authorize(db, secret, action, ticket, actor):
             raise HTTPException(403)
@@ -494,12 +521,14 @@ LOCAL_ONLY = {"FortiGate"}  # production device: not even counts leave the lab
 
 
 def stays_local(case):
+    # stays_local(): does the case touch a local-only source — بيشوف لو الحالة فيها مصدر ممنوع يخرج اللاب
     # A correlated case carries the source of its last event only, so every evidence item is checked.
     return not LOCAL_ONLY.isdisjoint({case["source"]} | {e.get("source") for e in case["evidence"]})
 
 
 def metered(module, case, path, payload):
     """One AI call inside the daily token limit. What it used is stored, whatever came back."""
+    # metered(): one AI call within the daily token budget — نداء ذكاء اصطناعي واحد في حدود التوكنز اليومية
     with db.transaction():
         if not usage.allowed(db):
             result = dict(error="The daily AI token limit is reached. The local explanation stays valid.", outcome="over the limit")
@@ -512,6 +541,7 @@ def metered(module, case, path, payload):
 
 
 def router_note(payload, path="/brief"):
+    # router_note(): call the AI router, fall back locally on failure — بينادي راوتر الذكاء الاصطناعي ويرجع محلّي لو فشل
     import httpx
 
     try:
@@ -542,6 +572,7 @@ def summarize_incident(
     csrf: str = Form(),
     actor=Depends(allow("analyst", "approver")),
 ):
+    # summarize_incident(): AI brief for a live case — بيطلب ملخّص ذكاء اصطناعي لحالة حيّة
     if consent != "counts-technique-tier" or not hmac.compare_digest(
         password("csrf" + actor), csrf
     ):

@@ -8,6 +8,7 @@ from .store import encode, now
 
 
 def instant(t):
+    # instant(): parse a tz-aware timestamp to UTC — بيحوّل الوقت لتوقيت عالمي مضبوط
     d = datetime.fromisoformat(t)
     if not d.tzinfo:
         raise ValueError
@@ -15,6 +16,7 @@ def instant(t):
 
 
 def ingest(db, raw, adapter=lambda x: x):
+    # ingest(): validate and dedupe a raw event or quarantine it — بيتأكد من الحدث ويخزنه أو يعزله لو باظ
     try:
         r = adapter(raw).copy()
         for k in ["vendor", "host_id", "raw_log", "timestamp_utc"]:
@@ -58,11 +60,13 @@ def ingest(db, raw, adapter=lambda x: x):
 
 
 def entropy(s):
+    # entropy(): Shannon entropy of a string — بيحسب العشوائية في النص
     return -sum(n / len(s) * math.log2(n / len(s)) for n in Counter(s).values())
 
 
 def name_entropy(name):
     """Entropy of the longest label. A whole name scores high just by being long, and the data of a tunnel sits in one label."""
+    # name_entropy(): entropy of the longest DNS label — بيقيس عشوائية أطول جزء في الاسم
     return entropy(max(name.rstrip(".").split("."), key=len))
 
 
@@ -70,6 +74,7 @@ names = ["failures", "users", "dns_entropy", "unusual_jobs"]
 
 
 def features(events):
+    # features(): four counts used as the ML feature vector — بيطلع أربع أرقام يتدرب عليها الموديل
     return [
         sum(e.get("kind") == "failure" for e in events),
         len({e["user"] for e in events if e.get("user")}),

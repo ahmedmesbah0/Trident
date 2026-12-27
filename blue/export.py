@@ -6,6 +6,7 @@ from .store import now, uid
 
 
 def publish(db, alert, state):
+    # publish(): project an alert decision into an incident record — بيحوّل قرار الإنذار لسجل حادثة
     key = alert["id"]
     previous = db.get("latest", key)
     if previous and previous["residual_status"] == state:

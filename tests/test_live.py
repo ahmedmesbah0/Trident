@@ -15,6 +15,7 @@ from collect import record
 
 class LiveTests(TestCase):
     def setUp(self):
+        # setUp(): temp signals db and web client — بيجهّز داتابيز إشارات مؤقتة وكلاينت ويب
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.addCleanup(setattr, web, "db", web.db)
@@ -25,6 +26,7 @@ class LiveTests(TestCase):
         self.form = {"csrf": web.password("csrfanalyst"), "revision": 1}
 
     def rows(self, n, kind="failure", source="Ubuntu auth", code=5):
+        # rows(): build N telemetry records — بيبني N سجل تيليمتري للتست
         return [
             record(
                 source,
@@ -37,6 +39,7 @@ class LiveTests(TestCase):
         ]
 
     def post(self, rows):
+        # post(): send rows to the telemetry endpoint — بيبعت القراءات وبيتأكد إن الطلب نجح
         response = self.client.post(
             "/api/v1/telemetry",
             json=rows,
@@ -46,6 +49,7 @@ class LiveTests(TestCase):
         return response.json()
 
     def case(self):
+        # case(): the single live case, no actions yet — بيرجّع الكيس الوحيد من غير أكشنز
         with web.db.transaction() as d:
             (c,) = d.all("live_cases")
             self.assertFalse(d.all("actions"))
@@ -53,6 +57,7 @@ class LiveTests(TestCase):
             return c
 
     def test_late_data_and_review(self):
+        # test_late_data_and_review(): late events and analyst review — بيتأكد من الأحداث المتأخرة ومراجعة المحلل
         rows = self.rows(6)
         self.assertEqual(self.post(rows[:4])["incidents"], 0)
         self.assertEqual(self.post(rows[4:5])["incidents"], 1)
@@ -78,6 +83,7 @@ class LiveTests(TestCase):
         self.assertEqual(self.case()["state"], "open")
 
     def test_aggregate_consent(self):
+        # test_aggregate_consent(): brief needs aggregate consent — بيتأكد إن البريف محتاج موافقة على المجمّع بس
         self.post(self.rows(5))
         url = "/incident/" + self.case()["id"] + "/summary"
         with patch(
@@ -99,6 +105,7 @@ class LiveTests(TestCase):
             Brief(**note.call_args.args[0])
 
     def test_production_firewall_stays_local(self):
+        # test_production_firewall_stays_local(): FortiGate cases stay offline — بيتأكد إن كيسات الفورتي بتفضل محلية من غير ذكاء اصطناعي
         self.post(self.rows(5))
         case = self.case()
         url = "/incident/" + case["id"]
@@ -115,6 +122,7 @@ class LiveTests(TestCase):
                 note.assert_not_called()
 
     def test_learning(self):
+        # test_learning(): a spike triggers, steady does not — بيتأكد إن الطفرة بتولّع والعادي لأ
         normal = self.rows(2, "event", "Windows Firewall")
         baseline = [vector(normal)] * 15
         steady = assess("Windows Firewall", normal, baseline)
@@ -126,16 +134,19 @@ class LiveTests(TestCase):
         self.assertIn("events", spike["explanation"])
 
     def test_defender(self):
+        # test_defender(): a Defender event opens an incident — بيتأكد إن حدث Defender بيفتح حادثة
         self.assertEqual(
             self.post(self.rows(1, "event", "Windows Defender", 1116))["incidents"], 1
         )
         self.assertEqual(self.case()["source"], "Windows Defender")
 
     def test_tickets(self):
+        # test_tickets(): one-shot approval ticket — بيتأكد إن تذكرة الموافقة بتتصرف مرة واحدة وبتنتهي
         with web.db.transaction() as db:
             token = rehearsal.ticket("secret", "block")
 
             def check(action="block", actor="approver"):
+                # check(): authorize an action with the ticket — بيحاول يصرّح الأكشن بالتذكرة
                 return rehearsal.authorize(db, "secret", action, token, actor)
 
             self.assertFalse(check("isolate"))

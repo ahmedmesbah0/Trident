@@ -7,6 +7,7 @@ from .store import now
 
 
 def verified(intent, red, control):
+    # verified(): probe result matches the intent — بيتأكد إن نتيجة البروب بتطابق هدف الأكشن المطلوب
     if intent == "block_ip":
         return red is False and control is True
     if intent == "isolate_host":
@@ -15,6 +16,7 @@ def verified(intent, red, control):
 
 
 def exercise(db, alert, inventory, threshold, factory, probe, secret, signed=None):
+    # exercise(): supervised apply-then-rollback run — بيطبّق الإجراء تحت إشراف وبيعمله رول باك وبيسجّل الإيصال
     verdict, reason = decide(alert, threshold, inventory=inventory)
     if verdict not in ("auto", "approval"):
         return verdict

@@ -18,6 +18,7 @@ actions = {
 
 def guard(a, p, inventory):
     """Checks no human and no score can override. Returns a verdict or None."""
+    # guard(): hard checks no one can override, returns a verdict or None — فحوصات صارمة محدش يقدر يتخطاها
     if not p or str(p.get("role", "")).lower() in protected or p.get("protected"):
         return "deny", "Protected or outside lab"
     if inventory is not None and (
@@ -38,6 +39,7 @@ def guard(a, p, inventory):
 
 def confirmed(a, inventory):
     """An analyst confirmed the case, so a second person decides. Never automatic."""
+    # confirmed(): analyst confirmed, approver must sign — المحلل أكّد ولازم موافق يوقّع
     return guard(a, inventory.get(a["target"]), inventory) or (
         "approval",
         "Analyst confirmed the case. A separate approver must sign.",
@@ -46,6 +48,7 @@ def confirmed(a, inventory):
 
 def automatic(a, inventory, confidence, threshold):
     """M07-02 for a case that a correlation rule opened. `confidence` is the measured precision of that rule."""
+    # automatic(): auto-decide for a rule-opened case — بياخد قرار أوتوماتيك لقضية فتحتها قاعدة
     p = inventory.get(a["target"])
     blocked = guard(a, p, inventory)
     if blocked:
@@ -62,6 +65,7 @@ def automatic(a, inventory, confidence, threshold):
 
 
 def decide(a, threshold=None, *, inventory=None):
+    # decide(): full verdict for an action — بيطلع الحكم الكامل على الإجراء
     p = (assets if inventory is None else inventory).get(a["target"])
     blocked = guard(a, p, inventory)
     if blocked:
@@ -81,6 +85,7 @@ def decide(a, threshold=None, *, inventory=None):
 
 
 def sign(a, actor, secret, lifetime=120):
+    # sign(): approver signs an action token — الموافق بيوقّع توكن الإجراء
     if actor != "approver":
         raise PermissionError
     token = dict(
@@ -97,6 +102,7 @@ def sign(a, actor, secret, lifetime=120):
 
 
 def consume(db, a, signed, secret):
+    # consume(): verify and burn the signed token — بيتأكد من التوكن ويستهلكه مرة واحدة
     if not signed:
         return False
     t = signed["token"]

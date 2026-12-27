@@ -31,6 +31,7 @@ from blue.windows import windows
 
 class Lab(TestCase):
     def setUp(self):
+        # setUp(): isolated store — بيجهز قاعدة مؤقتة ونسخة من بيانات الاختبار
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.db = Store(str(Path(tmp.name) / "run.db"))
@@ -41,6 +42,7 @@ class Lab(TestCase):
         self.ev = self.s["events"]
 
     def record(self, **actual):
+        # record(): save evidence — بيحفظ النتيجة لو مسار الأدلة متحدد
         if root := os.getenv("EVIDENCE"):
             path = (
                 Path(root) / ("T-" + self._testMethodName[5:9]) / os.environ["RUN_ID"]
@@ -64,6 +66,7 @@ class Lab(TestCase):
 
     def test_0001_registry(self):
         """Seed lab inventory. Expect reserved addresses and tiers 1 through 4."""
+        # test_0001_registry(): lab registry — بيراجع العناوين المحجوزة ومستويات الأصول الأربعة
         self.assertEqual({1, 2, 3, 4}, {a["criticality_tier"] for a in assets.values()})
         self.assertTrue(
             all(p["ip_or_url"].startswith("192.0.2.") for p in assets.values())
@@ -72,6 +75,7 @@ class Lab(TestCase):
 
     def test_0002_schema(self):
         """Check good examples and expect missing fields to fail."""
+        # test_0002_schema(): schema checks — بيقبل الأمثلة السليمة ويرفض الحقول الناقصة
         for k in ["profile", "incident", "finding"]:
             validate(sample[k], contract(k))
             with self.assertRaises(ValidationError):
@@ -80,12 +84,14 @@ class Lab(TestCase):
 
     def test_0003_roles(self):
         """Expect analyst denied admin and approval, approver permitted once and audit persists."""
+        # test_0003_roles(): role boundaries — بيتأكد إن الموافقة حسب الصلاحية وبتتسجل مرة واحدة
         old = web.db
         self.addCleanup(setattr, web, "db", old)
         web.db = Store(self.db.url + "web")
         with TestClient(web.app) as c:
 
             def auth(n):
+                # auth(): test credentials — بيجهز بيانات الدخول للدور المطلوب
                 return n, web.password(n)
 
             a = auth("analyst")
@@ -110,12 +116,14 @@ class Lab(TestCase):
 
     def test_0004_profiles(self):
         """Expect valid profiles under 500 ms locally and stale or unavailable inputs blocked."""
+        # test_0004_profiles(): profile freshness — بيراجع زمن الرد ورفض البيانات القديمة أو الغايبة
         traces = [lookup(k) for k in assets]
         self.assertTrue(all(fresh(t) and t["ms"] < 500 for t in traces))
         key = next(iter(assets))
         for code in [404, 200, 0]:
 
             def mock(req):
+                # mock(): profile stub — بيحاكي رد خدمة الأصول
                 if not code:
                     raise httpx.ReadTimeout("offline")
                 return httpx.Response(code, json=dict(assets[key], criticality_tier=5))
@@ -131,6 +139,7 @@ class Lab(TestCase):
 
     def test_0005_feeds(self):
         """Replay two exports and broken line. Expect UTC conversion and one quarantine."""
+        # test_0005_feeds(): feed replay — بيراجع توحيد التوقيت وعزل السطر التالف
         for v in ["Cisco", "FortiGate"]:
             self.assertEqual(
                 ingest(
@@ -149,6 +158,7 @@ class Lab(TestCase):
 
     def test_0006_windows(self):
         """Map five IDs, preserving null users and dropping unrelated fields."""
+        # test_0006_windows(): Windows fields — بيراجع تحويل الأحداث الخمسة واستبعاد الحقول الزيادة
         for code in (4624, 4625, 1, 13, 19):
             e = windows(
                 dict(
@@ -166,6 +176,7 @@ class Lab(TestCase):
 
     def test_0007_linux(self):
         """Join audit fragments then replay a rotated batch. Expect one stored event."""
+        # test_0007_linux(): Linux audit — بيتأكد إن تجميع الأجزاء وإعادة القراءة ما يكرروش الحدث
         d = dict(self.ev[0], source="audit", record_id="1")
         (e,) = linux([d, dict(d, parent="systemd")])
         self.assertEqual([ingest(self.d, e) for _ in range(2)], [201, 200])
@@ -174,6 +185,7 @@ class Lab(TestCase):
 
     def test_0008_tags(self):
         """Alter run tags and expect identical numeric prediction inputs and scores."""
+        # test_0008_tags(): tag isolation — بيتأكد إن تغيير الوسوم ما يغيّرش التوقعات
         xs = []
         for run in ["a", "b"]:
             for e in self.ev:
@@ -187,6 +199,7 @@ class Lab(TestCase):
 
     def test_0009_peer(self):
         """Accept matching JSON and SARIF once, reject absent proof and wrong run."""
+        # test_0009_peer(): peer evidence — بيرفض الدليل الناقص أو التابع لتشغيل تاني ويمنع التكرار
         sarif = dict(
             version="2.1.0",
             runs=[
@@ -212,6 +225,7 @@ class Lab(TestCase):
 
     def test_0010_rules(self):
         """Three complete sequences match. Expired, wrong host, benign and reversed fail."""
+        # test_0010_rules(): sequence matching — بيراجع ترتيب الأحداث وتوقيتها وإنها لنفس الجهاز
         results = {}
         for p in ["windows", "network", "linux"]:
             seq = scenario(p)
@@ -231,6 +245,7 @@ class Lab(TestCase):
 
     def test_0011_training(self):
         """Train, validation and test runs must be disjoint with balanced labels."""
+        # test_0011_training(): training splits — بيتأكد إن المجموعات متوازنة ومفيش تشغيل مشترك بينها
         seen = set()
         for split in ["train", "validation", "test"]:
             rows, truth = dataset(split)
@@ -243,9 +258,11 @@ class Lab(TestCase):
 
     def test_0012_citations(self):
         """Missing citations or unavailable generator must yield safe template."""
+        # test_0012_citations(): citation fallback — بيتأكد إن القالب الآمن بيظهر لو المصدر أو المولّد غايب
 
         class Missing:
             def post(self, *args, **kwargs):
+                # post(): mock generator — بيحاكي رد المولّد
                 raise httpx.ConnectError("offline")
 
         args = ["T1053", self.s["profile"], self.ev, features(self.ev)]
@@ -257,6 +274,7 @@ class Lab(TestCase):
 
     def test_0013_metrics(self):
         """Reproduce the 3/4/1/2 reference matrix. Freeze before test scoring."""
+        # test_0013_metrics(): reference metrics — بيراجع مصفوفة النتائج وتثبيت النموذج قبل التقييم
         m = metrics([1] * 5 + [0] * 5, [1] * 3 + [0] * 6 + [1])
         self.assertEqual(
             [m[k] for k in ["precision", "recall", "f1", "accuracy", "fpr"]],
@@ -268,11 +286,13 @@ class Lab(TestCase):
         self.record(threshold=t, validation=s, held_out=evaluate(data, t), data=data)
 
     def intent(self):
+        # intent(): response intent — بيجهز طلب استجابة للاختبار
         demo(self.d)
         return next(a for a in self.d.all("alerts") if a["driver"] == "linux")
 
     def test_0014_policy(self):
         """Test four tiers around 0.8 with protected DC and one synthetic tier-one endpoint."""
+        # test_0014_policy(): tier policy — بيراجع قرارات المستويات الأربعة حوالين حد الثقة وحماية خادم النطاق
         a = self.intent()
         out = []
         self.assertEqual(decide(a)[0], "hold")
@@ -321,6 +341,7 @@ class Lab(TestCase):
 
     def test_0015_rollback(self):
         """Record two vendor changes, reconcile lost acknowledgement, reject replay, restore."""
+        # test_0015_rollback(): rollback — بيتأكد من تسوية التأكيد المفقود ومنع التكرار ورجوع الحالة
         a = self.intent()
         for driver, fault in zip(
             ["cisco", "fortigate", "windows", "ad", "linux"],
@@ -343,6 +364,7 @@ class Lab(TestCase):
 
     def test_0016_delivery(self):
         """Expect 10/30/90 seconds, pending late evidence, retry with exactly one receipt."""
+        # test_0016_delivery(): delivery retry — بيراجع مواعيد إعادة المحاولة وإن الاستلام بيتسجل مرة واحدة
         self.assertEqual(list(timing(self.i).values()), [10, 30, 90])
         self.assertEqual(
             accept(self.d, dict(self.i, recovered_at=self.i["started_at"])), 422
@@ -355,6 +377,7 @@ class Lab(TestCase):
         accept(self.d, updated)
 
         def lost(req):
+            # lost(): lost receipt — بيحاكي ضياع تأكيد الاستلام
             accept(self.d, updated, True)
             raise httpx.ReadTimeout("lost")
 
@@ -373,6 +396,7 @@ class Lab(TestCase):
 
     def test_0017_smoke(self):
         """Cold load with peers offline, verify linked receipt, deduplication and conflict."""
+        # test_0017_smoke(): offline startup — بيراجع التشغيل من غير الخدمات التانية وكشف التكرار والتعارض
         demo(self.d)
         self.assertTrue(links(self.d, self.i))
         self.assertEqual(accept(self.d, self.i), 200)
@@ -386,6 +410,7 @@ class Lab(TestCase):
 
     def test_0018_visibility(self):
         """Partial visibility must hold even if an intact rule matches."""
+        # test_0018_visibility(): partial visibility — بيتأكد إن نقص الرؤية بيوقف التنفيذ حتى لو القاعدة انطبقت
         for e in self.ev:
             ingest(self.d, e)
         (a,) = detect(self.d, self.ev, visible=False, threshold=1)

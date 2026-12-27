@@ -25,6 +25,7 @@ class Rejected(ValueError):
     """The provider answered and charged tokens, but the answer cannot be used."""
 
     def __init__(self, tokens):
+        # __init__(): store tokens spent on a rejected answer — بيحفظ عدد التوكنز اللي اتصرفت على رد مرفوض
         super().__init__("answer rejected")
         self.tokens = tokens
 
@@ -39,6 +40,7 @@ class Summary(BaseModel):
     features: list[float] = Field(min_length=4, max_length=4)
 
     def prompt(self):
+        # prompt(): build the fixture prompt with markers — بيركّب نص الطلب بتاع الديمو بالعلامات
         if not all(0 <= n <= 100000 for n in self.features):
             raise ValueError
         return (
@@ -49,6 +51,7 @@ class Summary(BaseModel):
         )
 
     def usable(self, text):
+        # usable(): check all evidence markers present — بيتأكد إن كل علامات الأدلة موجودة
         return set(MARK.findall(text)) == {f"E{i + 1}" for i in range(self.count)}
 
 
@@ -61,11 +64,13 @@ class Brief(BaseModel):
     counts: list[Annotated[int, Field(ge=0, le=100000, strict=True)]] = Field(min_length=4, max_length=4)
 
     def notes(self):
+        # notes(): look up notes for the technique — بيجيب الملاحظات الخاصة بالتكنيك
         found = search(self.technique, self.counts)
         texts = [f"{n['technique']} {n['name']}, {n['kind']}: {n['text']}" for n in found]
         return texts + ([TIERS[self.tier]] if self.tier else []), {n["technique"] for n in found}
 
     def prompt(self):
+        # prompt(): build the live-alert prompt — بيركّب نص الطلب للتنبيه الحقيقي
         texts, _ = self.notes()
         events, failures, denials, sessions = self.counts
         sure = "A correlation rule matched this technique." if self.technique != "unknown" else "No rule matched. The technique in the notes is only a possible fit."
@@ -83,6 +88,7 @@ class Brief(BaseModel):
     )
 
     def usable(self, text):
+        # usable(): validate the three-line answer shape — بيتأكد إن الرد تلات سطور بالشكل الصح
         texts, techniques = self.notes()
         marks = set(MARK.findall(text))
         given = {f"N{i + 1}" for i in range(len(texts))}
@@ -110,6 +116,7 @@ ENDPOINTS = {
 
 
 def complete(data, client, key, model, provider="openrouter"):
+    # complete(): call provider and validate the answer — بينده على مزوّد الذكاء ويتأكد من الرد
     if not key:
         raise HTTPException(503, "API key missing")
     start = time.perf_counter()
@@ -158,6 +165,7 @@ def complete(data, client, key, model, provider="openrouter"):
 
 
 def route(data, client):
+    # route(): try providers in order with fallback — بيجرّب المزوّدين واحد ورا التاني لو فشل
     first = os.getenv("AI_PROVIDER", "openrouter").lower()
     if first not in ENDPOINTS:
         raise HTTPException(503, "External AI disabled")
@@ -190,5 +198,6 @@ def route(data, client):
 @app.post("/summary")
 @app.post("/brief")
 def summary(data: Brief | Summary):
+    # summary(): endpoint dispatching to the broker — نقطة الدخول اللي بتبعت للوسيط
     with httpx.Client(trust_env=False) as client:
         return route(data, client)

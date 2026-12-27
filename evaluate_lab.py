@@ -37,12 +37,14 @@ FEATURES = NAMES + ("distinct users", "mean DNS entropy")  # the list of TDR 5.5
 
 def features(rows):
     """Numbers only. No label, run, variant, name or address enters the model."""
+    # features(): numeric vector — بيطلّع أرقام بس، لا أسماء ولا عناوين تدخل الموديل
     names = [r["dns_entropy"] for r in rows if r.get("qname")]
     return vector(rows) + [len({r["user"] for r in rows if r.get("user")}), sum(names) / len(names) if names else 0]
 
 
 def dataset(db, manifest):
     """Checked windows. Refuses a run in two splits, a shared or missing record, and a window of more than one feed or minute."""
+    # dataset(): validated windows — بيتأكد من النوافذ ويرفض التسريب والتكرار والناقص
     seen, split_of, out = set(), {}, []
     for w in manifest:
         ids = w["event_ids"]
@@ -75,6 +77,7 @@ def dataset(db, manifest):
 
 def replay(windows, limits, admins):
     """Marks each window in which a deployed rule completes, using only the records of its own run."""
+    # replay(): mark rule hits — بيعلّم كل نافذة اتكشفت بقاعدة من قواعد السوك
     runs = defaultdict(list)
     for w in windows:
         runs[w["run"]].append(w)
@@ -88,6 +91,7 @@ def replay(windows, limits, admins):
 
 def score(windows):
     """Adds the model scores. Fitted on harmless training windows of the same feed only."""
+    # score(): add model scores — بيضيف درجات النموذج لكل نافذة
     for source in {w["source"] for w in windows}:
         mine = [w for w in windows if w["source"] == source]
         known = [w for w in mine if w["split"] == "train" and w["label"] == 0]
@@ -110,6 +114,7 @@ def score(windows):
 
 
 def layers(windows, model, threshold):
+    # layers(): metrics per layer — بيحسب المقاييس للقواعد والموديل والمدمج والسوك الحي
     y = [w["label"] for w in windows]
     rules = [bool(w["rules"]) for w in windows]
     ml = [w["scores"][model] >= threshold for w in windows]
@@ -123,6 +128,7 @@ def layers(windows, model, threshold):
 
 
 def choose(windows):
+    # choose(): pick model+threshold — بيختار الموديل والعتبة على الـ validation تحت ميزانية الإنذار
     val = [w for w in windows if w["split"] == "validation"]
     sweep = {m: {str(t): layers(val, m, t) for t in SWEEP} for m in ("forest", "hybrid")}
     allowed = [(m, t) for m in sweep for t in SWEEP if sweep[m][str(t)]["ml"]["fpr"] <= BUDGET]
@@ -134,6 +140,7 @@ def choose(windows):
 
 
 def final(windows, choice):
+    # final(): held-out results — بيحسب النتايج على الـ held-out بالاختيار المجمّد
     held = [w for w in windows if w["split"] == "held-out"]
     pick = lambda rows: layers(rows, choice["model"], choice["threshold"])
     groups = {k: [w for w in held if w["platform"] == k] for k in sorted({w["platform"] for w in held})}
@@ -146,6 +153,7 @@ def final(windows, choice):
 
 
 def main(manifest, choice=None):
+    # main(): run evaluation — بيحمّل البيانات، يعيد التشغيل، يحسب الدرجات، ويرجّع النتيجة
     db = Store()
     with db.transaction():
         windows = dataset(db, json.loads(Path(manifest).read_text()))

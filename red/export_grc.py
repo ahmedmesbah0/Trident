@@ -39,6 +39,7 @@ CHAIN_TOOLS = ("web_probe",)
 
 
 def classify(title):
+    # classify(): title -> cwe/stride/mitre/cvss — بيطابق عنوان الفايندنج على جدول التصنيف
     low = title.lower()
     for needle, cwe, stride, mitre, cvss in RULES:
         if needle in low:
@@ -47,6 +48,7 @@ def classify(title):
 
 
 def main():
+    # main(): report -> wrapped GRC bundle — بيطلّع الحزمة الملفوفة (chain + findings) ويقدر يبعتها
     if len(sys.argv) < 2:
         print(__doc__)
         return 1

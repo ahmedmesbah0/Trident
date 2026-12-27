@@ -16,6 +16,7 @@ notes = {
 
 
 def explain(tech, profile, events, x, llm=None):
+    # explain(): build an XAI summary via ablation, optional LLM — بيبني شرح للتنبيه بفروق المعالم ويستعين بالموديل لو متاح
     start = time.perf_counter()
     ids = [e["event_id"] for e in events]
     variants = [x[:i] + [0] + x[i + 1 :] for i in range(len(x))]

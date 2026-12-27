@@ -25,6 +25,7 @@ from blue.store import Store, now
 
 class Lab(unittest.TestCase):
     def test_parser_time_and_flow(self):
+        # test_parser_time_and_flow(): parse timestamps and match a flow — بيتأكد من تحليل الأوقات ومطابقة الفلو بين الأجهزة
         row = fortigate(
             'devid=f logid=42 date=2026-01-01 time=02:00:00 tz="+0200" srcip=10.0.0.2 dstip=10.0.0.3 qname=abcdef.example'
         )
@@ -46,6 +47,7 @@ class Lab(unittest.TestCase):
         )
 
         def check():
+            # check(): run the correlation over the two rows — بيشغّل الربط على الصفين ويرجّع النتيجة
             return list(matches([flow, row], {"N": 1, "E": 2}, set()))
 
         self.assertEqual(check()[0][0], "R-NET-1")
@@ -54,6 +56,7 @@ class Lab(unittest.TestCase):
 
     def test_real_device_lines(self):
         """The FortiGate line is synthetic. Production lines never enter the repo. OPNsense lines come from the lab VM."""
+        # test_real_device_lines(): parse real device lines and drop secrets — بيتأكد من تحليل سطور الأجهزة وإخفاء الأسرار
         f = fortigate('<190>date=2026-01-01 time=02:00:00 devname="SECRET-name" devid="SECRET-serial" eventtime=1767225600000000000 tz="+0200" logid="0000000013" type="traffic" subtype="forward" level="notice" vd="SECRET-vdom" srcip=10.41.20.1 srcname="SECRET-host" srcmac="SECRET-mac" srcintf="SECRET-if" dstip=192.0.2.10 srcport=123 dstport=123 proto=17 policyid=99 policyname="SECRET-policy" poluuid="SECRET-uuid" sessionid=99 action="accept" service="NTP" msg="SECRET message"')
         self.assertNotIn("SECRET", json.dumps(f))
         self.assertNotIn("policyid", json.dumps(f))
@@ -70,6 +73,7 @@ class Lab(unittest.TestCase):
                 parse(line)
 
     def test_linux_order(self):
+        # test_linux_order(): Linux rules need the right order — بيتأكد إن قواعد اللينكس محتاجة الترتيب الصح
         change = audit(
             'type=SYSCALL msg=audit(1767225600.100:1): syscall=2 auid=1001 exe="edit" key="cron"',
             "LIN01",
@@ -85,9 +89,11 @@ class Lab(unittest.TestCase):
 
     def test_one_case_per_attack(self):
         """A cron change followed by many root commands is one case, not one per command."""
+        # test_one_case_per_attack(): one case per attack, not per command — بيتأكد إن الهجمة كيس واحد مش كيس لكل أمر
         from blue.lab_detection import KEEP, detect
 
         def row(i, key, exe, user="1001", device="LIN02", at=0):
+            # row(): build one enriched auditd event — بيبني حدث auditd واحد للتست
             e = audit(f'type=SYSCALL msg=audit({1767225600 + at + i}.100:{i}): syscall={2 if key == "cron" else 59} auid={user} exe="{exe}" key="{key}"', device)
             stamp = e["timestamp_utc"].replace("+00:00", "Z")
             return dict(e, timestamp_utc=stamp, event_id=f"{device}-{user}-{at + i}", fingerprint=f"{at + i:064}", source=e["vendor"], src_ip=None, criticality_tier=3, dns_entropy=0)
@@ -96,6 +102,7 @@ class Lab(unittest.TestCase):
             db = Store(d + "/lab.db")
 
             def feed(rows):
+                # feed(): ingest rows then return the matching cases — بيدخّل الصفوف ويرجّع الكيسات بتاعة اللينكس
                 for r in rows:
                     with db.transaction():
                         db.put("events", r["event_id"], r)
@@ -114,6 +121,7 @@ class Lab(unittest.TestCase):
             self.assertEqual(len(feed([row(0, "rootcmd", "again", at=50)])), 3)
 
     def test_auditd_enriched_and_ipv6(self):
+        # test_auditd_enriched_and_ipv6(): auditd enrichment and IPv6 flows — بيراجع إثراء سجلات التدقيق وتحليل تدفقات الإصدار السادس
         line = 'type=SYSCALL msg=audit(1767225600.100:1): syscall=2 auid=1001 exe="edit" key="cron"\x1dARCH=x86_64 AUID="labuser01"'
         self.assertEqual(audit(line, "LIN02")["audit_key"], "cron")
         head = "<134>1 2026-01-01T00:00:01Z fw filterlog - - - 82,,,x,vtnet0,match,block,in,6,0x00,0x00000,255,"
@@ -124,6 +132,7 @@ class Lab(unittest.TestCase):
         self.assertIsNone(opnsense(head + "ICMPv6,58,16,fe80::1,ff02::2,")["dstport"])
 
     def test_technique_hint(self):
+        # test_technique_hint(): map events to ATT&CK hints — بيتأكد إن الأحداث بتدّي تلميح التقنية الصح
         base = dict(raw_log="x", kind="event", timestamp_utc="2026-01-01T00:00:00Z", code=0)
         hint = lambda actor, **k: ingest.canonical(dict(base, device=actor, **k), actor)["mitre_hint"]
         self.assertEqual(hint("LIN02", vendor="Linux auditd", audit_key="cron"), "T1053.003")
@@ -131,11 +140,13 @@ class Lab(unittest.TestCase):
         self.assertIsNone(hint("LIN02", vendor="Linux auditd", audit_key="rootcmd"))
 
     def test_audit_destination_address(self):
+        # test_audit_destination_address(): decode SOCKADDR to ip and port — بيتأكد إن SOCKADDR بيتفكّ لعنوان وبورت
         self.assertEqual(endpoint("type=SOCKADDR msg=audit(1.0:1): saddr=020001BBCB00710A0000000000000000"), ("203.0.113.10", 443))
         for other in ("saddr=0A0001BB0000000000", "saddr=0200", "saddr=020", "nothing"):
             self.assertIsNone(endpoint(other))
 
     def test_ingest_quarantine_tags_and_order(self):
+        # test_ingest_quarantine_tags_and_order(): ingest order, tags and quarantine — بيتأكد من ترتيب الإدخال والتاجات والحجر
         tmp = self.enterContext(tempfile.TemporaryDirectory())
         db = Store(str(Path(tmp) / "lab.db"))
         self.enterContext(patch.object(ingest, "db", db))
@@ -155,6 +166,7 @@ class Lab(unittest.TestCase):
         tags = {"X-Exercise-Run-ID": "one", "X-Attack-Stage": "demo"}
 
         def send(t, user, code):
+            # send(): post one telemetry event with tags — بيبعت حدث تيليمتري واحد بالتاجات
             return client.post(
                 "/api/v1/telemetry",
                 auth=auth,
@@ -196,6 +208,7 @@ class Lab(unittest.TestCase):
                 self.assertFalse(list(matches(rows, {"U": 2}, set())))
 
     def test_protected_and_thresholds(self):
+        # test_protected_and_thresholds(): protected roles denied, tiers gated — بيتأكد إن الأدوار المحمية بتترفض والتيرات متحكوم فيها
         for role in (
             "dc",
             "opnsense",
@@ -244,11 +257,13 @@ class Lab(unittest.TestCase):
         self.assertFalse(verified("isolate_host", None, False))
 
     def test_provider_order(self):
+        # test_provider_order(): fail over to the other provider — بيتأكد إن النظام بيعدّي للمزوّد التاني لما الأول يقع
         data = Summary(count=1, features=[2, 1, 0, 1], technique="unknown")
         for first in ("gemini", "openrouter"):
             calls = []
 
             def reply(request, calls=calls):
+                # reply(): first call 429 then a cited answer — بيرجّع 429 أول مرة وبعدها رد فيه مرجعية
                 calls.append(request.url.host)
                 if len(calls) == 1:
                     return httpx.Response(429)
@@ -278,6 +293,7 @@ class Lab(unittest.TestCase):
             route(data, None)
 
     def test_unverified_response_rolls_back(self):
+        # test_unverified_response_rolls_back(): unproven response rolls back — بيتأكد إن الرد غير المثبت بيترجّع
         tmp = self.enterContext(tempfile.TemporaryDirectory())
         db = Store(str(Path(tmp) / "lab.db"))
         p = dict(
@@ -322,6 +338,7 @@ class Lab(unittest.TestCase):
             factory.assert_called_once()
 
     def test_adr5_default_closed(self):
+        # test_adr5_default_closed(): system is closed by default without config — بيتأكد إن النظام مقفول افتراضيًا من غير إعدادات
         with patch.dict(os.environ, {}, clear=True), TestClient(ingest.app) as client:
             self.assertEqual(
                 client.post(

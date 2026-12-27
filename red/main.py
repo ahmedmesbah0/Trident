@@ -18,6 +18,7 @@ from verifier import Verifier
 
 
 def main():
+    # main(): run the whole loop — بيقرا الـ config، يلفّ على الخطوات: يخطّط/يسمح/ينفّذ/يتأكد، وفي الآخر يكتب التقرير
     with open("config.json", encoding="utf-8") as fh:
         config = json.load(fh)
 

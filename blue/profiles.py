@@ -11,10 +11,12 @@ from .store import now
 
 
 def contract(name):
+    # contract(): load a JSON schema file by name — بيقرا سكيمة الـ JSON من الملف
     return json.loads(Path("contracts/" + name + ".json").read_text())
 
 
 def lookup(key, client=None):
+    # lookup(): fetch and validate an asset profile, HTTP or fixture — بيجيب بيانات الأصل ويتأكد منها
     start = time.perf_counter()
     result = dict(source="HTTP" if client else "fixture", profile=None)
     try:
@@ -36,6 +38,7 @@ def lookup(key, client=None):
 
 
 def fresh(result, ttl=300):
+    # fresh(): True while a profile is within its TTL — بيقول لو البيانات لسه جديدة في مدتها
     return (
         bool(result.get("profile"))
         and 0

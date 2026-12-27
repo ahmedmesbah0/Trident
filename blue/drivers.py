@@ -5,21 +5,26 @@ from .policy import consume, decide
 
 class Recorder:
     def __init__(self, db, key):
+        # __init__(): hold the db handle and key — بيمسك قاعدة البيانات والمفتاح
         self.db = db
         self.key = key
 
     def read(self):
+        # read(): read simulated machine state — بيقرا حالة الماكينة المحاكاة
         return self.db.get("machine", self.key) or "healthy"
 
     def apply(self, state):
+        # apply(): write new machine state — بيكتب حالة الماكينة الجديدة
         self.db.put("machine", self.key, state, True)
 
     def rollback(self, before):
+        # rollback(): restore the previous state — بيرجّع الحالة اللي قبلها
         self.apply(before)
         return self.read() == before
 
 
 def execute(db, a, secret, signed=None, threshold=None, fault=None, ttl=60):
+    # execute(): run the action after policy verdict — بينفّذ الإجراء بعد حكم السياسة
     verdict, reason = decide(a, threshold)
     key = a["id"]
     if db.get("actions", key):
@@ -55,6 +60,7 @@ def execute(db, a, secret, signed=None, threshold=None, fault=None, ttl=60):
 
 
 def reconcile(db):
+    # reconcile(): expire and restore due actions — بيرجّع الإجراءات اللي خلص وقتها
     from .export import publish
 
     for r in db.all("actions"):

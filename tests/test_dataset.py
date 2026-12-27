@@ -25,16 +25,19 @@ HEAD = "<30>1 2026-12-26T03:11:{:02}+00:00 OPNsense.internal {} 95150 - [meta se
 
 
 def query(second, name, client="10.41.20.41"):
+    # query(): craft a DNS resolver syslog line — بيركّب سطر syslog لاستعلام DNS من الفايروول
     return opnsense(HEAD.format(second, "unbound") + f"[95150:1] info: {client} {name}. A IN")
 
 
 def flow(second, client="10.41.20.41"):
+    # flow(): craft a filterlog flow line — بيركّب سطر filterlog لفلو على البوابة
     return opnsense(HEAD.format(second, "filterlog") + f"91,,,x,vtnet0,match,pass,in,4,0x0,,64,1,0,DF,17,udp,58,{client},10.41.20.1,50000,53,38")
 
 
 class Sensor(unittest.TestCase):
     def test_resolver_lines(self):
         """The line format was captured from the lab firewall."""
+        # test_resolver_lines(): parse resolver lines and entropy — بيتأكد من تحليل سطور الـ resolver وحساب العشوائية
         e = query(7, "MFRGGZDFMZTWQ2LKNNWG23TPOBYXE43U.exfil.trident.test")
         self.assertEqual((e["kind"], e["src_ip"], e["dst_ip"], e["qname"][-19:]), ("dns", "10.41.20.41", "10.41.20.1", ".exfil.trident.test"))
         self.assertEqual(e["timestamp_utc"], "2026-12-26T03:11:07+00:00")
@@ -44,10 +47,12 @@ class Sensor(unittest.TestCase):
         self.assertIsNone(opnsense(HEAD.format(7, "unbound") + "[95150:0] info: start of service (unbound 1.24.0)."))
 
     def test_long_ordinary_names_are_not_random(self):
+        # test_long_ordinary_names_are_not_random(): long normal names score low entropy — بيتأكد إن الأسماء الطويلة العادية عشوائيتها واطية
         self.assertLess(name_entropy("fileserver-eu.corp.trident.test."), LIMITS["E"])
         self.assertLess(name_entropy(""), 1)
 
     def test_tunnel_rule(self):
+        # test_tunnel_rule(): a DNS tunnel fires R-NET-1 — بيتأكد إن نفق الـ DNS بيولّع قاعدة R-NET-1 والعادي لأ
         import base64
 
         label = lambda i: base64.b32encode(bytes((i * 37 + k * 91) % 256 for k in range(20))).decode()
@@ -65,6 +70,7 @@ class Sensor(unittest.TestCase):
         self.assertFalse(list(matches(twice + [flow(40)], LIMITS, set())))
 
     def test_one_new_record_costs_less_and_finds_the_same(self):
+        # test_one_new_record_costs_less_and_finds_the_same(): incremental match equals full scan — بيتأكد إن المطابقة بسجل واحد جديد بتطلّع نفس نتيجة الكل وأرخص
         import random
 
         rng = random.Random(7)
@@ -90,6 +96,7 @@ class Sensor(unittest.TestCase):
 
 class Dataset(unittest.TestCase):
     def test_plan(self):
+        # test_plan(): plan is deterministic and balanced — بيتأكد إن خطة الداتاسِت ثابتة ومتوازنة الليبلز
         plan = planner.build()
         self.assertEqual(plan, json.loads((ROOT / "lab/dataset/plan.json").read_text()))
         self.assertEqual(len({r["run"] for r in plan["runs"]}), len(plan["runs"]))
@@ -105,6 +112,7 @@ class Dataset(unittest.TestCase):
             self.assertTrue(all(3 <= s[0] <= 53 for r in sent for s in r["steps"]))
 
     def test_evaluator(self):
+        # test_evaluator(): evaluator holds out and catches leakage — بيتأكد إن المقيّم بيحجز held-out وبيمسك أي تسريب بين المجموعات
         begin = datetime(2026, 12, 26, tzinfo=timezone.utc)
         with tempfile.TemporaryDirectory() as d:
             url = d + "/ds.db"

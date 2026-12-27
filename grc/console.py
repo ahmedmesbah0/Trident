@@ -71,6 +71,7 @@ CREATE TRIGGER audit_no_change BEFORE UPDATE OR DELETE ON audit_events FOR EACH 
 
 
 def init(profiles):
+    # init(): load asset profiles and seed the schema — بيحمّل الأصول وبيجهّز جداول قاعدة البيانات والمخاطر
     assets.clear()
     assets.update(profiles)
     with psycopg.connect() as db:
@@ -83,6 +84,7 @@ def init(profiles):
 
 
 def audit(db, actor, role, action, subject, detail=None):
+    # audit(): append one hash-chained audit record — بيضيف سطر تدقيق مربوط بالهاش باللي قبله
     db.execute("SELECT pg_advisory_xact_lock(4191)")
     prev = db.execute("SELECT hash FROM audit_events ORDER BY id DESC LIMIT 1").fetchone()
     prev = prev[0] if prev else "genesis"
@@ -93,6 +95,7 @@ def audit(db, actor, role, action, subject, detail=None):
 
 
 def audit_chain_ok(db):
+    # audit_chain_ok(): verify the audit hash chain — بيتأكد إن سلسلة الهاش بتاعة التدقيق مش متلغبطة
     prev = "genesis"
     for at, actor, role, action, subject, detail, p, h in db.execute(
             "SELECT at,actor,role,action,subject,detail,prev_hash,hash FROM audit_events ORDER BY id"):
@@ -105,6 +108,7 @@ def audit_chain_ok(db):
 
 def recompute(actor="system"):
     """Rebuild every risk score from the stored receipts. Deterministic and safe to repeat."""
+    # recompute(): rebuild every risk score from receipts — بيعيد حساب كل درجات المخاطر من الإيصالات المخزّنة
     with psycopg.connect() as db:
         db.execute("SELECT pg_advisory_xact_lock(4192)")
         findings, incidents = {}, {}
@@ -134,7 +138,9 @@ def recompute(actor="system"):
 # ---- authentication -------------------------------------------------------------------------------------------
 
 def human(*allowed):
+    # human(): dependency that authenticates a human login — بيعمل ديبندنسي بيتأكد من لوجين بني آدم مش توكن
     def check(credentials: HTTPBasicCredentials = Depends(basic)):
+        # check(): validate basic auth and role — بيتأكد من اليوزر والباسورد والدور المسموح
         if credentials:
             user = credentials.username.lower()
             secret = os.getenv(user.upper() + "_PASSWORD", "")
@@ -147,11 +153,14 @@ def human(*allowed):
 
 
 def csrf_for(user):
+    # csrf_for(): derive the user's CSRF token — بيطلّع توكن الـ CSRF من باسورد اليوزر
     return hmac.new(os.environ[user.upper() + "_PASSWORD"].encode(), b"csrf:" + user.encode(), "sha256").hexdigest()
 
 
 def write(*allowed):
+    # write(): dependency that adds a CSRF check to a login — بيضيف فحص CSRF فوق التأكد من اليوزر
     def check(user=Depends(human(*allowed)), x_csrf: str = Header("")):
+        # check(): require a matching CSRF header — بيطلب هيدر CSRF مطابق قبل أي كتابة
         if not secrets.compare_digest(x_csrf.encode(), csrf_for(user).encode()):
             raise HTTPException(403, "Missing or invalid CSRF token")
         return user
@@ -159,6 +168,7 @@ def write(*allowed):
 
 
 def rows(db, sql, *params):
+    # rows(): run a query and JSON-normalize the rows — بينفّذ الاستعلام وبيجهّز الصفوف للتحويل لنص
     cur = db.execute(sql, params)
     names = [c.name for c in cur.description]
     return [{n: (v.isoformat() if hasattr(v, "isoformat") else float(v) if type(v).__name__ == "Decimal" else v) for n, v in zip(names, r)} for r in cur.fetchall()]
@@ -168,6 +178,7 @@ def rows(db, sql, *params):
 
 @router.get("/", response_class=HTMLResponse)
 def page(user=Depends(human())):
+    # page(): serve the console HTML with CSP headers — بيرجّع صفحة الكونسول مع هيدرز الأمان
     return HTMLResponse((Path(__file__).parent / "ui.html").read_text(encoding="utf-8"),
                         headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer",
                                  "Content-Security-Policy": "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'"})
@@ -175,6 +186,7 @@ def page(user=Depends(human())):
 
 @router.get("/ui/api/me")
 def me(user=Depends(human())):
+    # me(): return the user's identity and permissions — بيرجّع هوية اليوزر وصلاحياته والتوكن
     return dict(user=user, role=ROLES[user], csrf=csrf_for(user),
                 can=dict(upload=user in ("analyst", "ciso"), generate=user in ("analyst", "ciso"), approve_policy=user == "ciso", map=user in ("analyst", "riskowner", "ciso"), adjudicate=user == "ciso", request=user in ("analyst", "riskowner", "ciso"), optimize=user in ("analyst", "riskowner", "ciso"),
                          decide=user in ("riskowner", "ciso")))
@@ -182,6 +194,7 @@ def me(user=Depends(human())):
 
 @router.get("/ui/api/overview")
 def overview(user=Depends(human())):
+    # overview(): summarise risks, receipts and audit health — بيلخّص المخاطر والإيصالات وحالة التدقيق للداشبورد
     recompute("system")
     with psycopg.connect() as db:
         risks = rows(db, "SELECT r.id,r.asset_id,s.residual,s.assessment FROM risks r JOIN risk_state s ON s.risk_id=r.id")
@@ -201,11 +214,13 @@ def overview(user=Depends(human())):
 
 @router.get("/ui/api/assets")
 def asset_list(user=Depends(human())):
+    # asset_list(): list all known assets — بيرجّع كل الأصول المعروفة بالـ id المختصر
     return [dict(a, id=k, short=k[:8]) for k, a in assets.items()]
 
 
 @router.get("/ui/api/bia")
 def bia(user=Depends(human())):
+    # bia(): recovery options per asset against MTD/RPO — بيقارن بدائل التعافي لكل أصل بحدود التوقف وفقد البيانات
     out = []
     for key, a in assets.items():
         table, pick = domain.recovery_options(a["mtd_minutes"], a["rpo_minutes"], RECOVERY)
@@ -218,6 +233,7 @@ def bia(user=Depends(human())):
 
 @router.get("/ui/api/risks")
 def risk_list(user=Depends(human())):
+    # risk_list(): list risks with scores and provenance — بيرجّع المخاطر بدرجاتها ومصدرها
     recompute("system")
     with psycopg.connect() as db:
         data = rows(db, """SELECT r.id,r.asset_id,r.scenario,r.source,s.likelihood,s.effectiveness,s.inherent,s.residual,s.assessment,s.causes,s.updated_at,
@@ -231,12 +247,14 @@ def risk_list(user=Depends(human())):
 
 @router.get("/ui/api/risks/{rid}/history")
 def risk_history(rid: str, user=Depends(human())):
+    # risk_history(): return the residual change log for a risk — بيرجّع تاريخ تغيّر الخطر المتبقّي
     with psycopg.connect() as db:
         return rows(db, "SELECT at,residual_before,residual_after,likelihood,causes FROM risk_history WHERE risk_id=%s ORDER BY id DESC LIMIT 50", rid)
 
 
 @router.get("/ui/api/integration")
 def integration(user=Depends(human())):
+    # integration(): list recent Red/Blue receipts — بيرجّع آخر إيصالات ريد وبلو واصولها
     with psycopg.connect() as db:
         data = rows(db, "SELECT source,event_id,revision,received_at,payload->>'target_asset' asset,payload->>'mitre_technique_id' technique FROM receipts ORDER BY received_at DESC LIMIT 100")
     for d in data:
@@ -246,6 +264,7 @@ def integration(user=Depends(human())):
 
 @router.get("/ui/api/incidents")
 def incident_list(user=Depends(human())):
+    # incident_list(): build AAR drafts from latest Blue data — بيجهّز مسودات المراجعة من آخر بيانات بلو
     with psycopg.connect() as db:
         latest, finds = {}, {}
         for source, event, revision, payload in db.execute("SELECT source,event_id,revision,payload FROM receipts ORDER BY revision"):
@@ -255,12 +274,14 @@ def incident_list(user=Depends(human())):
 
 @router.get("/ui/api/audit")
 def audit_list(user=Depends(human())):
+    # audit_list(): return audit events and chain status — بيرجّع أحداث التدقيق وحالة السلسلة
     with psycopg.connect() as db:
         return dict(chain_ok=audit_chain_ok(db), events=rows(db, "SELECT id,at,actor,role,action,subject,detail,left(hash,12) hash FROM audit_events ORDER BY id DESC LIMIT 200"))
 
 
 @router.get("/ui/api/status")
 def status(user=Depends(human())):
+    # status(): report blocked ADRs and delivered outcomes — بيرجّع الحاجات المعلّقة والنواتج اللي اتسلّمت
     return dict(pending=[
         dict(id="ADR-004", title="Egypt PDPL source text", blocked_by="Official Gazette edition not confirmed", note="PDPL clauses and deadlines are marked as not verified."),
         dict(id="ADR-005", title="ISO/IEC 27001 and 42001 licensed texts", blocked_by="Licensed edition access", note="Seed clauses are project paraphrases with citations, not the standard text."),
@@ -282,6 +303,7 @@ def status(user=Depends(human())):
 
 @router.post("/ui/api/treatments")
 def request_treatment(body: dict, user=Depends(write("analyst", "riskowner", "ciso"))):
+    # request_treatment(): record a treatment request with checks — بيسجّل طلب معالجة بعد التأكد من الاستراتيجية والمبرّر
     strategy, rid, why = body.get("strategy"), body.get("risk_id"), (body.get("rationale") or "").strip()
     if strategy not in STRATEGIES or not why or len(why) > 1000:
         raise HTTPException(422, "Strategy and rationale are required")
@@ -308,11 +330,13 @@ def request_treatment(body: dict, user=Depends(write("analyst", "riskowner", "ci
 
 @router.get("/ui/api/treatments")
 def treatment_list(user=Depends(human())):
+    # treatment_list(): list the latest treatment requests — بيرجّع آخر طلبات المعالجة
     with psycopg.connect() as db:
         return rows(db, "SELECT id,risk_id,strategy,rationale,requested_by,status,decided_by,decided_at,note,created_at,control_id,expires_on FROM treatments ORDER BY created_at DESC LIMIT 100")
 
 
 def decide_rules(strategy, requester, user):
+    # decide_rules(): enforce who may decide a treatment — بيطبّق إن حد ميقدرش يقرّر على طلبه والقبول للسيزو
     if user == requester:
         raise HTTPException(403, "You cannot decide your own request")
     if strategy in CISO_ONLY and user != "ciso":
@@ -321,6 +345,7 @@ def decide_rules(strategy, requester, user):
 
 @router.post("/ui/api/treatments/{tid}/decision")
 def decide_treatment(tid: str, body: dict, user=Depends(write("riskowner", "ciso"))):
+    # decide_treatment(): approve or reject a treatment — بيقبل أو يرفض طلب المعالجة ويسجّله في التدقيق
     verdict, note = body.get("decision"), (body.get("note") or "").strip()[:500]
     if verdict not in ("approve", "reject"):
         raise HTTPException(422, "Decision must be approve or reject")
@@ -341,12 +366,14 @@ def decide_treatment(tid: str, body: dict, user=Depends(write("riskowner", "ciso
 
 @router.get("/ui/api/optimizer")
 def optimizer_state(user=Depends(human())):
+    # optimizer_state(): return the safeguard catalog and past runs — بيرجّع كتالوج الضوابط وتشغيلات المحسّن السابقة
     with psycopg.connect() as db:
         return dict(catalog=SAFEGUARDS, currency="synthetic units (ADR-010)", recommendations=rows(db, "SELECT id,created_by,budget,result,status,decided_by,decided_at,created_at FROM recommendations ORDER BY created_at DESC LIMIT 20"))
 
 
 @router.post("/ui/api/optimizer/run")
 def optimizer_run(body: dict, user=Depends(write("analyst", "riskowner", "ciso"))):
+    # optimizer_run(): run the budget optimizer and store it — بيشغّل محسّن الميزانية ويخزّن النتيجة كاقتراح
     budget = body.get("budget")
     if isinstance(budget, bool) or not isinstance(budget, (int, float)) or not 0 <= budget <= 10_000_000:
         raise HTTPException(422, "Budget must be a number between 0 and 10,000,000")
@@ -364,6 +391,7 @@ def optimizer_run(body: dict, user=Depends(write("analyst", "riskowner", "ciso")
 
 @router.post("/ui/api/recommendations/{rid}/decision")
 def decide_recommendation(rid: str, body: dict, user=Depends(write("riskowner", "ciso"))):
+    # decide_recommendation(): approve or reject a recommendation — بيقبل أو يرفض اقتراح المحسّن من غير ما يطبّقه
     verdict = body.get("decision")
     if verdict not in ("approve", "reject"):
         raise HTTPException(422, "Decision must be approve or reject")

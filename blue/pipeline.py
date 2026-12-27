@@ -14,6 +14,7 @@ from .store import now, uid
 
 # بيكتشف: يطابق القواعد + الموديل على الأحداث، يحسب درجة لكل حاجة، ويرجّع التنبيهات.
 def detect(db, events, visible=True, threshold=None, llm=None):
+    # detect(): match rules + model, score, emit alerts — بيطابق القواعد والموديل على الأحداث ويحسب درجة ويطلّع التنبيهات
     groups = list(windows(events))
     if not groups:
         return []
@@ -81,6 +82,7 @@ def detect(db, events, visible=True, threshold=None, llm=None):
 
 
 def demo(db):
+    # demo(): seed fixtures and run one full pass — بيزرع بيانات تجريبية ويشغّل دورة كشف وتقييم كاملة
     for existing in db.all("alerts"):
         if not existing.get("detector"):
             existing.update(detector="forest-v1")

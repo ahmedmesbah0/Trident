@@ -26,6 +26,7 @@ AT_ONCE, MOST, OPTIONS = 5, 30, 4  # clauses in one prompt, clauses in one reque
 
 
 def init():
+    # init(): create table — بينشئ جدول اقتراحات الذكاء الاصطناعي
     with psycopg.connect() as db:
         db.execute("SELECT pg_advisory_xact_lock(4194)")
         db.execute(SCHEMA)
@@ -33,6 +34,7 @@ def init():
 
 def ask_model(user, task, data, subject=""):
     """The broker call. A failure is audited too, so the trail shows every time a model was asked."""
+    # ask_model(): call broker — بيطلب رد من الوسيط وبيسجّل المحاولة حتى لو فشلت
     try:
         answer, how = advisor.call(task, data, subject)
     except advisor.Unavailable as e:
@@ -43,10 +45,12 @@ def ask_model(user, task, data, subject=""):
 
 
 def record(db, user, task, subject, how, kept, dropped):
+    # record(): audit AI call — بيسجّل تفاصيل استدعاء النموذج للمراجعة
     audit(db, user, ROLES[user], "ai." + task, subject, dict(model=how.get("model"), prompt=how.get("prompt"), tokens=how.get("tokens"), kept=kept, dropped=dropped))
 
 
 def store(db, user, kind, subject, body, how):
+    # store(): save suggestion — بيخزّن اقتراح الـ AI ويعلّم القديم إنه اتجاوز
     db.execute("UPDATE ai_suggestions SET status='superseded' WHERE kind=%s AND subject=%s AND status='suggested'", (kind, subject))
     db.execute("INSERT INTO ai_suggestions(id,kind,subject,body,how,requested_by) VALUES (%s,%s,%s,%s,%s,%s)", (uuid.uuid4(), kind, subject, Jsonb(body), Jsonb(how), user))
 
@@ -56,6 +60,7 @@ def store(db, user, kind, subject, body, how):
 @router.post("/ui/api/documents/{doc}/analyse")
 def analyse(doc: uuid.UUID, body: dict, user=Depends(write("analyst", "ciso"))):
     """Retrieve candidates for every obligation of a document, let the model read them, keep what the checks accept."""
+    # analyse(): read obligations — بيسترجع مرشحين لكل التزام ويخلّي الموديل يقراهم ويخزّن المقبول
     if body.get("public_or_synthetic") is not True:
         raise HTTPException(422, "Confirm that the text is public or synthetic. It goes to an external model")
     with psycopg.connect() as db:
@@ -99,6 +104,7 @@ def analyse(doc: uuid.UUID, body: dict, user=Depends(write("analyst", "ciso"))):
 
 @router.post("/ui/api/kb/ask")
 def ask(body: dict, user=Depends(write("analyst", "riskowner", "ciso", "auditor"))):
+    # ask(): answer question — بيدوّر على البنود ويخلّي الموديل يجاوب باستشهادات متحقّقة
     question = str(body.get("question") or "").strip()
     if not 8 <= len(question) <= 300:
         raise HTTPException(422, "Ask a question of 8 to 300 characters")
@@ -118,6 +124,7 @@ def ask(body: dict, user=Depends(write("analyst", "riskowner", "ciso", "auditor"
 
 @router.post("/ui/api/threat-model/ai")
 def threats(body: dict, user=Depends(write("analyst", "riskowner", "ciso"))):
+    # threats(): threat model — بيطلب تهديدات من الموديل على رسم الأصول ويخزّن المقبول
     edges = rs.graph(assets)
     request, ids = advisor.threat_request(assets, edges, rs.threats(assets), rs.single_points(assets, edges))
     answer, how = ask_model(user, "threats", request)
@@ -135,6 +142,7 @@ def threats(body: dict, user=Depends(write("analyst", "riskowner", "ciso"))):
 
 @router.post("/ui/api/ai/{sid}/decision")
 def decide(sid: uuid.UUID, body: dict, user=Depends(write("analyst", "riskowner", "ciso"))):
+    # decide(): accept suggestion — بيقبل أو يرفض اقتراح AI مع ملاحظة
     decision, note = body.get("decision"), str(body.get("note") or "").strip()[:1000]
     if decision not in ("accept", "reject") or not note:
         raise HTTPException(422, "Accept or reject, with a note")
@@ -151,6 +159,7 @@ def decide(sid: uuid.UUID, body: dict, user=Depends(write("analyst", "riskowner"
 
 @router.post("/ui/api/policies/ai")
 def policies(body: dict, user=Depends(write("analyst", "ciso"))):
+    # policies(): draft policies — بيخلّي الموديل يكتب سياسات ويتأكد من استشهاداتها ويخزّنها
     with psycopg.connect() as db:
         control = next((c for c in controls(db) if c["id"] == body.get("control_id")), None)
         clauses = all_clauses(db)
@@ -176,6 +185,7 @@ def policies(body: dict, user=Depends(write("analyst", "ciso"))):
 
 @router.post("/ui/api/aar/{incident_id}/ai")
 def review(incident_id: str, body: dict, user=Depends(write("analyst", "riskowner", "ciso"))):
+    # review(): after-action — بيطلب مراجعة الحادثة من الموديل ويخزّن المسودة لو عدّت الفحص
     with psycopg.connect() as db:
         row = db.execute("SELECT payload, revision FROM receipts WHERE source='BLUE' AND event_id=%s ORDER BY revision DESC LIMIT 1", (incident_id,)).fetchone()
         known = controls(db)

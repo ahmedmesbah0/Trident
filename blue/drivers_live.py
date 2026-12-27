@@ -12,6 +12,7 @@ from .directory import ACCOUNT, DISABLED
 
 
 def client(name):
+    # client(): build the per-appliance HTTP client — بيبني عميل لكل جهاز بمفاتيحه وشهادته
     url = os.environ[name + "_URL"]
     if not url.startswith("https://"):
         raise ValueError("TLS required")
@@ -35,6 +36,7 @@ class Block:
     intent = "block_ip"
 
     def __init__(self, api, target):
+        # __init__(): validate target inside lab ranges — بيتأكد إن العنوان جوه شبكة المعمل
         self.api = api
         ip = ipaddress.IPv4Address(target)
         if not any(
@@ -45,6 +47,7 @@ class Block:
         self.target = str(ip)
 
     def precheck(self):
+        # precheck(): fail if already blocked — بيوقف لو العنوان محظور خلاص
         if self.readback():
             raise RuntimeError("already blocked")
 
@@ -54,6 +57,7 @@ class FortiGateBlock(Block):
     group = root + "addrgrp/BLUE-QUARANTINE"
 
     def __init__(self, api, target, incident):
+        # __init__(): build object and member paths — بيحضّر أسامي ومسارات الأوبجكت على الفورتي
         super().__init__(api, target)
         self.name = "blue-" + str(UUID(incident))
         self.path = self.root + "address/" + self.name
@@ -61,21 +65,25 @@ class FortiGateBlock(Block):
         self.subnet = self.target + " 255.255.255.255"
 
     def readback(self):
+        # readback(): check membership in quarantine group — بيشوف لو الاسم موجود في جروب الحجر
         group = self.api.get(self.group).raise_for_status().json()["results"][0]
         return self.name in {m["name"] for m in group["member"]}
 
     def precheck(self):
+        # precheck(): ensure address slot is free — بيتأكد إن مفيش أوبجكت بنفس الاسم قبل كده
         super().precheck()
         if self.api.get(self.path).status_code != 404:
             raise RuntimeError("address unavailable")
 
     def apply(self):
+        # apply(): create address and add to group — بيعمل الأوبجكت ويحطه في الجروب
         self.api.post(
             self.root + "address", json={"name": self.name, "subnet": self.subnet}
         ).raise_for_status()
         self.api.post(self.member, json={"name": self.name}).raise_for_status()
 
     def rollback(self):
+        # rollback(): remove member then delete address, confirm — بيشيل العضو ويمسح الأوبجكت ويرجّع الوضع
         obj = self.api.get(self.path).raise_for_status().json()["results"][0]
         if obj["subnet"] != self.subnet:
             raise RuntimeError("address changed")
@@ -89,15 +97,18 @@ class OPNsenseBlock(Block):
     root = "/api/firewall/alias_util/"
 
     def readback(self):
+        # readback(): check ip in the alias list — بيشوف لو العنوان في قائمة الحظر
         result = self.api.get(self.root + "list/BLUE_BLOCK").raise_for_status().json()
         return self.target in {row["ip"] for row in result["rows"]}
 
     def apply(self):
+        # apply(): add ip to the alias — بيضيف العنوان لقائمة الحظر
         self.api.post(
             self.root + "add/BLUE_BLOCK", json={"address": self.target}
         ).raise_for_status()
 
     def rollback(self):
+        # rollback(): remove ip from alias, confirm — بيشيل العنوان من قائمة الحظر ويتأكد
         self.api.post(
             self.root + "delete/BLUE_BLOCK", json={"address": self.target}
         ).raise_for_status()
@@ -108,6 +119,7 @@ class ProxmoxIsolate:
     intent = "isolate_host"
 
     def __init__(self, api, node, vmid, expected_name):
+        # __init__(): validate node/vm and build config path — بيتأكد من اسم الجهاز ويجهّز مسار الإعدادات
         if not re.fullmatch(r"[A-Za-z0-9.-]+", node) or expected_name not in {
             "LIN01",
             "LIN02",
@@ -120,6 +132,7 @@ class ProxmoxIsolate:
         self.path = f"/api2/json/nodes/{node}/qemu/{self.target}/config"
 
     def config(self):
+        # config(): fetch and sanity-check vm config — بيجيب إعدادات الجهاز ويتأكد إنها مطابقة
         data = self.api.get(self.path).raise_for_status().json()["data"]
         if data["name"] != self.name or [
             k for k in data if re.fullmatch("net[0-9]+", k)
@@ -128,9 +141,11 @@ class ProxmoxIsolate:
         return data
 
     def readback(self):
+        # readback(): check nic link is down — بيشوف لو كارت الشبكة مفصول
         return "link_down=1" in self.config()["net0"].split(",")
 
     def precheck(self):
+        # precheck(): snapshot nic and build down form — بياخد نسخة من الكارت ويحضّر صيغة الفصل
         self.before = self.config()
         if "link_down=1" in self.before["net0"].split(","):
             raise RuntimeError("link already down")
@@ -140,11 +155,13 @@ class ProxmoxIsolate:
         )
 
     def apply(self):
+        # apply(): push link-down to the vm — بينزل أمر فصل الكارت على الجهاز
         self.api.put(
             self.path, data={"net0": self.down, "digest": self.before["digest"]}
         ).raise_for_status()
 
     def rollback(self):
+        # rollback(): restore original nic line, confirm — بيرجّع إعداد الكارت زي ما كان
         current = self.config()
         if sorted(current["net0"].split(",")) != sorted(self.down.split(",")):
             raise RuntimeError("NIC changed")
@@ -160,23 +177,28 @@ class ADDisableUser:
     intent = "disable_user"
 
     def __init__(self, directory, target):
+        # __init__(): accept lab test accounts only — بيتأكد إنه حساب تجريبي بس
         if not ACCOUNT.fullmatch(target):
             raise ValueError("lab test accounts only")
         self.directory = directory
         self.target = target
 
     def readback(self):
+        # readback(): check disabled flag set — بيشوف لو فلاج التعطيل مرفوع
         return bool(self.directory.flags(self.target)[1] & DISABLED)
 
     def precheck(self):
+        # precheck(): read flags, fail if disabled — بيقرا الفلاجز ويوقف لو معطّل خلاص
         self.dn, self.before = self.directory.flags(self.target)
         if self.before & DISABLED:
             raise RuntimeError("already disabled")
 
     def apply(self):
+        # apply(): set the disabled bit — بيرفع بِت التعطيل على الحساب
         self.directory.replace(self.dn, self.before, self.before | DISABLED)
 
     def rollback(self):
+        # rollback(): clear the disabled bit, confirm — بيشيل بِت التعطيل ويرجّع الحساب
         dn, held = self.directory.flags(self.target)
         if held & DISABLED:
             self.directory.replace(dn, held, held & ~DISABLED)
@@ -189,6 +211,7 @@ class NftIsolate:
     intent = "isolate_host"
 
     def __init__(self, target, address):
+        # __init__(): validate host and load ssh keys — بيتأكد من الهوست ويجيب مفاتيح الدخول
         if target not in ("LIN01", "LIN02"):
             raise ValueError("Linux lab hosts only")
         self.target = target
@@ -196,6 +219,7 @@ class NftIsolate:
         self.keys = os.environ["NFT_SSH"]
 
     def run(self, verb):
+        # run(): run fixed root helper over ssh — بيشغّل سكربت الروت الثابت عن بُعد
         return subprocess.check_output(
             [
                 "ssh", "-F", "none", "-oBatchMode=yes", "-oStrictHostKeyChecking=yes", "-oConnectTimeout=5",
@@ -209,18 +233,22 @@ class NftIsolate:
         ).strip()
 
     def readback(self):
+        # readback(): query nft state active/clear — بيسأل عن حالة العزل شغّالة ولا لأ
         status = self.run("status")
         if status not in {"active", "clear"}:
             raise RuntimeError("unknown nft state")
         return status == "active"
 
     def precheck(self):
+        # precheck(): fail if table exists — بيوقف لو الجدول موجود خلاص
         if self.readback():
             raise RuntimeError("table exists")
 
     def apply(self):
+        # apply(): apply isolation rules — بيطبّق قواعد العزل
         self.run("apply")
 
     def rollback(self):
+        # rollback(): release rules, confirm — بيفك قواعد العزل ويرجّع الوضع
         self.run("release")
         return not self.readback()

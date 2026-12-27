@@ -19,30 +19,37 @@ TARGETS = {"WS01": dict(asset=ASSET, ip=IP, role="client", criticality_tier=3)}
 
 class Firewall:
     def __init__(self, broken=False):
+        # __init__(): fake firewall starts open — بيبدأ الفايروول المزيّف مفتوح من غير بلوك
         self.target, self.blocked, self.calls, self.broken = IP, False, [], broken
 
     def precheck(self):
+        # precheck(): record the precheck call — بيسجّل إن فيه precheck اتنادى
         self.calls.append("precheck")
 
     def apply(self):
+        # apply(): block unless the fake is broken — بيحط البلوك إلا لو الفايروول المزيّف باظ
         self.calls.append("apply")
         self.blocked = not self.broken
 
     def readback(self):
+        # readback(): report block state, lie if broken — بيرجّع حالة البلوك وبيكدب لو هو باظ
         return True if self.broken else self.blocked
 
     def rollback(self):
+        # rollback(): undo the block — بيشيل البلوك ويرجّع الحال زي الأول
         self.calls.append("rollback")
         self.blocked = False
         return True
 
 
 def context(key):
+    # context(): build a fresh profile lookup — بيبني نتيجة بحث بروفايل طازة للأصل
     return dict(profile=dict(assets[key]), fetched=now(), ms=1)
 
 
 class Containment(unittest.TestCase):
     def setUp(self):
+        # setUp(): wire a temp db and test client — بيجهّز داتابيز مؤقتة وكلاينت للتست
         root = self.enterContext(tempfile.TemporaryDirectory())
         self.db = Store(str(Path(root) / "c.db"))
         self.enterContext(patch.object(web, "db", self.db))
@@ -56,6 +63,7 @@ class Containment(unittest.TestCase):
             self.db.put("live_cases", "case", self.case())
 
     def case(self, state="investigating"):
+        # case(): sample live case row — بيرجّع صف كيس تجريبي للاختبار
         stamp = "2026-01-01T00:00:00Z"
         return dict(
             id="case", state=state, revision=1, title="Failures", explanation="Five failures",
@@ -65,23 +73,28 @@ class Containment(unittest.TestCase):
         )
 
     def post(self, path, actor, **form):
+        # post(): authenticated form POST helper — بيبعت النموذج ببيانات دخول المستخدم المحدد
         form.setdefault("csrf", web.password("csrf" + actor))
         return self.client.post(path, data=form, auth=(actor, web.password(actor))).status_code
 
     def ask(self, actor="analyst", **form):
+        # ask(): request containment with defaults — بيطلب الاحتواء بقيم افتراضية
         return self.post("/incident/case/contain", actor, **dict(dict(revision=1, technique="T1110.001", ttl=30), **form))
 
     def row(self):
+        # row(): first containment record — بيرجّع أول سجل احتواء من الداتابيز
         with self.db.transaction():
             return self.db.all(containment.KIND)[0]
 
     def execute(self, firewall, probe, **kw):
+        # execute(): run the containment flow with a fake clock — بيشغّل خطوات الاحتواء بساعة مزيّفة
         ticks = iter(range(0, 10000, 20))
         containment.run(self.db, self.row(), firewall, probe, kw.pop("lookup", context), containment.inventory(),
                         web.secret, sleep=lambda s: None, clock=kw.pop("clock", None) or (lambda: __import__("time").time() + next(ticks)))
         return self.row()
 
     def test_two_people_then_verified_block_and_rollback(self):
+        # test_two_people_then_verified_block_and_rollback(): two-person block then rollback — بيتأكد إن البلوك محتاج اتنين وبيترجّع بعد كده
         self.assertEqual(self.ask(), 303)
         key = self.row()["id"]
         self.assertEqual(self.post(f"/containment/{key}/approve", "analyst"), 403)
@@ -105,6 +118,7 @@ class Containment(unittest.TestCase):
         self.assertEqual(firewall.calls.count("apply"), 1)
 
     def test_unproven_block_is_rolled_back_and_not_reported(self):
+        # test_unproven_block_is_rolled_back_and_not_reported(): unproven block reverts, nothing sent — بيتأكد إن البلوك غير المثبت بيترجّع ومايتبعتش لبرّه
         for probes in ([(True, True), (True, True), (True, True)], [(True, True), (None, True), (True, True)],
                        [(True, True), (False, False), (True, True)]):
             with self.subTest(probes):
@@ -120,6 +134,7 @@ class Containment(unittest.TestCase):
                     self.assertFalse(self.db.all("outbox"))
 
     def test_refusals_never_touch_the_firewall(self):
+        # test_refusals_never_touch_the_firewall(): refusals skip the firewall — بيتأكد إن الرفض مابيلمسش الفايروول خالص
         self.ask()
         self.post(f"/containment/{self.row()['id']}/approve", "approver")
         firewall = Firewall()
@@ -134,9 +149,11 @@ class Containment(unittest.TestCase):
         self.assertEqual(firewall.calls, [])
 
     def row_in(self):
+        # row_in(): first record inside a transaction — بيرجّع أول سجل جوّه الترانزاكشن
         return self.db.all(containment.KIND)[0]
 
     def test_request_rules(self):
+        # test_request_rules(): validate request constraints and roles — بيتأكد من قواعد طلب الاحتواء والصلاحيات
         self.assertEqual(self.ask(technique="T9999"), 422)
         self.assertEqual(self.ask(ttl=9999), 422)
         self.assertEqual(self.ask(revision=2), 409)
@@ -152,6 +169,7 @@ class Containment(unittest.TestCase):
         self.assertIn("Containment", self.client.get("/incident/case", auth=("analyst", web.password("analyst"))).text)
 
     def test_restart_removes_a_leftover_block(self):
+        # test_restart_removes_a_leftover_block(): recovery clears a stale block — بيتأكد إن إعادة التشغيل بتشيل بلوك قديم ناسي
         self.ask()
         firewall = Firewall()
         firewall.blocked = True
@@ -163,10 +181,12 @@ class Containment(unittest.TestCase):
 
 class BoundedReads(unittest.TestCase):
     def setUp(self):
+        # setUp(): temp store for bounded reads — بيجهّز store مؤقت لاختبارات القراءة المحدودة
         root = self.enterContext(tempfile.TemporaryDirectory())
         self.db = Store(str(Path(root) / "b.db"))
 
     def test_quiet_source_survives_a_busy_one(self):
+        # test_quiet_source_survives_a_busy_one(): a busy feed never buries a quiet one — بيتأكد إن المصدر المزنوق مايدفنش المصدر الهادي
         with self.db.transaction():
             for i in range(50):
                 self.db.put("events", f"f{i}", dict(source="FortiGate", kind="denied", timestamp_utc=f"2026-01-01T00:00:{i:02d}Z"))
@@ -181,6 +201,7 @@ class BoundedReads(unittest.TestCase):
             self.assertIn("events_at", str(plan))
 
     def test_heartbeat(self):
+        # test_heartbeat(): heartbeat auth and schema — بيتأكد من auth و schema نبضة الكولكتور
         beat = dict(received=9, stored=1, out_of_scope=7, rejected=1, dropped=0)
         with patch.object(ingest, "db", self.db), patch.dict(os.environ, SYNTHETIC_LAB="yes", BLUE_SECRET="s"):
             import hmac
@@ -197,6 +218,7 @@ class BoundedReads(unittest.TestCase):
             self.assertEqual(len(self.db.all("quarantine")), 1)
 
     def test_collector_scope(self):
+        # test_collector_scope(): collector keeps only in-scope flows — بيتأكد إن الكولكتور بياخد اللي في النطاق بس
         import importlib.util
 
         spec = importlib.util.spec_from_file_location("collector", "lab/ct/syslog-collector.py")

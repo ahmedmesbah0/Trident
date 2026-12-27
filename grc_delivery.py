@@ -9,6 +9,7 @@ from blue.store import Store
 
 
 def deliver():
+    # deliver(): one-shot outbox send — بيبعت الحوادث المعلّقة للـ GRC مرة واحدة
     url = os.environ["GRC_URL"]
     token = os.environ["GRC_TOKEN"]
     if not url.startswith("https://") or not token or os.environ.get("MODE") != "lab":

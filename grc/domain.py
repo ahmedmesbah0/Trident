@@ -18,6 +18,7 @@ UNITS = {"minutes": 1, "hours": 60, "days": 1440}
 
 
 def to_minutes(value, unit="minutes"):
+    # to_minutes(): convert a value in a unit to minutes — بيحوّل القيمة من وحدتها لدقايق بعد ما يتأكد منها
     if unit not in UNITS:
         raise ValueError("Unknown unit")
     if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
@@ -27,6 +28,7 @@ def to_minutes(value, unit="minutes"):
 
 def validate_bia(mtd, rto, wrt, rpo, rpo_limit):
     """RTO + WRT <= MTD and, independently, RPO <= approved data-loss tolerance (all minutes)."""
+    # validate_bia(): check the two BIA invariants — بيتأكد من معادلة الزمن ومن حدود الـ RPO كل واحدة لوحدها
     for v in (mtd, rto, wrt, rpo, rpo_limit):
         if isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0:
             raise ValueError("BIA values must be non-negative numbers")
@@ -39,6 +41,7 @@ def validate_bia(mtd, rto, wrt, rpo, rpo_limit):
 
 
 def band(score):
+    # band(): map a score to its risk band — بيحوّل الدرجة للباند بتاعها
     for limit, name in BANDS:
         if score <= limit:
             return name
@@ -46,12 +49,14 @@ def band(score):
 
 
 def impact_for(tier):
+    # impact_for(): impact value for a criticality tier — بيرجّع قيمة الأثر حسب درجة أهمية الأصل
     if tier not in IMPACT_BY_TIER:
         raise ValueError("Unknown criticality tier")
     return IMPACT_BY_TIER[tier]
 
 
 def inherent(likelihood, impact):
+    # inherent(): likelihood times impact after validation — بيضرب الاحتمالية في الأثر بعد التأكد من المدخلات
     for v in (likelihood, impact):
         if isinstance(v, bool) or not isinstance(v, int) or not SCALE[0] <= v <= SCALE[1]:
             raise ValueError("Scale values must be integers 1-5")
@@ -59,6 +64,7 @@ def inherent(likelihood, impact):
 
 
 def residual(inherent_score, effectiveness):
+    # residual(): inherent score lowered by control effectiveness — بيقلّل الدرجة الأصلية حسب فاعلية الكنترول
     if isinstance(effectiveness, bool) or not isinstance(effectiveness, (int, float)) or not 0 <= effectiveness <= 1:
         raise ValueError("Effectiveness must be within 0-1")
     return round(inherent_score * (1 - min(effectiveness, MAX_EFFECTIVENESS)), 2)
@@ -66,6 +72,7 @@ def residual(inherent_score, effectiveness):
 
 def assess(tier, likelihood, effectiveness):
     """Everything needed to reproduce a score: inputs, methodology and version travel with the result."""
+    # assess(): full reproducible score with its inputs — بيطلّع النتيجة كاملة مع مدخلاتها والميثودولوجي عشان تتعاد
     impact = impact_for(tier)
     inh = inherent(likelihood, impact)
     res = residual(inh, effectiveness)
@@ -84,6 +91,7 @@ def policy_inputs(baseline_effectiveness, findings, incidents):
     to control effectiveness once (the response capability is demonstrated), capped at 0.9. More incidents
     never make controls look stronger. Unverified claims change nothing.
     """
+    # policy_inputs(): derive likelihood and effectiveness from receipts — بيحدّد الاحتمالية والفاعلية من فايندنجز وحوادث متحقّقة
     likelihood, effectiveness, causes = BASELINE_LIKELIHOOD, baseline_effectiveness, []
     for f in findings:
         if f.get("exploit_status") != "verified":
@@ -107,6 +115,7 @@ def optimize(risks, safeguards, budget):
     safeguards: [{id, cost, effectiveness, roles ('*' or list), requires: [ids], excludes: [ids]}]
     Objective: maximise total residual-risk reduction. Ties: lower cost, then lexicographic ids.
     """
+    # optimize(): exact budget-constrained safeguard selection — بيختار أحسن توليفة ضوابط في حدود الميزانية بالتعداد الكامل
     if budget < 0:
         raise ValueError("Budget must be non-negative")
     if len(safeguards) > 16:
@@ -115,6 +124,7 @@ def optimize(risks, safeguards, budget):
     base = sum(assess(r["tier"], r["likelihood"], r["effectiveness"])["residual"] for r in risks)
 
     def total(chosen):
+        # total(): total residual risk for a chosen set — بيحسب إجمالي الخطر المتبقّي لتوليفة ضوابط
         out = 0.0
         for r in risks:
             keep = 1 - r["effectiveness"]
@@ -127,6 +137,7 @@ def optimize(risks, safeguards, budget):
         return out
 
     def feasible(chosen):
+        # feasible(): check budget, requires and excludes — بيتأكد إن التوليفة في الميزانية وشروط الاعتمادية متظبطة
         picked = set(chosen)
         if sum(by_id[i]["cost"] for i in chosen) > budget:
             return False
@@ -158,6 +169,7 @@ def optimize(risks, safeguards, budget):
 
 
 def recovery_options(mtd, rpo_limit, strategies, wrt=DEFAULT_WRT_MIN):
+    # recovery_options(): test each strategy against the BIA — بيختبر كل استراتيجية تعافي ويطلّع الأرخص اللي تنفع
     rows = []
     for s in strategies:
         check = validate_bia(mtd, s["rto"], wrt, s["rpo"], rpo_limit)
@@ -168,6 +180,7 @@ def recovery_options(mtd, rpo_limit, strategies, wrt=DEFAULT_WRT_MIN):
 
 def aar_draft(incident, finding=None):
     """Facts only, copied from the Blue record. Lessons and policy changes are left for the reviewer."""
+    # aar_draft(): facts-only AAR draft from a Blue record — بيجهّز مسودة مراجعة بالحقائق بس من سجل بلو
     steps = [("Started", incident.get("started_at")), ("Detected", incident.get("detected_at")),
              ("Contained", incident.get("contained_at")), ("Recovered", incident.get("recovered_at"))]
     return dict(

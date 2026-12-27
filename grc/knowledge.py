@@ -52,10 +52,12 @@ who whom whose what which when where why how if then than so not no there here t
 
 
 def tokens(text):
+    # tokens(): split into words — بيقسّم النص لكلمات ويشيل كلمات الوقف والحروف القصيرة
     return [t for t in re.findall(r"[a-z0-9]+", text.lower()) if t not in STOP and len(t) > 1]
 
 
 def tag_facets(text):
+    # tag_facets(): tag topics — بيعلّم البند بالمواضيع اللي فيه حسب كلمات مفتاحية
     low = text.lower()
     found = {f for f, words in FACETS.items() if any(w in low for w in words)}
     if "breach" in low and not re.search(r"notif|report|inform", low):
@@ -69,6 +71,7 @@ _UNIT_DAYS = {"day": 1, "days": 1, "week": 7, "weeks": 7, "month": 30, "months":
 
 def extract_params(text):
     """Numeric obligations found in clause text as {key: [operator, value]}."""
+    # extract_params(): numeric obligations — بيطلّع الأرقام الملزمة زي مهلة الإبلاغ ومدة الحفظ
     low = text.lower()
     out = {}
     m = re.search(r"within\s+(\d+)\s*(hours?|days?)", low)
@@ -86,6 +89,7 @@ def extract_params(text):
 
 
 def direction_of(text):
+    # direction_of(): retain or delete — بيحدّد البند عايز يحتفظ بالداتا ولا يمسحها
     low = text.lower()
     if re.search(r"erase|erasure|delete|no longer than|no longer necessary|storage limitation", low):
         return "delete"
@@ -96,6 +100,7 @@ def direction_of(text):
 
 def check_param(requirement, actual):
     """Return 'met', 'gap' or 'unmeasured'."""
+    # check_param(): compare value — بيقارن القيمة بالمطلوب ويقول متحقّق ولا فيه فجوة
     if actual is None:
         return "unmeasured"
     op, want = requirement
@@ -110,6 +115,7 @@ def check_param(requirement, actual):
 
 def bm25(query, docs, k1=1.5, b=0.75):
     """docs: {id: text}. Returns [(id, score)] best first, zero scores dropped."""
+    # bm25(): keyword ranking — بيرتّب المستندات حسب صلة الكلمات بالبحث
     q = tokens(query)
     toks = {i: tokens(t) for i, t in docs.items()}
     if not q or not toks:
@@ -133,6 +139,7 @@ def bm25(query, docs, k1=1.5, b=0.75):
 # ---- document parsing -------------------------------------------------------------------------------------------------
 
 def _pdf_string(raw):
+    # _pdf_string(): decode PDF string — بيفك ترميز النص السداسي أو المحارف الخاصة
     if raw.startswith(b"<"):
         h = re.sub(rb"\s", b"", raw[1:-1])
         h += b"0" * (len(h) % 2)
@@ -148,6 +155,7 @@ def pdf_pages(data):
 
     Uses pypdf when installed. Object streams, scanned pages and CID fonts are not supported and raise ValueError.
     """
+    # pdf_pages(): extract text — بيطلّع نص صفحات الـ PDF البسيطة
     pages = []
     try:
         from pypdf import PdfReader
@@ -163,6 +171,7 @@ def pdf_pages(data):
         raise ValueError("PDF uses compressed object streams. Upload the text version of the document")
 
     def stream(obj):
+        # stream(): get stream bytes — بيستخرج البيانات وبيفك ضغطها لو مضغوطة بالطريقة المدعومة
         m = re.search(rb"stream\r?\n(.*?)\r?\nendstream", obj, re.S)
         if not m:
             return b""
@@ -212,6 +221,7 @@ _NORMATIVE = re.compile(r"\b(shall|must|is required|are required|should|is prohi
 
 def split_clauses(pages):
     """pages: list of text. Returns clauses with article citation and page, in document order."""
+    # split_clauses(): parse clauses — بيقسّم النص لبنود كل واحد بعنوانه ورقم مادته
     clauses, cur = [], None
     for pno, page in enumerate(pages, 1):
         for line in page.splitlines():
@@ -238,6 +248,7 @@ def split_clauses(pages):
 
 def docx_pages(data):
     """Paragraph text of a Word file. Word stores no page numbers, so only explicit page breaks split pages."""
+    # docx_pages(): read DOCX — بيقرا فقرات ملف الـ Word ويقسّمها صفحات عند فواصل الصفحة
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             info = z.getinfo("word/document.xml")
@@ -262,6 +273,7 @@ def docx_pages(data):
 
 
 def read_document(name, content_b64):
+    # read_document(): dispatch by type — بيعرف نوع الملف ويبعته للقارئ المناسب
     data = base64.b64decode(content_b64, validate=True)
     if len(data) > 5_000_000:
         raise ValueError("Document is larger than 5 MB")
@@ -279,6 +291,7 @@ def read_document(name, content_b64):
 # ---- seed knowledge base ----------------------------------------------------------------------------------------------
 
 def C(fw, ref, title, text, facets, params=None, direction=None, status="curated summary"):
+    # C(): seed clause — بيبني بند جاهز في قاعدة المعرفة بكل بياناته
     return dict(id=f"{fw}:{ref}", fw=fw, ref=ref, title=title, text=text, facets=facets, params=params or {}, direction=direction,
                 page=None, source="seed", citation=f"{FRAMEWORKS[fw]}, {ref}", citation_status=status)
 
@@ -395,6 +408,7 @@ CWE_FACETS = {"CWE-79": ["secure_development", "vulnerability_mgmt"], "CWE-89": 
 
 
 def finding_facets(cwe):
+    # finding_facets(): map CWE — بيرجّع مواضيع الأمان اللي الـ CWE بتاع الثغرة بيخصها
     return CWE_FACETS.get((cwe or "").upper(), ["vulnerability_mgmt"])
 
 
@@ -403,6 +417,7 @@ def finding_facets(cwe):
 def propose(new, existing):
     """Propose mappings from clause `new` to clauses in other frameworks. The reasons are shared obligations and
     parameter differences. BM25 only orders candidates. Equivalent is never proposed automatically."""
+    # propose(): propose mappings — بيقترح روابط بين البنود من المواضيع والأرقام المشتركة
     out = []
     docs = {c["id"]: c["title"] + " " + c["text"] for c in existing if c["fw"] != new["fw"]}
     rank = dict(bm25(new["title"] + " " + new["text"], docs))
@@ -441,6 +456,7 @@ def propose(new, existing):
 
 def conflicts(clauses):
     """Pairs of clauses from different frameworks that share the retention topic but pull in opposite directions."""
+    # conflicts(): retention clashes — بيلاقي البنود اللي تتعارض في الاحتفاظ ضد المسح
     keep = [c for c in clauses if c.get("direction") == "retain" and "retention" in c["facets"]]
     drop = [c for c in clauses if c.get("direction") == "delete" and "retention" in c["facets"]]
     return [dict(a=a["id"], b=b["id"], topic="retention") for a in keep for b in drop if a["fw"] != b["fw"]]
@@ -449,6 +465,7 @@ def conflicts(clauses):
 # ---- gap and drift ---------------------------------------------------------------------------------------------------------
 
 def related(clause_id, mappings):
+    # related(): linked clauses — بيجمّع البنود المرتبطة ببند معيّن من الروابط المؤكدة
     out = set()
     for m in mappings:
         if m["status"] == "rejected" or m["relation"] == "Framework-Specific" or not m["b"] or (m.get("origin") == AI_ORIGIN and m["status"] != "confirmed"):
@@ -461,6 +478,7 @@ def related(clause_id, mappings):
 
 
 def related_all(ids, mappings):
+    # related_all(): union links — بيجمّع كل البنود المرتبطة بمجموعة بنود مع بعض
     out = set()
     for i in ids:
         out |= related(i, mappings)
@@ -468,6 +486,7 @@ def related_all(ids, mappings):
 
 
 def gaps(controls, clauses, mappings):
+    # gaps(): coverage gaps — بيقارن الضوابط بالبنود ويطلّع الفجوات والتغطية
     by_id = {c["id"]: c for c in clauses}
     found, covered = [], {}
     for ctl in controls:
@@ -497,6 +516,7 @@ def gaps(controls, clauses, mappings):
 
 def drift(findings, controls, clauses):
     """findings: [{finding_id, asset, cwe}]. A verified exploit against a facet a control claims to satisfy is drift."""
+    # drift(): control drift — بيلاقي استغلال ناجح في مجال ضابط بيدّعي إنه يغطيه
     by_id = {c["id"]: c for c in clauses}
     out = []
     for f in findings:
@@ -532,6 +552,7 @@ SOP = {
 
 def policy_set(control, clauses, topic=None):
     """Executive policy -> control standard -> SOP, each citing the clauses it comes from. Deterministic template."""
+    # policy_set(): policy tiers — بيولّد سياسة ومعيار وإجراء من قالب ثابت بالاستشهادات
     by_id = {c["id"]: c for c in clauses}
     used = [by_id[c] for c in control["implements"] if c in by_id]
     cites = [c["id"] for c in used]
@@ -564,6 +585,7 @@ def policy_set(control, clauses, topic=None):
 
 def model_gaps(m):
     """Governance gaps derived from stated fields only."""
+    # model_gaps(): governance gaps — بيطلّع فجوات حوكمة الموديل من الحقول المكتوبة بس
     g = []
     if m["pii_leaves_boundary"]:
         g.append("Personal data leaves the lab boundary: PDPL/GDPR transfer and lawful-basis review required")

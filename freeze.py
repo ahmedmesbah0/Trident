@@ -7,6 +7,7 @@ out.mkdir(exist_ok=True)
 
 
 def schema(x):
+    # schema(): example -> JSON Schema — بيبني سكيمة من مثال بشكل متكرّر
     if isinstance(x, dict):
         return dict(
             type="object",
@@ -36,6 +37,7 @@ for k in "finding_id approval_id contained_at recovered_at mttc_sec mttr_sec sta
 
 
 def write(k, d):
+    # write(): write a contract file — بيكتب ملف العقد بالصيغة المتفق عليها
     (out / (k + ".json")).write_text(json.dumps(d, indent=2) + "\n")
 
 

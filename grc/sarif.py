@@ -10,11 +10,13 @@ FIELDS = ("exercise_run_id", "target_asset", "mitre_technique_id", "cwe_id", "st
 
 
 def is_sarif(doc):
+    # is_sarif(): guess whether a document is a SARIF log — بيخمّن لو المستند SARIF من المفاتيح بتاعته
     return isinstance(doc, dict) and ("runs" in doc or "$schema" in doc and "sarif" in str(doc["$schema"]).lower())
 
 
 def convert(doc):
     """Return a list of finding payloads for the JSON contract. Raises ValueError with a safe message."""
+    # convert(): turn a SARIF log into finding payloads — بيحوّل لوج الـ SARIF لفايندنجز وبيرفض أي نتيجة ناقصة دليل
     if not isinstance(doc, dict) or doc.get("version") != "2.1.0":
         raise ValueError("SARIF version must be 2.1.0")
     runs = doc.get("runs")

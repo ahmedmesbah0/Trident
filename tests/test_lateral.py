@@ -18,6 +18,7 @@ NOW = datetime.now(timezone.utc)
 
 class Graph(unittest.TestCase):
     def setUp(self):
+        # setUp(): temp graph db with an asset map — بيجهّز داتابيز جراف مؤقتة وخريطة أصول
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.enterContext(patch.dict(os.environ, ASSET_MAP=MAP))
@@ -25,6 +26,7 @@ class Graph(unittest.TestCase):
         self.n = 0
 
     def go(self, who, src, dst, minute, **more):
+        # go(): record one remote log-on and observe it — بيسجّل تسجيل دخول عن بُعد ويعديه على الجراف
         self.n += 1
         e = dict(dict(event_id=f"e{self.n}", source="Linux auth", vendor="Linux auth", kind="remote", user=who, src_ip=HOSTS.get(src, src),
                       device=dst, timestamp_utc=(NOW + timedelta(minutes=minute)).isoformat().replace("+00:00", "Z"), criticality_tier=3), **more)
@@ -33,10 +35,12 @@ class Graph(unittest.TestCase):
             return lateral.observe(self.db, e)
 
     def case(self, key):
+        # case(): fetch a live case by key — بيجيب كيس بالمفتاح من الداتابيز
         with self.db.transaction():
             return self.db.get("live_cases", key)
 
     def test_chain_opens_one_explained_case(self):
+        # test_chain_opens_one_explained_case(): a chain opens one explained case — بيتأكد إن السلسلة بتفتح كيس واحد مشروح
         self.assertIsNone(self.go("Zoe", "WS01", "LIN02", 0))
         key = self.go("zoe", "LIN02", "LIN01", 1)
         case = self.case(key)
@@ -49,6 +53,7 @@ class Graph(unittest.TestCase):
         self.assertEqual((self.case(key)["revision"], self.case(key)["count"]), (2, 3))  # the repeated path changes nothing
 
     def test_wide_movement_and_order(self):
+        # test_wide_movement_and_order(): order matters for a chain — بيتأكد إن ترتيب القفزات لازم للسلسلة
         self.assertIsNone(self.go("zoe", "WS01", "DC01", 0))
         self.assertIsNone(self.go("zoe", "WS01", "LIN02", 1))
         self.assertTrue(self.go("zoe", "WS01", "LIN01", 2))
@@ -58,6 +63,7 @@ class Graph(unittest.TestCase):
         self.assertEqual(len(lateral.longest([line("WS01", "DC01", 0), line("DC01", "WS01", 1)])), 2)
 
     def test_known_paths_stay_quiet(self):
+        # test_known_paths_stay_quiet(): learned paths raise no case — بيتأكد إن المسارات المعروفة مابتفتحش كيس
         for m, (s, d) in enumerate([("WS01", "LIN02"), ("LIN02", "LIN01"), ("WS01", "DC01")]):
             self.assertIsNone(self.go("adam", s, d, m * 20))
         for m in range(3):
@@ -68,6 +74,7 @@ class Graph(unittest.TestCase):
         self.assertIsNone(self.go("mona", "LIN02", "LIN01", 111))
 
     def test_attack_is_not_learned_until_a_person_says_so(self):
+        # test_attack_is_not_learned_until_a_person_says_so(): learning needs a human benign call — بيتأكد إن النظام مايتعلّمش الهجمة غير لما حد يقول إنها سليمة
         self.go("zoe", "WS01", "LIN02", 0)
         first = self.go("zoe", "LIN02", "LIN01", 1)
         self.go("zoe", "WS01", "LIN02", 60)
@@ -80,6 +87,7 @@ class Graph(unittest.TestCase):
         self.assertIsNone(self.go("zoe", "LIN02", "LIN01", 63))
 
     def test_learns_from_stored_events_and_ignores_the_rest(self):
+        # test_learns_from_stored_events_and_ignores_the_rest(): learn from stored, ignore noise — بيتأكد إنه بيتعلّم من المخزّن ويتجاهل الباقي
         with self.db.transaction():
             old = dict(event_id="old", source="Windows Security", kind="session", user="svc", src_ip="10.1.0.9", device="DC01",
                        timestamp_utc=(NOW - timedelta(days=1)).isoformat().replace("+00:00", "Z"))

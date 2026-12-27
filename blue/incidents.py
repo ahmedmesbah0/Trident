@@ -9,6 +9,7 @@ from .profiles import contract
 
 
 def timing(p):
+    # timing(): MTTD / MTTC / MTTR in seconds — بيحسب أزمنة الاكتشاف والاحتواء والتعافي بالثواني
     times = [
         instant(p[k]) if p[k] is not None else None
         for k in ("started_at", "detected_at", "contained_at", "recovered_at")
@@ -27,10 +28,12 @@ def timing(p):
 
 
 def key(p):
+    # key(): incident id joined with revision — بيركّب مفتاح من رقم الحادثة ورقم المراجعة
     return p["incident_id"] + ":" + str(p["revision"])
 
 
 def accept(db, p, receiver=False):
+    # accept(): validate then store the incident — بيتأكد من الحادثة وبيخزّنها وبيحط نسخة في الأوت بوكس
     try:
         validate(p, contract("incident"))
         if any(p[k] != v for k, v in timing(p).items()):
@@ -47,6 +50,7 @@ def accept(db, p, receiver=False):
 
 
 def links(db, p):
+    # links(): a real finding backs this incident — بيتأكد إن الحادثة متربطة بفَيندينج موجود فعلاً
     f = db.get("findings", p["finding_id"])
     return bool(
         f
@@ -60,6 +64,7 @@ def links(db, p):
 
 
 def flush(db, client=None, clock=time.time):
+    # flush(): deliver pending outbox with backoff — بيبعت رسايل الأوت بوكس المعلّقة وبيعيد المحاولة بتأخير
     for o in db.all("outbox"):
         if o["state"] != "pending" or o["next"] > clock():
             continue
@@ -88,6 +93,7 @@ def flush(db, client=None, clock=time.time):
 
 
 def mitigation(original, retest):
+    # mitigation(): verified only if the retest is clean — بيقول اتصلّح ولا لأ حسب نتيجة إعادة الاختبار
     return (
         "verified"
         if original.get("verified_poc")

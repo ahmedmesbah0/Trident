@@ -18,14 +18,17 @@ FORTIGATE_KEEP = (
 
 
 def fields(line):
+    # fields(): split key=value tokens — بيقسّم السطر لمفتاح وقيمة في ديكشنري
     return dict(t.split("=", 1) for t in shlex.split(line) if "=" in t)
 
 
 def address(value):
+    # address(): normalize ip or None — بيرجّع الـ IP متظبّط أو None لو فاضي
     return str(ipaddress.ip_address(value)) if value else None
 
 
 def fortigate(line):
+    # fortigate(): parse FortiGate syslog — بيفك لوج الفورتي جيت ويسيب الحقول المسموحة بس
     f = fields(re.sub(r"^<\d+>", "", line))
     if not f["devid"]:
         raise ValueError("device")
@@ -80,6 +83,7 @@ def fortigate(line):
 
 def resolver(header, body, line):
     """A query in the log of the firewall's own resolver, Unbound. None for every other line of that program."""
+    # resolver(): Unbound DNS query line — بيطلّع استعلام DNS من لوج الريزولفر
     q = re.match(r"\[\d+:\d+\] (?:info|query): (\S+) (\S+) ([A-Z0-9]+) IN$", body.strip())
     if not q or "." not in q[2].rstrip("."):
         return None
@@ -106,6 +110,7 @@ def resolver(header, body, line):
 
 def neighbour(header, body, line):
     """The firewall kernel saw an IP address answer from another hardware address. None for every other kernel line."""
+    # neighbour(): kernel ARP move line — بيمسك في جدول الـ ARP لما عنوان اتنقل لهاردوير تاني
     moved = re.search(r"arp: (\d+\.\d+\.\d+\.\d+) moved from [0-9a-f:]{17} to [0-9a-f:]{17} on ", body)
     if not moved:
         return None
@@ -127,6 +132,7 @@ RESOLVER = "10.41.20.1"  # the lab side of OPNsense
 
 def opnsense(line):
     """One event, or None for a line that is valid but not about a lab host."""
+    # opnsense(): route an OPNsense line — بيوزّع سطر الـ OPNsense على البارسر المناسب
     # RFC5424 with explicit time zone. Never infer a missing year.
     header = re.match(
         r"^<\d+>1 (\S+) (\S+) (\S+) \S+ \S+ (?:-|(?:\[[^\]]*\])+)\s+", line

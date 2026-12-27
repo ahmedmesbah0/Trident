@@ -13,6 +13,7 @@ from .store import now
 
 
 def text(moment):
+    # text(): ISO timestamp with a Z suffix — بيحوّل الوقت لنص ISO وبيحط Z مكان الأوفست
     return moment.isoformat().replace("+00:00", "Z")
 
 
@@ -23,6 +24,7 @@ TOGETHER = dict.fromkeys(("FortiGate", "OPNsense"), ("FortiGate", "OPNsense"))
 
 
 def totals(group):
+    # totals(): count events by kind — بيعدّ الأحداث ويقسمها فشل وحظر وجلسات
     return dict(
         events=len(group),
         failures=sum(e["kind"] == "failure" for e in group),
@@ -35,6 +37,7 @@ def merged(db, rule, group):
     """Add a new match to the unresolved case of the same rule, device, user and source address. True when one exists.
 
     One attack makes many matches: every root command after a cron change is one. An analyst needs one case."""
+    # merged(): fold a new match into an open case — بيلزق الماتش الجديد في كيس مفتوح لنفس القاعدة والجهاز
     last = group[-1]
     for case in db.all("live_cases"):
         end = case["evidence"][-1]
@@ -65,6 +68,7 @@ def merged(db, rule, group):
 
 
 def detect(db, event):
+    # detect(): window the feeds, run rules, open a case — بيجمع نافذة الأحداث ويشغّل القواعد ويفتح كيس
     # Correlation needs at most a 60 s burst plus a 10 minute follow-up.
     at = instant(event["timestamp_utc"])
     # Read only that window of the feeds a rule can join. With a feed name the database uses its index,

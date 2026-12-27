@@ -18,36 +18,44 @@ VALUE4 = {1: 4, 2: 3, 3: 2, 4: 1}  # criticality tier -> value on a 1-4 scale
 
 def reduced(likelihood, effectiveness):
     """Control effectiveness lowers likelihood. Rounded up, so a control never looks better than it is."""
+    # reduced(): control effectiveness lowers likelihood — بيقلّل الاحتمالية حسب قوة الكنترول وبيقرّب لفوق
     left = 1 - min(effectiveness, domain.MAX_EFFECTIVENESS)
     return max(1, math.ceil(round(likelihood * left, 6)))
 
 
 def _cut(score, limits):
+    # _cut(): pick a band from thresholds — بيختار الباند حسب عدد الحدود اللي الدرجة عدّتها
     return BAND[sum(score > limit for limit in limits)]
 
 
 def _nist(tier, likelihood, effectiveness, p):
+    # _nist(): NIST 800-30 style likelihood x impact — بيحسب الدرجة بطريقة NIST قبل وبعد الكنترول
     impact = domain.impact_for(tier)
     def one(e):
+        # one(): score for one effectiveness value — بيطلّع الدرجة والباند لقيمة كنترول واحدة
         score = round(likelihood * impact * (1 - min(e, domain.MAX_EFFECTIVENESS)), 2)
         return score, _cut(score, p["bands"]), f"{likelihood} x {impact} x (1 - {e})"
     return one(0), one(effectiveness)
 
 
 def _iso27005(tier, likelihood, effectiveness, p):
+    # _iso27005(): ISO 27005 style additive score — بيجمع قيمة الأصل والتهديد وسهولة الاستغلال
     value, threat = VALUE4[tier], (likelihood - 1) // 2
     def one(e):
+        # one(): add asset value, threat and ease — بيجمع التلاتة ويطلّع الباند
         ease = 2 if e < 0.34 else 1 if e < 0.67 else 0
         return value + threat + ease, _cut(value + threat + ease, p["bands"]), f"asset value {value} + threat {threat} + ease of exploitation {ease}"
     return one(0), one(effectiveness)
 
 
 def _octave(tier, likelihood, effectiveness, p):
+    # _octave(): OCTAVE Allegro style relative risk — بيحسب الخطر النسبي وبيختار المجموعة المناسبة
     level = {1: 3, 2: 3, 3: 2, 4: 1}[tier]
     score = sum(rank * level for rank in p["ranking"].values())
     row = 2 if score >= 30 else 1 if score >= 16 else 0
     pools = (("4", "3", "3"), ("3", "2", "2"), ("2", "2", "1"))  # score row, probability column low..high
     def one(e):
+        # one(): map probability column to a pool — بيحوّل الاحتمالية لعمود وبيجيب الدرجة
         l = reduced(likelihood, e)
         column = 2 if l >= 4 else 1 if l == 3 else 0
         pool = pools[row][column]
@@ -56,8 +64,10 @@ def _octave(tier, likelihood, effectiveness, p):
 
 
 def _cramm(tier, likelihood, effectiveness, p):
+    # _cramm(): CRAMM style asset x threat x vulnerability — بيحسب الدرجة على مقياس من واحد لسبعة
     value = {1: 10, 2: 7, 3: 4, 4: 2}[tier]
     def one(e):
+        # one(): scale asset, threat and vulnerability — بيطلّع درجة متدرّجة لقيمة كنترول
         vulnerability = 3 if e < 0.34 else 2 if e < 0.67 else 1
         score = max(1, math.ceil(7 * value * likelihood * vulnerability / 150))
         return score, _cut(score, p["bands"]), f"ceil(7 x asset {value} x threat {likelihood} x vulnerability {vulnerability} / 150)"
@@ -65,16 +75,20 @@ def _cramm(tier, likelihood, effectiveness, p):
 
 
 def _ebios(tier, likelihood, effectiveness, p):
+    # _ebios(): EBIOS style severity x likelihood — بيضرب الخطورة في الاحتمالية
     severity = VALUE4[tier]
     def one(e):
+        # one(): severity times reduced likelihood — بيحسب الناتج لقيمة كنترول واحدة
         v = max(1, reduced(likelihood, e) - 1)
         return severity * v, _cut(severity * v, p["bands"]), f"severity {severity} x likelihood {v}"
     return one(0), one(effectiveness)
 
 
 def _mehari(tier, likelihood, effectiveness, p):
+    # _mehari(): MEHARI style seriousness matrix — بيقرا الخطورة من مصفوفة أثر × احتمالية
     impact = VALUE4[tier]
     def one(e):
+        # one(): read seriousness from the matrix — بيجيب الدرجة من خانة المصفوفة
         potential = max(1, reduced(likelihood, e) - 1)
         s = p["matrix"][impact - 1][potential - 1]
         return s, BAND[s - 1], f"seriousness matrix [impact {impact}][potentiality {potential}]"
@@ -101,6 +115,7 @@ METHODS = {
 
 def check_params(method, params):
     """Analysts may tune weights, never the shape. Returns the full parameter set or raises ValueError."""
+    # check_params(): validate tuned params against the method — بيتأكد إن الباراميترات اللي اتغيّرت شكلها صح
     if method not in METHODS:
         raise ValueError("Unknown methodology")
     out = dict(METHODS[method]["params"])
@@ -123,6 +138,7 @@ def check_params(method, params):
 
 
 def score(method, tier, likelihood, effectiveness, params=None):
+    # score(): run one methodology and return a full result — بيشغّل الميثودولوجي ويرجّع النتيجة كاملة
     domain.inherent(likelihood, domain.impact_for(tier))  # shared input validation
     domain.residual(1, effectiveness)
     m, p = METHODS.get(method), check_params(method, params)
@@ -165,6 +181,7 @@ WHY = {
 
 def graph(assets):
     """Edges from published dependencies plus one stated assumption: every host needs the gateway to be reachable."""
+    # graph(): build dependency edges between assets — بيبني خطوط الاعتمادية بين الأصول
     by_role = {}
     for key, a in assets.items():
         by_role.setdefault(a["role"], []).append(key)
@@ -179,10 +196,12 @@ def graph(assets):
 
 def cycles(edges):
     """Nodes that take part in a dependency cycle. Policy: cycles are reported, never silently accepted."""
+    # cycles(): find nodes inside a dependency cycle — بيلاقي العقد اللي واقعة في دورة اعتمادية
     out = {}
     for e in edges:
         out.setdefault(e["source"], set()).add(e["target"])
     def reach(start):
+        # reach(): nodes reachable from a start node — بيجمع كل العقد اللي ممكن توصلها من البداية
         seen, stack = set(), list(out.get(start, ()))
         while stack:
             n = stack.pop()
@@ -195,6 +214,7 @@ def cycles(edges):
 
 def single_points(assets, edges):
     """An asset is a SPOF when others need it, directly or not, and no second asset offers the same role."""
+    # single_points(): find single points of failure — بيلاقي الأصول اللي لو وقعت توقّف غيرها
     needed = {}
     for e in edges:
         needed.setdefault(e["target"], set()).add(e["source"])
@@ -217,6 +237,7 @@ def single_points(assets, edges):
 
 def threats(assets, findings=()):
     """STRIDE proposals. A category claimed by a verified Red finding is marked as evidenced, the rest are hypotheses."""
+    # threats(): propose STRIDE threats per asset — بيقترح تهديدات STRIDE لكل أصل حسب دوره
     seen = {}
     for f in findings:
         if f.get("exploit_status") == "verified":
@@ -266,6 +287,7 @@ MUST = {
 
 
 def sentences(pages):
+    # sentences(): split pages into numbered sentences — بيقطّع الصفحات لجمل مرقّمة
     for number, page in enumerate(pages, 1):
         for s in re.split(r"(?<=[.;!?])\s+(?=[A-Z0-9(])|\n{2,}", page):
             s = " ".join(s.split())
@@ -274,12 +296,14 @@ def sentences(pages):
 
 
 def _duration(text, words):
+    # _duration(): read a duration near keywords as minutes — بيطلّع المدة جنب الكلمات ويحوّلها دقايق
     m = re.search(r"(?:" + words + r")[^.]{0,60}?(\d+(?:\.\d+)?)\s*(minute|hour|day)", text, re.I)
     return float(m.group(1)) * {"minute": 1, "hour": 60, "day": 1440}[m.group(2).lower()] if m else None
 
 
 def audit_sla(pages, asset=None):
     """Flags for a human reviewer. Quotes the text and never says a clause is legally void."""
+    # audit_sla(): flag weak and missing SLA clauses — بيحدد البنود الضعيفة والناقصة في اتفاقية الخدمة
     flags, whole = [], "\n".join(pages)
     if not whole.strip():
         raise ValueError("The document has no text")
@@ -313,6 +337,7 @@ def audit_sla(pages, asset=None):
 
 def recommend_site(asset, strategies, budget):
     """Cheapest strategy that satisfies both BIA rules inside the budget, with the reason when none does."""
+    # recommend_site(): pick the cheapest recovery site that fits — بيختار أرخص موقع تعافي يعدّي شروط الـ BIA والميزانية
     table, cheapest = domain.recovery_options(asset["mtd_minutes"], asset["rpo_minutes"], strategies)
     fits = [r for r in table if r["meets"] and r["cost"] <= budget]
     if fits:
@@ -344,6 +369,7 @@ DUTIES = [
 
 
 def parse_utc(value):
+    # parse_utc(): parse an ISO time into UTC — بيشترط تحديد المنطقة الزمنية وبيحوّل الوقت للتوقيت العالمي
     moment = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
     if not moment.tzinfo:
         raise ValueError("A time zone is required")
@@ -352,6 +378,7 @@ def parse_utc(value):
 
 def add_working_days(start, days):
     """Egyptian working week, Friday and Saturday off. Public holidays are not known here and only make the date earlier."""
+    # add_working_days(): add Egyptian working days — بيزوّد أيام شغل بالأسبوع المصري من غير الجمعة والسبت
     moment = start
     while days:
         moment += timedelta(days=1)
@@ -361,6 +388,7 @@ def add_working_days(start, days):
 
 def breach_clock(aware_at, regimes, sent, now):
     """Live state of every duty. `sent` maps duty id to the recorded time of the notice."""
+    # breach_clock(): live state of each notification duty — بيحسب حالة كل واجب إخطار ووقته المتبقّي
     aware, now, out = parse_utc(aware_at), parse_utc(now), []
     for d in DUTIES:
         if d["regime"] not in regimes:
@@ -383,6 +411,7 @@ def breach_clock(aware_at, regimes, sent, now):
 
 def escalation(tier, clock):
     """Level 1 technical, 2 management, 3 executive. Rises with asset criticality and with the clock."""
+    # escalation(): choose the CSIRT escalation level — بيحدّد مستوى التصعيد حسب أهمية الأصل والساعة
     states = {c["state"] for c in clock}
     if "Overdue" in states or tier == 1:
         return 3
@@ -390,6 +419,7 @@ def escalation(tier, clock):
 
 
 def breach_draft(case, incident, asset, clock):
+    # breach_draft(): build the unsent breach notice draft — بيجهّز مسودة إخطار الخرق من غير ما يبعتها
     lines = [f"DRAFT - NOT SENT. Personal data breach notice for: {', '.join(c['to'] for c in clock)}",
              f"Affected system: {asset['hostname']} (criticality tier {asset['criticality_tier']})",
              f"We became aware at: {case['aware_at']}",
@@ -419,6 +449,7 @@ LATE = {"mttd_sec": ("C-MON", "Detection was slower than the target. Review rule
 
 
 def score_aar(incident, tier, finding=None):
+    # score_aar(): grade response metrics and advise controls — بيقيّم زمن الاستجابة ويقترح كنترولات
     levels, advice = [], []
     for key, target in TARGETS[tier].items():
         value = incident.get(key)
@@ -439,8 +470,10 @@ def score_aar(incident, tier, finding=None):
 
 def timeline(asset, findings, incidents, history, treatments):
     """One ordered trace for an asset (E07-01). Each step states where it came from."""
+    # timeline(): merge all sources into one ordered trace — بيجمّع كل المصادر في خط زمني مرتّب للأصل
     rows = []
     def add(at, step, text, origin, ref):
+        # add(): append one timeline row if it has a time — بيضيف سطر للخط الزمني لو ليه وقت
         if at:
             rows.append(dict(at=parse_utc(at).isoformat(), step=step, text=text, origin=origin, ref=ref))
     for f in findings:

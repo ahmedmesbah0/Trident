@@ -19,6 +19,7 @@ STOP = set("a an and are as at by for from his in is it not of on or so that the
 
 
 def words(text):
+    # words(): tokenize lowercased text minus stopwords — بيقطّع النص لكلمات ويشيل الحشو
     return [w for w in re.findall(r"[a-z0-9]+(?:-[a-z]+)?", text.lower()) if w not in STOP]
 
 
@@ -27,6 +28,7 @@ LENGTH = sum(d.total() for d in DOCS) / len(DOCS)
 
 
 def bm25(query, doc):
+    # bm25(): BM25 relevance score of a doc for a query — بيحسب درجة تطابق النوتة مع الاستعلام
     score = 0
     for w in set(query):
         n = sum(w in d for d in DOCS)
@@ -38,6 +40,7 @@ def bm25(query, doc):
 def search(technique, counts):
     """The notes of one technique, best match first. Without a known technique the counts are the query, and the technique
     that fits best is returned as a possible one."""
+    # search(): rank technique notes, or guess a technique from counts — بيرتب نوتات التقنية أو يخمّنها من الأرقام
     query = [w for name, n in zip(COUNTS, counts) if n for w in words(MEANING.get(name, ""))]
     scored = [dict(n, score=round(bm25(query, d), 2), possible=technique not in KNOWN) for n, d in zip(NOTES, DOCS)]
     if technique not in KNOWN:
@@ -52,6 +55,7 @@ def search(technique, counts):
 
 def subject(case):
     """What the search and the broker may know about a case."""
+    # subject(): technique, asset tier and counts the AI may see — بيطلع اللي مسموح للذكاء الاصطناعي يعرفه عن الحالة
     tiers = [e["criticality_tier"] for e in case["evidence"] if e.get("criticality_tier") in TIERS]
     return dict(
         technique=case.get("technique") if case.get("technique") in KNOWN else "unknown",
@@ -62,5 +66,6 @@ def subject(case):
 
 def brief(case):
     """Shown on every case page, without any AI."""
+    # brief(): case notes and GRC handling, no AI involved — بيجمّع نوتات الحالة وخطوة التعامل من غير ذكاء اصطناعي
     about = subject(case)
     return dict(about, notes=search(about["technique"], about["counts"]), handling=TIERS.get(about["tier"], "No current GRC tier for this asset. Every action waits for a person."))

@@ -20,6 +20,7 @@ from blue.events import entropy
 
 
 def record(source, stamp, serial, code, kind="event", dns=0):
+    # record(): build one Observation — بيعمل سجل حدث واحد ببصمة ثابتة
     from blue.telemetry import Observation
 
     fingerprint = hashlib.sha256(f"{source}|{stamp}|{serial}".encode()).hexdigest()
@@ -34,6 +35,7 @@ def record(source, stamp, serial, code, kind="event", dns=0):
 
 
 def windows(limit):
+    # windows(): read Windows events — بيقرا أحداث ويندوز من سكربت جمع الأحداث
     output = subprocess.run(
         [
             "powershell.exe",
@@ -64,6 +66,7 @@ def windows(limit):
 
 
 def linux(limit):
+    # linux(): read journald — بيقرا سجلات النظام على لينكس
     output = subprocess.run(
         [
             "wsl.exe",
@@ -103,6 +106,7 @@ def linux(limit):
 
 
 def firewall(vendor, line, stamp):
+    # firewall(): parse a vendor line — بيفهم سطر الفايروول (FortiGate/Cisco) ويطلّع سجل
     # Accept native FortiGate key=value and Cisco ASA message codes at receipt time.
     if vendor == "FortiGate":
         fields = dict(
@@ -144,6 +148,7 @@ def firewall(vendor, line, stamp):
 
 
 def submit(client, rows):
+    # submit(): post rows — بيبعت الصفوف للسيرفر
     if not rows:
         return
     r = client.post("/api/v1/telemetry", json=rows).raise_for_status()
@@ -151,6 +156,7 @@ def submit(client, rows):
 
 
 def listen(client, args):
+    # listen(): UDP syslog loop — بيستنى داتاجرامات من مصدر واحد ويعالجها
     bind = ipaddress.IPv4Address(args.bind)
     sender = ipaddress.IPv4Address(args.sender)
     lab = [
@@ -176,6 +182,7 @@ def listen(client, args):
 
 
 def main():
+    # main(): CLI entry — بيقرا الخيارات ويشغّل الكوللكتور المناسب
     p = argparse.ArgumentParser()
     p.add_argument("--limit", type=int, default=50)
     p.add_argument("--interval", type=int, default=0)

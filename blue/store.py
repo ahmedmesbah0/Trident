@@ -8,25 +8,30 @@ from uuid import uuid4
 
 
 def now():
+    # now(): current UTC timestamp as ISO text — بيرجّع الوقت دلوقتي بصيغة UTC كنص
     return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
 def uid():
+    # uid(): random UUID string — بيولّد مُعرّف فريد عشوائي
     return str(uuid4())
 
 
 def encode(x):
+    # encode(): stable JSON dump — بيحوّل الحاجة لـ JSON مرتّب وثابت
     return json.dumps(x, sort_keys=True, allow_nan=False)
 
 
 class Store:
     def __init__(self, url=None):
+        # __init__(): set up lock, url and pg flag — بيجهّز القفل والرابط وبيحدد نوع قاعدة البيانات
         self.lock = threading.RLock()
         self.url = url or os.getenv("DATABASE_URL", "lab.db")
         self.pg = self.url.startswith("postgresql://")
 
     @contextmanager
     def transaction(self):
+        # transaction(): open a locked DB transaction and ensure tables — بيفتح ترانزاكشن مقفول ويضمن وجود الجداول
         if self.pg:
             import psycopg
 
@@ -52,18 +57,22 @@ class Store:
             yield self
 
     def sql(self, q, *params):
+        # sql(): run a query, swapping the placeholder per backend — بينفّذ الكويري ويبدّل علامة الـ placeholder حسب الداتابيز
         return self.conn.execute(q.replace("?", "%s") if self.pg else q, params)
 
     def table(self, k):
+        # table(): map a kind to its physical table — بيحدّد الجدول الفيزيكي لنوع الريكورد
         return k if k in ("tags", "truth", "audit") else "records"
 
     def get(self, k, i):
+        # get(): fetch one record by kind and id — بيجيب سجل واحد بالنوع والمعرّف
         r = self.sql(
             f"select value from {self.table(k)} where kind=? and id=?", k, i
         ).fetchone()
         return json.loads(r[0]) if r else None
 
     def all(self, k):
+        # all(): list every record of a kind — بيرجّع كل الريكوردز من نوع معيّن
         return [
             json.loads(v)
             for (v,) in self.sql(
@@ -72,6 +81,7 @@ class Store:
         ]
 
     def path(self, name):
+        # path(): JSON field accessor per backend — بيبني تعبير الوصول لحقل JSON حسب الداتابيز
         return (
             f"value::json->>'{name}'" if self.pg else f"json_extract(value,'$.{name}')"
         )
@@ -81,6 +91,7 @@ class Store:
 
         Text order differs from time order only inside one second, so callers that
         need an exact window pad it and filter precisely."""
+        # recent(): bounded newest-first read with optional filters — بيقرأ أحدث الريكوردز بحدود وفلاتر اختيارية
         query, args = f"select value from {self.table(k)} where kind=?", [k]
         stamp = self.path("timestamp_utc")
         for clause, value in (
@@ -98,6 +109,7 @@ class Store:
 
     def tally(self, k, *names):
         """Exact counts grouped by JSON fields, computed by the database."""
+        # tally(): DB-side grouped counts — بيحسب الأعداد مجمّعة من الداتابيز نفسها
         fields = ",".join(self.path(n) for n in names)
         rows = self.sql(
             f"select {fields},count(*) from {self.table(k)} where kind=? group by {fields}",
@@ -107,6 +119,7 @@ class Store:
 
     def prune(self, k, source, keep):
         """Drop records of one source older than its newest `keep`."""
+        # prune(): drop old records, keep newest N per source — بيمسح القديم ويسيب أحدث N لكل مصدر
         stamp = self.path("timestamp_utc")
         return self.sql(
             f"delete from {self.table(k)} where kind=? and {self.path('source')}=? and {stamp}<"
@@ -119,6 +132,7 @@ class Store:
         ).rowcount
 
     def put(self, k, i, v, replace=False):
+        # put(): insert or optionally replace a record — بيضيف ريكورد أو يستبدله لو مسموح
         old = self.get(k, i)
         if old is not None:
             if old == v:
@@ -136,4 +150,5 @@ class Store:
         return 201
 
     def log(self, **data):
+        # log(): append an audit entry stamped with now — بيضيف سطر في سجل التدقيق مختوم بالوقت
         self.put("audit", uid(), dict(at=now(), **data))

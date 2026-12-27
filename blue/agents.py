@@ -19,6 +19,7 @@ from .store import now
 
 
 def audit(line, device):
+    # audit(): parse one auditd SYSCALL line — بيفك سطر الـ auditd ويطلّع منه وقت ومستخدم وبروسيس
     f = fields(line.split("\x1d")[0])  # auditd may append a readable copy after this mark
     match = re.search(r"audit\(([\d.]+):", line)
     if not match:
@@ -39,6 +40,7 @@ def audit(line, device):
 
 def endpoint(line):
     """Address and port of an auditd SOCKADDR record. None for anything but IPv4."""
+    # endpoint(): decode SOCKADDR hex to ip/port — بياخد الـ saddr هيكس ويرجّع IPv4 وبورت بس
     saddr = re.search(r"saddr=([0-9A-Fa-f]+)", line)
     raw = bytes.fromhex(saddr[1]) if saddr and len(saddr[1]) % 2 == 0 else b""
     if len(raw) < 8 or raw[:2] != b"\x02\x00":
@@ -47,6 +49,7 @@ def endpoint(line):
 
 
 def host_rows(args, device):
+    # host_rows(): yield host events per OS — بيجيب أحداث الويندوز أو اللينكس صف صف
     if not args.linux_native:
         if args.no_windows:
             raise ValueError("select a collector")
@@ -130,6 +133,7 @@ def host_rows(args, device):
 
 
 def send(client, row):
+    # send(): POST one row to telemetry — بيبعت الصف للـ API ويتعامل مع الحجر
     if os.getenv("EXERCISE_RUN_ID") and os.getenv("ATTACK_STAGE"):
         client.headers.update(
             {
@@ -146,6 +150,7 @@ def send(client, row):
 
 
 def listen(client, args):
+    # listen(): UDP syslog receiver loop — بيستنى الـ syslog على UDP ويفلتر المرسل
     parser = {"FortiGate": fortigate, "OPNsense": opnsense}[args.vendor]
     for addr in (args.bind, args.sender):
         if not any(
@@ -189,6 +194,7 @@ def listen(client, args):
 
 
 def run(args):
+    # run(): validate identity then collect — بيتأكد من هوية الكولكتور وبعدين يشغّل الجمع
     device = os.environ["BLUE_COLLECTOR_ID"]
     if args.vendor:
         if args.vendor not in ("FortiGate", "OPNsense") or args.vendor != device:

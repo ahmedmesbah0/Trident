@@ -10,11 +10,13 @@ from .store import now, uid
 
 
 def root():
+    # root(): exchange folder path or None — بيرجّع مسار فولدر التبادل أو ولا حاجة
     path = os.getenv("LAB_EXCHANGE")
     return Path(path) if path else None
 
 
 def ready():
+    # ready(): check the endpoint is idle and ready — بيتأكد إن النقطة فاضية وجاهزة
     try:
         path = root()
         return bool(
@@ -30,6 +32,7 @@ def ready():
 
 
 def ticket(secret, action):
+    # ticket(): build a signed one-time ticket — بيعمل تذكرة موقّعة تتستخدم مرة واحدة
     nonce = f"{int(time.time())}-{uid()}"
     return (
         nonce
@@ -41,6 +44,7 @@ def ticket(secret, action):
 
 
 def authorize(db, secret, action, token, actor):
+    # authorize(): verify approver ticket, store nonce — بيتأكد من تذكرة الموافق ويسجّلها
     if actor != "approver" or action not in ("block", "isolate"):
         return False
     try:
@@ -58,6 +62,7 @@ def authorize(db, secret, action, token, actor):
 
 
 def enqueue(db, action, actor):
+    # enqueue(): record the queued trial job — بيسجّل التجربة في الطابور بس
     key = uid()
     job = dict(id=key, action=action, at=time.time())
     record = dict(job, actor=actor, created=now(), state="queued", target="endpoint")
@@ -67,6 +72,7 @@ def enqueue(db, action, actor):
 
 
 def dispatch(job):
+    # dispatch(): write the request file atomically — بيكتب ملف الطلب للفولدر بأمان
     folder = root()
     tmp = folder / (job["id"] + ".tmp")
     tmp.write_text(json.dumps(job))
@@ -77,6 +83,7 @@ def dispatch(job):
 
 
 def refresh(db):
+    # refresh(): sync trial states from the folder — بيحدّث حالات التجارب من الفولدر
     folder = root()
     if not folder:
         return

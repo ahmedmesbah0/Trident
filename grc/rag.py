@@ -20,6 +20,7 @@ _lock, _loaded = threading.Lock(), None
 
 
 def _load():
+    # _load(): load embedder — بيحمّل موديل الـ embedding مرة واحدة أو يفضل BM25 لو مش موجود
     global _loaded
     if _loaded is None:
         try:
@@ -39,6 +40,7 @@ def _load():
 
 def embed(texts):
     """Unit vectors, one per text, or None without the model."""
+    # embed(): text vectors — بيحوّل النصوص لمتجهات وحدة أو None من غير الموديل
     loaded = _load()
     if not loaded:
         return None
@@ -56,11 +58,13 @@ def embed(texts):
 
 
 def literal(vector):
+    # literal(): vector literal — بيحوّل المتجه لنص تقبله قاعدة البيانات
     return "[" + ",".join(f"{x:.6f}" for x in vector) + "]"
 
 
 def ready(db):
     """True when pgvector is installed and the model loads. Creates the index table."""
+    # ready(): check pgvector — بيتأكد إن pgvector والموديل جاهزين ويعمل جدول الفهرس
     if not db.execute("SELECT 1 FROM pg_extension WHERE extname='vector'").fetchone() or not _load():
         return False
     db.execute(f"CREATE TABLE IF NOT EXISTS kb_vectors (clause_id text PRIMARY KEY, sha text NOT NULL, embedding vector({SIZE}) NOT NULL)")
@@ -68,11 +72,13 @@ def ready(db):
 
 
 def body(clause):
+    # body(): clause text — بيجمّع عنوان البند ونصه في سطر واحد
     return clause["title"] + ". " + clause["text"]
 
 
 def sync(db, clauses):
     """Embed clauses that are new or changed. Uploaded text is searchable by meaning at the next search."""
+    # sync(): embed clauses — بيعمل embedding للبنود الجديدة أو المتغيّرة ويخزّنها
     have = dict(db.execute("SELECT clause_id, sha FROM kb_vectors").fetchall())
     sha = {c["id"]: hashlib.sha256((MODEL + body(c)).encode()).hexdigest() for c in clauses}
     todo = [c for c in clauses if have.get(c["id"]) != sha[c["id"]]]
@@ -83,6 +89,7 @@ def sync(db, clauses):
 
 def fuse(words, meaning, k=60):
     """Reciprocal rank fusion of two id lists, best first."""
+    # fuse(): rank fusion — بيدمج ترتيب النتايج حسب مقلوب رتبة كل نتيجة
     score = {}
     for ranking in (words, meaning):
         for place, i in enumerate(ranking, 1):
@@ -91,10 +98,12 @@ def fuse(words, meaning, k=60):
 
 
 def order(words, meaning, question):
+    # order(): choose order — بيبدأ بالمعنى لو سؤال وإلا يدمج الاتنين
     return meaning + [i for i in words if i not in meaning] if question else fuse(words, meaning)
 
 
 def by_meaning(db, text, ids, limit):
+    # by_meaning(): vector search — بيدوّر بالمعنى عن أقرب المتجهات
     vector = literal(embed([text])[0])
     return db.execute("SELECT clause_id, 1-(embedding <=> %s::vector) FROM kb_vectors WHERE clause_id = ANY(%s) ORDER BY embedding <=> %s::vector LIMIT %s",
                       (vector, list(ids), vector, limit)).fetchall()
@@ -102,6 +111,7 @@ def by_meaning(db, text, ids, limit):
 
 def search(db, query, clauses, limit=10, question=True, depth=25):
     """[(clause, how)] best first. `how` says which search found it, at which place."""
+    # search(): hybrid retrieval — بيدوّر بالكلمات وبالمعنى ويدمج النتايج
     by = {c["id"]: c for c in clauses}
     words = [i for i, _ in kb.bm25(query, {i: c["title"] + " " + c["text"] for i, c in by.items()})][:depth]
     near = {}

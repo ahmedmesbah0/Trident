@@ -1,4 +1,5 @@
 def linux(records):
+    # linux(): merge audit fragments per host+serial — بيجمّع قطع لوج اللينكس بتاعة نفس الجهاز
     # Audit fragments share one host and serial in an exported batch.
     groups = {}
     for r in records:

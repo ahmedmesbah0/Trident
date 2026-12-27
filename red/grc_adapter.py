@@ -48,6 +48,7 @@ RULES = [
 
 
 def classify(title):
+    # classify(): title -> cwe/stride/mitre/cvss — بيطابق عنوان الفايندنج على جدول التصنيف
     low = (title or "").lower()
     for needle, cwe, stride, mitre, cvss in RULES:
         if needle in low:
@@ -58,6 +59,7 @@ def classify(title):
 
 def _evidence_line(ev):
     """One short, human-readable line proving a step ran."""
+    # _evidence_line(): one proof line — بيلخّص دليل التنفيذ بالأداة والرابط والبصمة
     url = ev.get("args", {}).get("url") or ev.get("args", {}).get("action") or ""
     sha = (ev.get("sha256") or "")[:16]
     return (f"{ev.get('ref', '?')} {ev.get('tool', '?')} {url} "
@@ -66,6 +68,7 @@ def _evidence_line(ev):
 
 def build(report, asset):
     """Return the list of flat GRC findings for one report."""
+    # build(): report -> flat GRC findings — بيحوّل كل فايندنج للشكل المسطّح اللي الـ GRC عايزه
     run_id = report.get("exercise_run_id") or ("RUN-" + uuid.uuid4().hex[:12].upper())
     evidence = report.get("evidence", [])
     by_ref = {e.get("ref"): e for e in evidence}
@@ -111,6 +114,7 @@ def build(report, asset):
 
 
 def post(base_url, token, findings):
+    # post(): POST each finding — بيبعت كل فايندنج للـ GRC بهيدر Bearer ويطبع النتيجة
     url = base_url.rstrip("/") + "/api/v1/findings"
     ctx = ssl.create_default_context()
     ctx.check_hostname = False
@@ -135,6 +139,7 @@ def post(base_url, token, findings):
 
 
 def main(argv=None):
+    # main(): CLI entry — بيقرا التقرير، يبني الفايندنجز المسطّحة، يكتبها، ويبعتها لو اتطلب
     ap = argparse.ArgumentParser(description="Red report -> GRC flat findings")
     ap.add_argument("report")
     ap.add_argument("--asset", default=DEFAULT_WEB_ASSET,

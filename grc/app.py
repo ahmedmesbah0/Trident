@@ -25,7 +25,9 @@ if len(set(tokens.values())) != 2 or any(len(t) < 32 for t in tokens.values()):
 
 
 def require(*roles):
+    # require(): auth dependency — بيعمل تبعية تتأكد من توكن الخدمة للأدوار
     def check(authorization: str = Header("")):
+        # check(): compare token — بيقارن التوكن بتوكن كل دور ويرجّع الدور أو يرفض
         for role in roles:
             if secrets.compare_digest(authorization.encode(), ("Bearer " + tokens[role]).encode()):
                 return role
@@ -35,6 +37,7 @@ def require(*roles):
 
 @asynccontextmanager
 async def lifespan(app):
+    # lifespan(): startup — بيتحقّق من الأصول ويهيّئ الجداول والموديولات عند الإقلاع
     for key, asset in assets.items():
         Draft202012Validator(schemas["profile"]).validate(asset)
         if key != asset["asset_id"]:
@@ -59,6 +62,7 @@ app.include_router(assist.router)
 
 @app.get("/health")
 def health():
+    # health(): healthcheck — بيتأكد إن قاعدة البيانات شغالة
     with psycopg.connect(connect_timeout=2) as db:
         db.execute("SELECT 1")
     return {"ready": True}
@@ -67,12 +71,14 @@ def health():
 @app.get("/api/v1/assets/profile", dependencies=[Depends(require("BLUE", "RED"))],
          responses={200: {"content": {"application/json": {"schema": schemas["profile"]}}}})
 def profile(asset_id: str):
+    # profile(): asset profile — بيرجّع بروفايل الأصل المطلوب
     if asset_id not in assets:
         raise HTTPException(404, "Unknown asset")
     return assets[asset_id]
 
 
 def validate(kind, payload):
+    # validate(): contract check — بيتأكد إن الـ payload مطابق للعقد والأصل معروف والتوقيتات صح
     if not Draft202012Validator(schemas[kind]).is_valid(payload):
         raise HTTPException(422, "Invalid " + kind)
     if payload["target_asset"] not in assets:
@@ -102,6 +108,7 @@ def validate(kind, payload):
 
 
 def _store(source, event, revision, payload):
+    # _store(): persist receipt — بيخزّن الإيصال ويتعامل مع التكرار والتعارض
     if not event.strip() or len(event.encode()) > 512 or revision > 2**63 - 1:
         raise HTTPException(422, "Invalid event key")
     key = (source, event, revision)
@@ -127,6 +134,7 @@ def _store(source, event, revision, payload):
 
 
 def store(source, event, revision, payload):
+    # store(): store and recompute — بيخزّن الإيصال ويعيد حساب الدرجات بعده
     result = _store(source, event, revision, payload)
     if getattr(result, "status_code", 0) == 201:
         try:
@@ -137,11 +145,13 @@ def store(source, event, revision, payload):
 
 
 def contract(kind):
+    # contract(): openapi body — بيرجّع وصف جسم الطلب من مواصفات الواجهة
     return {"requestBody": {"content": {"application/json": {"schema": schemas[kind]}}}}
 
 
 @app.post("/api/v1/findings", openapi_extra=contract("finding"), responses={201: {"description": "Received"}})
 def findings(payload: dict, role=Depends(require("RED"))):
+    # findings(): red findings — بيستقبل فايندنجز الريد سواء SARIF أو عادية ويخزّنها
     if sarif.is_sarif(payload):
         try:
             items = sarif.convert(payload)
@@ -159,5 +169,6 @@ def findings(payload: dict, role=Depends(require("RED"))):
 
 @app.post("/api/v1/incidents", openapi_extra=contract("incident"), responses={201: {"description": "Received"}})
 def incidents(payload: dict, role=Depends(require("BLUE"))):
+    # incidents(): blue incidents — بيستقبل حوادث البلو ويتأكد منها ويخزّنها
     validate("incident", payload)
     return store(role, payload["incident_id"], payload["revision"], payload)

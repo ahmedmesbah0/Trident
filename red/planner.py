@@ -33,6 +33,7 @@ If the work is finished, or nothing useful is left, return:
 
 def _extract_json(text):
     """Models sometimes wrap JSON in prose or fences. Take the first object."""
+    # _extract_json(): first JSON object — بياخد أول {} حتى لو الموديل لفّه بكلام
     start = text.find("{")
     end = text.rfind("}")
     if start == -1 or end == -1 or end <= start:
@@ -42,6 +43,7 @@ def _extract_json(text):
 
 class Planner:
     def __init__(self, config, model=None, timeout=120):
+        # __init__(): pick model + key + endpoint — بيجهّز النموذج والمفتاح وعنوان الخدمة
         self.config = config
         self.timeout = timeout
 
@@ -66,6 +68,7 @@ class Planner:
 
     def _post(self, body):
         """One POST to the model endpoint, spaced to respect the free-tier limit."""
+        # _post(): one call, rate-limited — نداء واحد بفاصل زمني، ولو 429 بيستنى ويعيد المحاولة
         gap = 7.0
         for attempt in range(5):
             wait = gap - (time.time() - self._last_call)
@@ -102,6 +105,7 @@ class Planner:
                 raise
 
     def build_prompt(self, target, history, limit=8):
+        # build_prompt(): target + tools + history — بيبني البرومبت من الهدف والأدوات والتاريخ
         tools = "\n".join(
             "- %s %s" % (t, ARGS.get(t, "")) for t in self.config["allowed_tools"]
             if t in ARGS
@@ -117,6 +121,7 @@ class Planner:
         return "\n".join(lines)
 
     def next_step(self, target, history):
+        # next_step(): the next step — أول 7 خطوات مزروعة، وبعد كده الموديل بيقترح خطوة واحدة
         # The first two steps are fixed, so every run starts the same way.
         if not any("http_get" in str(h) for h in history):
             return Step.from_model(json.dumps({"tool": "http_get", "args": {"url": target},

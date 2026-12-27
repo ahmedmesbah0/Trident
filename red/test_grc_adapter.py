@@ -21,6 +21,7 @@ WEB = grc_adapter.DEFAULT_WEB_ASSET
 
 def grc_validate(finding):
     """Replicate grc/app.py validate('finding', payload)."""
+    # grc_validate(): contract validation — بيراجع النتيجة حسب عقد الحوكمة
     from jsonschema import Draft202012Validator
     assert Draft202012Validator(SCHEMA).is_valid(finding), "schema invalid"
     assert finding["target_asset"] in ASSETS, "unknown asset"
@@ -31,25 +32,31 @@ def grc_validate(finding):
 
 class Adapter(unittest.TestCase):
     def setUp(self):
+        # setUp(): report fixture — بيجهز نتائج التقرير للاختبار
         report = json.loads(SAMPLE.read_text(encoding="utf-8"))
         self.findings = grc_adapter.build(report, WEB)
 
     def test_default_asset_is_a_known_grc_asset(self):
+        # test_default_asset_is_a_known_grc_asset(): default asset — بيتأكد إن الأصل الافتراضي موجود في السجل
         self.assertIn(WEB, ASSETS)
 
     def test_at_least_one_finding(self):
+        # test_at_least_one_finding(): finding count — بيتأكد إن فيه نتيجة واحدة على الأقل
         self.assertTrue(self.findings)
 
     def test_every_finding_passes_the_grc_contract(self):
+        # test_every_finding_passes_the_grc_contract(): finding schema — بيتأكد إن كل نتيجة مطابقة للعقد
         for f in self.findings:
             grc_validate(f)
 
     def test_classification_is_filled(self):
+        # test_classification_is_filled(): classification — بيتأكد إن بيانات التصنيف متسجلة
         for f in self.findings:
             self.assertTrue(f["cwe_id"] and f["mitre_technique_id"] and f["cvss_vector"])
             self.assertEqual(f["exploit_status"], "verified")
 
     def test_synthetic_report_shapes_also_pass(self):
+        # test_synthetic_report_shapes_also_pass(): synthetic reports — بيراجع توافق أشكال التقارير التجريبية مع العقد
         report = {
             "target": "http://127.0.0.1:4280/",
             "evidence": [

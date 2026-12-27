@@ -5,6 +5,7 @@ from .profiles import contract
 
 
 def joined(db, f):
+    # joined(): every chain step ties to the target host and run — بيتأكد إن خطوات الدليل كلها على نفس الجهاز والتمرين
     for step in f["chain_steps"]:
         key = step["evidence"]
         if (db.get("events", key) or {}).get("host_id") != f["target_asset"] or (
@@ -15,6 +16,7 @@ def joined(db, f):
 
 
 def receive(db, data, *, lab=False):
+    # receive(): validate a SARIF/finding and store it — بيستقبل نتيجة الفريق الأحمر ويتأكد منها ويخزنها
     try:
         if "runs" in data:
             if data["version"] != "2.1.0":

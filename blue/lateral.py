@@ -27,6 +27,7 @@ RULE, TECHNIQUE = "G-LAT-1", "T1021"
 
 def names():
     """Address to host name, from the two entries each host has in ASSET_MAP."""
+    # names(): map addresses to host names — بيحوّل العناوين لأسامي الأجهزة
     assets = json.loads(os.getenv("ASSET_MAP") or "{}")
     numeric = {k for k in assets if re.fullmatch(r"[\d.]+", k)}
     host = {asset: k for k, asset in assets.items() if k not in numeric}
@@ -35,6 +36,7 @@ def names():
 
 def edge(event):
     """(account, source, destination) of a remote log-on, else None."""
+    # edge(): extract a logon edge from an event — بيطلع خط الدخول من الحدث
     if event["source"] not in ("Windows Security", "Linux auth") or event["kind"] not in ("session", "remote"):
         return None
     if not event.get("src_ip") or not event.get("user"):
@@ -45,6 +47,7 @@ def edge(event):
 
 def learned(db, line, at):
     """Known before this window, and not part of a case that somebody may still call an attack."""
+    # learned(): known already and not an open case — بيشوف لو الخط معروف ومش جزء من قضية
     if line.get("case"):
         case = db.get("live_cases", line["case"])
         return bool(case) and case["state"] == "benign"
@@ -53,6 +56,7 @@ def learned(db, line, at):
 
 def longest(lines):
     """The longest route in time order that never returns to a host."""
+    # longest(): longest non-repeating route in time — بيطلع أطول مسار متسلسل من غير تكرار
     routes = []
     for line in sorted(lines, key=lambda x: instant(x["since"])):
         before = [r for r in routes if r[-1] == line["src"] and line["dst"] not in r]
@@ -62,6 +66,7 @@ def longest(lines):
 
 def judge(lines, known_pairs):
     """Score of the new lines of one account, with the sentences that add up to it."""
+    # judge(): score new lines with the reasons — بيحسب درجة الخطوط الجديدة وأسبابها
     pairs = {(x["src"], x["dst"]) for x in lines} - known_pairs
     route = longest(lines)
     parts = [
@@ -76,6 +81,7 @@ def judge(lines, known_pairs):
 
 def learn(db):
     """Once, from the log-ons that are already stored."""
+    # learn(): seed the graph from stored logons — بيبني الجراف من عمليات الدخول المخزّنة
     if db.get("switch", KIND):
         return
     for source in ("Windows Security", "Linux auth"):
@@ -89,6 +95,7 @@ def learn(db):
 
 def observe(db, event):
     """Adds one log-on to the graph. Returns the ID of the case when it opened or extended one."""
+    # observe(): add a logon, open or extend a case — بيضيف دخول ويفتح أو يمدّ قضية
     hop = edge(event)
     if not hop:
         return None
@@ -134,6 +141,7 @@ def observe(db, event):
 
 def picture(db):
     """Points on a circle and lines for the dashboard. A line that is part of a case is marked."""
+    # picture(): build nodes and edges for dashboard — بيحضّر النقط والخطوط للداشبورد
     lines = sorted(db.all(KIND), key=lambda x: instant(x["last"]), reverse=True)
     at = instant(now())
     for x in lines:

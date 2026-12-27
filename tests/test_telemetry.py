@@ -18,10 +18,12 @@ from collect import firewall, record
 
 class Integration(unittest.TestCase):
     def test_router_request(self):
+        # test_router_request(): router request — بيراجع بيانات الطلب والتحقق من الرد
         payload = Summary(technique="T1053", count=2, features=[0, 1, 0, 1])
         for candidate in ["Missing reference [E1]", "Review [E1] [E2]"]:
 
             def respond(req):
+                # respond(): mock provider — بيفحص الطلب ويرجع رد تجريبي
                 self.assertEqual(
                     str(req.url), "https://openrouter.ai/api/v1/chat/completions"
                 )
@@ -51,6 +53,7 @@ class Integration(unittest.TestCase):
             Summary(**payload.model_dump(), raw_log="prohibited")
 
     def test_live_feed(self):
+        # test_live_feed(): live feed — بيراجع صلاحيات الإرسال والعرض ومنع تكرار القراءات
         original = web.db
         self.addCleanup(setattr, web, "db", original)
         with tempfile.TemporaryDirectory() as tmp:
@@ -76,6 +79,7 @@ class Integration(unittest.TestCase):
                     self.assertEqual(len(web.db.all("observations")), 1)
 
     def test_firewall_redaction(self):
+        # test_firewall_redaction(): firewall privacy — بيتأكد إن الأسرار بتتشال ونوع الحدث بيفضل سليم
         for vendor, line, kind in [
             ("FortiGate", '<190>devid="SECRET" logid="1501054802" qname=SECRET', "dns"),
             (
@@ -91,6 +95,7 @@ class Integration(unittest.TestCase):
                 firewall(vendor, "garbage", now())
 
     def test_detector(self):
+        # test_detector(): detector quality — بيقارن نسبة اكتشاف الحالات ويراجع حد الإنذارات الغلط
         t, val = tune()
         self.assertLessEqual(val[t]["combined"]["fpr"], 0.05)
         for split in ["test", "drift"]:
