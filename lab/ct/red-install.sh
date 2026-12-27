@@ -70,11 +70,28 @@ for _ in $(seq 60); do
     sleep 2
 done
 
+# --- initialize DVWA so the web_probe chain has a real, logged-in target ------
+# Create/reset the database, log in as admin/password, set security to low.
+# Idempotent: safe to re-run. Without this, the probes hit a 302 redirect to login.
+B=http://127.0.0.1:4280
+cj=$(mktemp)
+_tok() { curl -s -b "$cj" -c "$cj" "$B/$1" | grep user_token | grep -oE '[0-9a-f]{32}' | head -1; }
+curl -s -b "$cj" -c "$cj" --data-urlencode "create_db=Create / Reset Database" \
+     --data-urlencode "user_token=$(_tok setup.php)" "$B/setup.php" -o /dev/null || true
+curl -s -b "$cj" -c "$cj" --data-urlencode "username=admin" --data-urlencode "password=password" \
+     --data-urlencode "Login=Login" --data-urlencode "user_token=$(_tok login.php)" \
+     "$B/login.php" -o /dev/null || true
+curl -s -b "$cj" -c "$cj" --data-urlencode "security=low" --data-urlencode "seclev_submit=Submit" \
+     --data-urlencode "user_token=$(_tok security.php)" "$B/security.php" -o /dev/null || true
+dvwa_ready=$(curl -s -b "$cj" -o /dev/null -w '%{http_code}' "$B/vulnerabilities/sqli/")
+rm -f "$cj"
+
 echo "---- status ----"
 echo "nuclei : $(command -v nuclei && nuclei -version 2>&1 | head -1)"
 echo "docker : $(docker --version)"
 echo "dvwa   : container=$(docker inspect -f '{{.State.Status}}' dvwa 2>/dev/null) http=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4280/login.php)"
 echo "red    : $(ls /opt/red | tr '\n' ' ')"
+echo "dvwa-init: sqli page http=${dvwa_ready} (200 means DB created, logged in, security low)"
 echo "Target for the agent: http://127.0.0.1:4280  (DVWA, admin/password, security low)."
 REMOTE
 echo "== done. To run the agent live:  bash lab/ct/red-run.sh =="
