@@ -1,5 +1,7 @@
 # Task-by-task results
 
+See the [three-team server rehearsal](rehearsal/README.md) for the recorded export and paired incident.
+
 Evidence from the **live lab** (systemd services on the Proxmox CTs) is under
 [`live/`](live/), one folder per task and UTC run ID. Each folder holds inputs,
 expected outcome, actual records and timestamps. No peer has signed off; task

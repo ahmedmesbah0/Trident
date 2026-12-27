@@ -15,7 +15,8 @@ Of the 38 Blue, GRC and shared features below, 34 are live, 3 are partial, 1 is 
 
 | Check | Command | Last result |
 |---|---|---|
-| Blue unit tests | `python -m unittest discover -s tests` | 99 passed on the laptop |
+| Blue unit tests | `python -m unittest discover -s tests` | 93 passed |
+| Recorded Red export and paired Blue fixture | [Server rehearsal](../demo/README.md) | Two Red receipts, one Blue receipt, duplicate acknowledged |
 | GRC unit tests | `python grc/tests/test_domain.py`, `test_knowledge.py`, `test_resilience.py`, `test_advisor.py` | 68 passed |
 | GRC live checks | `bash lab/ct/grc-deploy.sh --check` | 125 passed on 2026-12-27, on an empty database beside the live one |
 | GRC language model: unseen circular, mapping, question, policy, threats, planted instruction | `bash lab/ct/grc-deploy.sh --ai` | passed, see [evidence](../evidence/live/T-0040/20261227/README.md) |
@@ -24,7 +25,7 @@ Of the 38 Blue, GRC and shared features below, 34 are live, 3 are partial, 1 is 
 | Refused block of the domain controller | `lab/ct/protected-e2e.py` on blue-soc, after the spray | passed, [runs](../evidence/live/T-0027/20261227/README.md) |
 | AI brief, token limit, administrator page | `lab/ct/brief-e2e.py` on blue-soc | passed, see [evidence](../evidence/live/T-0021/20261227/README.md) |
 | Confusion matrix on the live lab | [lab/dataset](../lab/dataset/README.md) | see [evidence](../evidence/live/T-0020/20261226/README.md) |
-| All Docker files, on a machine made for it | `lab/docker-check.sh` | see [evidence](../evidence/live/T-0012/20261226/docker.txt) |
+| Compose rehearsal | [Definition](../compose.yaml) | Unexecuted. [Historical output](../evidence/live/T-0012/20261226/docker.txt) covers a different build |
 | Screens | `python lab/ct/screenshots.py OUT` | [evidence/screens](../evidence/screens) |
 
 ## M01 Shared exchange
@@ -34,7 +35,7 @@ Of the 38 Blue, GRC and shared features below, 34 are live, 3 are partial, 1 is 
 | M01-01 Asset registry | LIVE | 16 synthetic assets, four of them real lab machines, with owner, role, tier and dependencies. The list is a reviewed file, not editable in the console |
 | M01-02 Asset profile API | LIVE | All seven fields, p95 under 10 ms on the server. The standards follow the role of the asset, for example PCI DSS, GDPR and PDPL for web and API, ISO 42001 for the chatbot |
 | M01-03 Exercise tags | OFFLINE | Tags are stored apart from events and never reach the model. The Red team has not sent a tagged attack. Incidents without a tag reach GRC as `untagged-<case>`, so nobody can take them for an exercise |
-| M01-04 Findings API | LIVE | JSON and SARIF 2.1.0. Findings without proof are refused. Tested with fixtures, not yet with the Red team's own export |
+| M01-04 Findings API | LIVE | JSON and SARIF 2.1.0. A recorded Red export and a paired fixture both returned 201 via the temporary GRC API. Direct CT 4120 to CT 4114 delivery remains unverified |
 | M01-05 Incident API | LIVE | Every containment sends two revisions with times, technique and explanation to GRC |
 | M01-06 Separate workspaces | PARTIAL | Analyst, approver, administrator, risk owner, CISO and auditor have separate pages, rights and logs. The administrator sees feeds, roles, AI cost and the audit log, but no events. The Red operator workspace belongs to the Red team |
 

@@ -1,5 +1,7 @@
 # docs/ — project documents
 
+[دليل المناقشة بالمصري](DEFENSE_AR.md) · [تجربة الفرق الثلاثة](../demo/README.md)
+
 The planning and reference documents. For "what works", read
 [SRS_COVERAGE](SRS_COVERAGE.md) first.
 

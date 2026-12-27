@@ -1,0 +1,65 @@
+name: trident-rehearsal
+x-app: &app
+  build: .
+  networks: [lab]
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+services:
+  db:
+    image: postgres:17-alpine
+    networks: [lab]
+    environment:
+      POSTGRES_DB: rehearsal
+      POSTGRES_PASSWORD: ${DEMO_DB:?set DEMO_DB}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "rehearsal", "-h", "127.0.0.1"]
+      interval: 3s
+      retries: 30
+    tmpfs: [/var/lib/postgresql/data]
+  grc:
+    <<: *app
+    working_dir: /trident/grc
+    command: [uvicorn, app:app, --host, 0.0.0.0]
+    ports: ["127.0.0.1:18444:8000"]
+    environment:
+      PGHOST: db
+      PGUSER: postgres
+      PGPASSWORD: ${DEMO_DB}
+      PGDATABASE: rehearsal
+      RED_TOKEN: ${DEMO_RED:?set DEMO_RED}
+      BLUE_TOKEN: ${DEMO_BLUE:?set DEMO_BLUE}
+      ANALYST_PASSWORD: ${DEMO_ANALYST:?set DEMO_ANALYST}
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 3s
+      retries: 30
+  blue:
+    <<: *app
+    command: [uvicorn, blue.web:app, --host, 0.0.0.0]
+    ports: ["127.0.0.1:18142:8000"]
+    environment:
+      MODE: fixture
+      DATABASE_URL: /tmp/fixture.db
+      BLUE_SECRET: ${DEMO_SECRET:?set DEMO_SECRET}
+  red:
+    <<: *app
+    command: [demo.exchange, red]
+    environment:
+      RED_TOKEN: ${DEMO_RED}
+      DEMO_URL: http://grc:8000
+    depends_on:
+      grc: {condition: service_healthy}
+  delivery:
+    <<: *app
+    command: [demo.exchange, blue]
+    environment:
+      BLUE_TOKEN: ${DEMO_BLUE}
+      DEMO_URL: http://grc:8000
+    depends_on:
+      red: {condition: service_completed_successfully}
+networks:
+  lab:
+    internal: true

@@ -244,6 +244,7 @@ class Server(unittest.TestCase):
         def answer(code):
             # answer(): serve one fake KDC reply — بيردّ برد KDC مزيّف بكود معيّن
             here, there = socket.socketpair()
+            self.addCleanup(there.close)
 
             def serve():
                 # serve(): read the AS-REQ and send the coded reply — بيقرا الطلب ويبعت الرد بالكود
@@ -291,6 +292,7 @@ class Server(unittest.TestCase):
         def connect(*a):
             # connect(): socketpair wired to the fake server — بيوصّل سوكيت بالسيرفر المزيّف
             here, there = socket.socketpair()
+            self.addCleanup(there.close)
             threading.Thread(target=serve, args=(there,), daemon=True).start()
             return here
 

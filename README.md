@@ -1,9 +1,39 @@
-# TRIDENT, Blue Team (CNC 411) and GRC (CNC 419)
+# TRIDENT | Red (CNC 418) · Blue (CNC 411) · GRC (CNC 419)
+
+**للمناقشة** ابدأ بـ[شرح بالعربي](docs/DEFENSE_AR.md) ثم [خريطة المشروع](STRUCTURE.md) و[دليل التجربة](demo/README.md).
+
+## Server rehearsal
+
+Use Git Bash from the repository root with the lab SSH key and verified host entry.
+The existing Proxmox services run without Docker. No AI key is needed for the replay.
+For a separate Python environment, install the pinned libraries with
+`python -m pip install -r requirements.txt -r grc/requirements.txt`.
+This only installs Python packages. The server rehearsal uses the existing lab services.
+
+```bash
+bash lab/ct/demo.sh
+```
+
+```mermaid
+flowchart LR
+  Report[Recorded web report] --> Red[4120 Red adapter]
+  Red -->|JSON via Proxmox| Import[4114 importer]
+  Fixture[Paired synthetic case] --> Import
+  Fixture --> Blue[4110 Blue evidence and outbox]
+  Import -->|API-03| GRC[4114 temporary GRC]
+  Blue -->|API-01 and API-04 over TLS| GRC
+  GRC --> DB[(Disposable PostgreSQL)]
+```
+
+The web report and the paired case are separate. Only the paired finding is
+linked to the Blue incident. The rehearsal never invokes the Red executor.
+The optional [Compose definition](compose.yaml) is separate from this deployment.
 
 TRIDENT collects logs from two firewalls and a Linux host, finds attacks and explains them, blocks an attacker after a second person approves, and updates the risk register.
 
 | Part | Runs on | Code |
 |---|---|---|
+| Recorded report conversion | CT 4120 `trident-red` | [red/](red/README.md) |
 | SOC console, detection, response | CT 4110 `blue-soc` | [blue/](blue) |
 | GRC console and exchange API | CT 4114 `trident-grc` | [grc/](grc/README.md) |
 | Test host | CT 4113 `lin01` | [lab/ct/](lab/ct/README.md) |
@@ -20,10 +50,12 @@ Run `lab\ct\open-soc.ps1` in PowerShell on a laptop that has the server's SSH ke
 | Task | Command |
 |---|---|
 | Blue tests | `python -m unittest discover -s tests` |
-| GRC tests | `python grc/tests/test_domain.py`, `test_knowledge.py`, `test_resilience.py` |
+| GRC tests | `python -m unittest discover -s grc/tests` |
+| Offline suites on CT 4110 | `bash lab/ct/unit-check.sh` |
+| GRC checks on a temporary database | `bash lab/ct/grc-deploy.sh --check` |
 | Install Blue on the server | `bash lab/ct/response-deploy.sh` |
 | Install GRC on the server and check it | `bash lab/ct/grc-deploy.sh` |
-| Run the attack demo | `bash lab/ct/playbook-e2e.sh tunnel` (also `sudoers`, `cron`, `spray`, `kerberoast`, `arp`, `lateral`) |
+| Rehearse the exchange | `bash lab/ct/demo.sh` |
 
 Both installers keep the previous files and restore them if a check fails.
 

@@ -1,5 +1,9 @@
 # Lab on Proxmox
 
+For the discussion use [the server rehearsal](../../demo/README.md).
+`demo.sh` stages the inputs, `demo-host.sh` coordinates CTs 4120, 4110 and 4114,
+and `unit-check.sh` runs the offline suites on CT 4110. Run the scripts sequentially.
+
 ## Daily commands, from the repo root on the laptop
 
 | Task | Command |

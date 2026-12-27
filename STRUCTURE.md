@@ -1,12 +1,21 @@
 # Project structure — TRIDENT
 
 An integrated Red / Blue / GRC capstone. Three teams, one lab, one exchange API.
-Each folder has its own README; this page is the map.
+Start with [the rehearsal](demo/README.md) and [the oral defense guide](docs/DEFENSE_AR.md).
 
 ```
 HatabaV2/
 ├── README.md              ← start here (live consoles, commands, rules)
 ├── STRUCTURE.md           ← this map
+├── Requirments_Docs/      instructor handouts and team documents (local, excluded from Git)
+├── demo/                  recorded exchange and expected receipts
+├── Dockerfile             optional fixture image, excludes the offensive executor
+├── compose.yaml           isolated rehearsal definition, untested
+├── .dockerignore          build inputs allowlist
+├── .github/               pull request checklist
+├── requirements.txt       Python dependencies for Blue
+├── grc_delivery.py        sends pending Blue incidents over HTTPS
+├── evaluation-*.json      saved detector and rule measurements
 │
 ├── blue/                  Blue Team SOC (CNC 411) — detect, explain, respond
 │   └── README.md          collect → detect (rules + ML) → brief → approve → contain
@@ -19,7 +28,7 @@ HatabaV2/
 │   └── docs/              GRC design documents
 │
 ├── red/                   Red Team agent (CNC 418) — AI attack on DVWA
-│   └── README.md          planner → guard → executor → verifier → reporter → GRC
+│   └── grc_adapter.py     recorded report → flat findings
 │
 ├── lab/                   the lab itself (Proxmox)
 │   ├── README.md          host build + scenarios overview
@@ -60,7 +69,7 @@ HatabaV2/
 |---|---|---|
 | Blue SOC, detection, response | CT 4110 `blue-soc` | `blue/` |
 | GRC console + exchange API | CT 4114 `trident-grc` | `grc/` |
-| Red Team agent | Red box (DVWA target in the lab) | `red/` |
+| Red report adapter | CT 4120 `trident-red` | `red/grc_adapter.py` |
 
 Synthetic data only. The isolated lab has no internet except the SOC's outbound
 AI calls (counts/public text only). The production FortiGate is never touched —
