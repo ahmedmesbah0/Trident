@@ -15,6 +15,7 @@ aside{position:fixed;inset:0 auto 0 0;width:226px;background:#0c1621;border-righ
 .logo small{display:block;font:500 10px/1.2 "Segoe UI",sans-serif;letter-spacing:1.6px;text-transform:uppercase;margin-top:3px;color:var(--muted)}
 nav{margin:26px 0;display:grid;gap:3px}nav a{display:flex;align-items:center;gap:12px;border-radius:7px;padding:9px 13px;font-weight:550;color:#aac0d3;cursor:pointer}nav a:hover,nav a.on{background:#241f3d;color:var(--violet)}
 aside footer{margin-top:auto;padding:17px 10px 0;border-top:1px solid var(--line)}
+#logout{display:inline-block;margin-top:12px;padding:7px 14px;background:transparent;border:1px solid var(--line);border-radius:7px;color:inherit;font:inherit;font-size:13px;font-weight:600}#logout:hover{background:#2a1416;border-color:#7a2a2f;color:#ff9ba1}
 main{margin-left:226px;padding:28px clamp(20px,3vw,54px) 50px;max-width:1700px}
 h1,h2,h3,p{margin:0}h1{font-size:28px;letter-spacing:-.8px}h2{font-size:16px}h3{font-size:14px}p,.muted,small{color:var(--muted)}small{font-size:12px}
 header,.row,.line,.actions,form{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.row,.line{justify-content:space-between}header{margin-bottom:22px}
@@ -39,7 +40,7 @@ input[type=number]{width:150px}textarea{width:100%;min-height:70px}
 <body>
 <aside><div class="logo"><svg viewBox="0 0 28 32"><path d="M14 29V3m-3 4 3-5 3 5M3 5v7q0 7 11 9 11-2 11-9V5M1 9l2-5 4 4m14 0 4-4 2 5"/></svg><div>TRIDENT<small>GRC &amp; resilience</small></div></div>
 <nav id="nav"></nav>
-<footer><b id="who"></b><p id="role"></p><small>Synthetic data only</small></footer></aside>
+<footer><b id="who"></b><p id="role"></p><small>Synthetic data only</small><button id="logout" type="button">Log out</button></footer></aside>
 <main><header><div><div class="label">Governance · Risk · Compliance</div><h1 id="title"></h1></div><div class="actions"><small id="stamp"></small><button id="refresh">Refresh</button></div></header><div id="view"></div></main>
 <div id="msg" role="status"></div>
 <script>
@@ -205,5 +206,6 @@ $("#who").textContent=me.user;$("#role").textContent=me.role;
 $("#nav").innerHTML=Object.keys(VIEWS).map(k=>`<a data-v="${k}"><svg viewBox="0 0 24 24"><path d="${ICON[k]}"/></svg>${VIEWS[k]}</a>`).join("");
 document.querySelectorAll("#nav a").forEach(a=>a.onclick=()=>show(a.dataset.v));
 $("#refresh").onclick=()=>show(current);
+$("#logout").onclick=()=>location.href="/logout";
 const start=location.hash.slice(1);show(VIEWS[start]?start:"overview")})();
 </script></body></html>

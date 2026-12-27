@@ -10,7 +10,7 @@
 {% macro status(s) %}<span class="pill {{s}}">{{s|capitalize}}</span>{% endmacro %}
 <aside><div class="logo"><svg viewBox="0 0 28 32"><path d="M14 29V3m-3 4 3-5 3 5M3 5v7q0 7 11 9 11-2 11-9V5M1 9l2-5 4 4m14 0 4-4 2 5"/></svg><div>TRIDENT<small>Blue team SOC</small></div></div>
 <nav>{% for key,title in views.items() %}<a href="/telemetry?view={{key}}" {% if view==key %}aria-current="page"{% endif %}>{{icon(key)}}{{title}}</a>{% endfor %}</nav>
-<footer><b>{{actor|capitalize}}</b><p>Blue team</p><small>Local scoring</small></footer></aside>
+<footer><b>{{actor|capitalize}}</b><p>Blue team</p><small>Local scoring</small><a href="/logout" class="logout">Log out</a></footer></aside>
 <main>
 <header><div><div class="label accent">Blue team / SOC</div><h1>{{views[view]}}</h1></div>
 <div class="actions"><small>Updated {{clock.strftime('%H:%M:%S')}} UTC</small><button id="pause">Pause refresh</button><a class="btn" aria-label="Refresh now" href="{{link()}}">{{icon('refresh')}}</a></div></header>

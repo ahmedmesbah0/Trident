@@ -32,6 +32,39 @@ secret = os.environ.get("BLUE_SECRET") or secrets.token_hex(32)
 pages = Environment(loader=FileSystemLoader("blue"), autoescape=True)
 page = pages.get_template("index.html")
 
+# A Basic-auth logout page. Browsers cache Basic credentials, so we overwrite the
+# cached credential with a deliberately wrong one (an XHR to a protected path with
+# bad credentials), which forces the browser to re-prompt on the next visit.
+LOGOUT_HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signed out \u00b7 TRIDENT Blue</title>
+<style>body{font:16px/1.5 system-ui,"Segoe UI",sans-serif;background:#0b0e14;color:#e2e8f0;display:grid;place-items:center;min-height:100vh;margin:0}
+.card{background:#121822;border:1px solid #1f2733;border-radius:14px;padding:32px 36px;max-width:430px;text-align:center}
+h1{font-size:20px;margin:0 0 8px}p{color:#aab2c0;margin:6px 0 20px}
+a.btn{display:inline-block;background:#2d6cdf;color:#fff;text-decoration:none;padding:10px 18px;border-radius:9px;font-weight:600}</style></head>
+<body><div class="card"><h1 id="h">Signing you out\u2026</h1>
+<p id="p">Clearing your session from this browser.</p>
+<a id="back" class="btn" href="/telemetry" style="display:none">Log in again</a></div>
+<script>
+(function(){
+  function done(){document.getElementById('h').textContent='You are signed out';
+    document.getElementById('p').textContent='Your credentials have been cleared from this browser.';
+    document.getElementById('back').style.display='inline-block';}
+  try{var x=new XMLHttpRequest();
+    x.open('GET','/telemetry',true,'logout',''+Date.now());
+    x.onreadystatechange=function(){if(x.readyState===4)done();};
+    x.onerror=done;x.ontimeout=done;x.timeout=4000;x.send();
+  }catch(e){done();}
+  setTimeout(done,4500);
+})();
+</script></body></html>"""
+
+
+@app.get("/logout", response_class=HTMLResponse)
+def logout():
+    # logout(): clear the cached Basic-auth credential and offer re-login — بيمسح تسجيل الدخول المخزّن في المتصفّح
+    return HTMLResponse(LOGOUT_HTML, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
+
 
 @app.middleware("http")
 async def separate_modes(request, call_next):
@@ -45,6 +78,7 @@ async def separate_modes(request, call_next):
             "/admin/report",
             "/admin/budget",
             "/telemetry",
+            "/logout",
             "/api/v1/findings",
         ) and not path.startswith(("/incident/", "/containment/")):
             from fastapi.responses import Response
