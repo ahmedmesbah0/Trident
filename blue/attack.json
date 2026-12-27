@@ -240,6 +240,30 @@
    "kind": "mitigation",
    "text": "Close unused services (M1042), separate networks (M1030) and use network intrusion prevention (M1031).",
    "url": "https://attack.mitre.org/techniques/T1046/#mitigations"
+  },
+  {
+   "id": "T1190/behaviour",
+   "technique": "T1190",
+   "name": "Exploit Public-Facing Application",
+   "kind": "behaviour",
+   "text": "The attacker sends crafted requests to a web application to abuse a weakness such as SQL injection, cross-site scripting or command injection. The web server logs many unusual requests from one source in a short time.",
+   "url": "https://attack.mitre.org/techniques/T1190/"
+  },
+  {
+   "id": "T1190/check",
+   "technique": "T1190",
+   "name": "Exploit Public-Facing Application",
+   "kind": "check",
+   "text": "List the requests by source address and path. Look for injection markers in the query, repeated requests to the same vulnerable endpoints, and the response codes. Confirm which source address sent them.",
+   "url": "https://attack.mitre.org/techniques/T1190/"
+  },
+  {
+   "id": "T1190/mitigation",
+   "technique": "T1190",
+   "name": "Exploit Public-Facing Application",
+   "kind": "mitigation",
+   "text": "Put a web application firewall in front of the service (M1050), keep the application patched (M1051) and isolate the host that serves it (M1030).",
+   "url": "https://attack.mitre.org/techniques/T1190/#mitigations"
   }
  ],
  "tiers": {

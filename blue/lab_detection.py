@@ -107,6 +107,7 @@ def detect(db, event):
             "R-NET-2": "The hardware address behind one IP address changed more than once within a minute, as seen by the lab firewall.",
             "R-LIN-1": "A scheduler change preceded a different process by the same audit user.",
             "R-LIN-2": "The sudoers or non-admin privileged execution rule matched.",
+            "R-WEB-1": "Several web-application attack requests (SQL injection, XSS, command injection or traversal) came from one address against the web host.",
         }
         tier = last.get("criticality_tier") or "unknown"
         result = dict(

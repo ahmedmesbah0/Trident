@@ -35,6 +35,7 @@ TECHNIQUES = {
     "T1053.003": "Cron persistence",
     "T1071.004": "DNS tunneling",
     "T1558.003": "Kerberoasting",
+    "T1190": "Exploit of a public-facing application",
 }
 # Intent: policy action, driver, wording. Detection code never names a vendor.
 INTENTS = {
@@ -48,6 +49,7 @@ PLAYBOOK = {
     "R-LIN-2": ("block_ip", "isolate_host"),
     "R-WIN-1": ("disable_user",),
     "R-WIN-2": ("disable_user",),
+    "R-WEB-1": ("block_ip",),
 }
 FRESH = 600  # seconds after which a playbook no longer starts by itself
 

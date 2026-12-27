@@ -21,7 +21,7 @@ from blue.store import Store, now
 HOST = next(k for k, a in assets.items() if a["role"] == "client")  # tier 3
 SERVER = next(k for k, a in assets.items() if a["role"] == "dc")  # tier 1, protected
 IP = assets[HOST]["ip_or_url"]
-LIMITS = {"U": 5, "N": 20, "E": 3.5}
+LIMITS = {"U": 5, "N": 20, "E": 3.5, "W": 3}
 TARGETS = {
     "LIN02": dict(asset=HOST, ip=IP, role="linux", criticality_tier=3, can=["block_ip", "isolate_host"]),
     "DC01": dict(asset=SERVER, ip=assets[SERVER]["ip_or_url"], role="dc", criticality_tier=1, can=["disable_user"]),
@@ -58,6 +58,17 @@ def cron():
     # cron(): cron-persistence case fixture — بيجهّز حالة استمرارية عن طريق المهام المجدولة
     base = dict(vendor="Linux auditd", device="LIN02", user="1001")
     return case("R-LIN-1", "T1053.003", [event(1, kind="event", audit_key="cron", process="/a", **base), event(2, kind="process", process="/b", **base)])
+
+
+def webcase():
+    # webcase(): web-attack case fixture — بيبني كيس هجوم ويب من نفس العنوان
+    base = dict(vendor="Web access", device="WEB01", kind="request", src_ip=IP, code=200)
+    reqs = [
+        event(1, raw_log="GET /vulnerabilities/sqli/?id=1' OR '1'='1&Submit=Submit", **base),
+        event(2, raw_log="GET /vulnerabilities/xss_r/?name=<script>alert('x')</script>", **base),
+        event(3, raw_log="POST /vulnerabilities/exec/ -> 200", **base),
+    ]
+    return case("R-WEB-1", "T1190", reqs)
 
 
 def spray():
@@ -172,6 +183,13 @@ class Playbook(unittest.TestCase):
         driver = Fake(IP)
         self.assertEqual((self.execute(row, driver)["state"], driver.calls), ("refused", 0))  # paused between plan and run
 
+    def test_web_attack_block_waits_for_a_person(self):
+        # test_web_attack_block_waits_for_a_person(): a web attack proposes block_ip, held for approval — بيتأكد إن هجوم الويب بيقترح بلوك للعنوان ومستنّي موافقة
+        rows = self.plan(webcase())
+        self.assertEqual(set(rows), {"block_ip"})  # one reversible action, no host isolation
+        row = rows["block_ip"]
+        self.assertEqual((row["state"], row["intent"], row["technique"], row["ip"]), ("approval", "block_ip", "T1190", IP))
+
     def test_account_is_disabled_only_with_a_signature(self):
         # test_account_is_disabled_only_with_a_signature(): disable needs a signed approval — بيتأكد إن تعطيل الحساب محتاج توقيع موافقة
         row = self.plan(spray())["disable_user"]
@@ -209,6 +227,33 @@ class Rules(unittest.TestCase):
         self.assertEqual(self.found(attack[:2] + [ask(75, "svc-c")]), [])
         found = containment.account_of(case("R-WIN-2", "T1558.003", attack))
         self.assertEqual(found, "labuser07")
+
+    def test_web_attack(self):
+        # test_web_attack(): several attack requests from one address fire R-WEB-1 — بيتأكد إن كذا طلب هجوم من نفس العنوان بيولّع القاعدة
+        web = lambda i, log, ip="203.0.113.7": event(i, vendor="Web access", device="WEB01", kind="request", src_ip=ip, code=200, raw_log=log)
+        attack = [
+            web(1, "GET /vulnerabilities/sqli/?id=1' OR '1'='1&Submit=Submit"),
+            web(2, "GET /vulnerabilities/xss_r/?name=<script>alert('x')</script>"),
+            web(3, "POST /vulnerabilities/exec/ -> 200"),
+        ]
+        self.assertEqual(self.found(attack), [("R-WEB-1", "T1190", 3)])
+        self.assertEqual(self.found(attack[:2]), [])  # below the threshold of three
+        self.assertEqual(self.found([web(i, "GET /index.php") for i in range(5)]), [])  # benign browsing
+        self.assertEqual(self.found(attack, W=0), [])  # disabled without a limit
+        # a second attacker's single request is not folded into the first attacker's count
+        other = attack + [web(4, "GET /vulnerabilities/sqli/?id=' OR '1'='1", ip="198.51.100.9")]
+        self.assertEqual(self.found(other), [("R-WEB-1", "T1190", 3)])
+
+    def test_web_source_canonical(self):
+        # test_web_source_canonical(): the web feed validates as its own source — بيتأكد إن فيد الويب بيتأكّد كمصدر مستقل
+        row = dict(vendor="Web access", device="WEB01", kind="request", raw_log="GET /vulnerabilities/sqli/?id=1' OR '1'='1",
+                   timestamp_utc="2026-01-01T00:00:00Z", code=200, src_ip="203.0.113.7")
+        ev = ingest.canonical(dict(row), "WEB01")
+        self.assertEqual((ev["source"], ev["vendor"], ev["src_ip"], ev["kind"]), ("Web access", "Web access", "203.0.113.7", "request"))
+        with self.assertRaises(ValueError):
+            ingest.canonical(dict(row, device="LIN01"), "WEB01")  # device must match the actor
+        with self.assertRaises(ValueError):
+            ingest.canonical(dict(row, vendor="Linux auth"), "WEB01")  # vendor not carried by this feed
 
     def test_address_conflict(self):
         # test_address_conflict(): an ARP move pair flags spoofing — بيتأكد إن نقلة الـ ARP بتتحسب انتحال
@@ -326,6 +371,27 @@ class Server(unittest.TestCase):
         for name in ("administrator", "labuser21", "labuser01)(cn=*"):
             with self.assertRaises(ValueError):
                 ADDisableUser(ad, name)
+
+
+class WebCollector(unittest.TestCase):
+    def setUp(self):
+        # setUp(): give the collector its WEB01 identity — بيدّي الكولكتر هويته WEB01
+        self.enterContext(patch.dict(os.environ, {"BLUE_COLLECTOR_ID": "WEB01"}))
+
+    def test_parse_keeps_attacks_and_decodes(self):
+        # test_parse_keeps_attacks_and_decodes(): decode the request, keep attacks, drop noise — بيفك الترميز ويسيب الهجمات ويرمي العادي
+        from blue import webcollector
+
+        attack = ('203.0.113.7 - - [01/Jan/2026:00:00:01 +0000] "GET '
+                  '/vulnerabilities/sqli/?id=1%27%20OR%20%271%27%3D%271&Submit=Submit HTTP/1.1" '
+                  '200 512 "-" "trident-red/0.1 (CNC418 lab)"')
+        row = webcollector.parse(attack)
+        self.assertEqual((row["vendor"], row["device"], row["src_ip"], row["code"]), ("Web access", "WEB01", "203.0.113.7", 200))
+        self.assertIn("' OR '1'='1", row["raw_log"])  # url-decoded for the analyst and the rule
+        self.assertIn("/vulnerabilities/sqli/", row["raw_log"])
+        benign = '203.0.113.7 - - [01/Jan/2026:00:00:02 +0000] "GET /index.php HTTP/1.1" 200 10 "-" "Mozilla/5.0"'
+        self.assertIsNone(webcollector.parse(benign))  # not an attack and not the lab red tool
+        self.assertIsNone(webcollector.parse("not an access-log line"))
 
 
 if __name__ == "__main__":

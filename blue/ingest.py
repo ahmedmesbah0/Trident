@@ -26,6 +26,7 @@ sources = {
     "DC01": {"Windows Security", "Sysmon"},
     "LIN01": {"Linux auditd", "Linux auth"},
     "LIN02": {"Linux auditd", "Linux auth"},
+    "WEB01": {"Web access"},
 }
 
 

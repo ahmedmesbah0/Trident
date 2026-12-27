@@ -1,9 +1,19 @@
 """TDR 5.5. No default thresholds or implicit admin classifications."""
 
+import re
 from bisect import bisect_left
 from datetime import timedelta
 
 from .events import instant
+
+# Web-application attack signatures, read from the request line a web server logs. The collector
+# url-decodes the request first, so these match the readable form. Content signatures first, then the
+# DVWA vulnerability module paths. A hint for the analyst only; no threshold is inferred from it.
+WEB_ATTACK = re.compile(
+    r"'\s*or\s|union\s+select|<script|onerror\s*=|\.\./|/etc/passwd|;\s*id\b"
+    r"|/vulnerabilities/(?:sqli|xss|exec|csrf|fi|upload)",
+    re.I,
+)
 
 
 def matches(rows, limits, admins, new=None):
@@ -120,3 +130,14 @@ def matches(rows, limits, admins, new=None):
             for group in groups.values():
                 if len(group) >= limits["N"]:
                     yield "R-NET-1", "T1071.004", group + [end]
+        # Web application attack: several attack requests from one address against a web host within two
+        # minutes. The access-log feed carries the request line; the one address is what a block removes.
+        if (
+            end["vendor"] == "Web access"
+            and end.get("src_ip")
+            and limits.get("W", 0) > 0
+            and WEB_ATTACK.search(end["raw_log"] or "")
+        ):
+            group = [e for e in prior("Web access", 120) if WEB_ATTACK.search(e.get("raw_log") or "")]
+            if len(group) + 1 >= limits["W"]:
+                yield "R-WEB-1", "T1190", group + [end]
