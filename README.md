@@ -45,6 +45,15 @@ TRIDENT collects logs from two firewalls and a Linux host, finds attacks and exp
 
 Run `lab\ct\open-soc.ps1` in PowerShell on a laptop that has the server's SSH key. It opens the SOC at `http://127.0.0.1:18141/telemetry` and GRC at `https://localhost:18443/`. The tunnels close after one hour. Passwords stay on the servers.
 
+Both consoles use HTTP Basic auth where the **username is the role**:
+
+| Console | Usernames (roles) |
+|---------|-------------------|
+| Blue SOC (`http://127.0.0.1:18141/`) | `analyst` · `approver` · `admin` |
+| GRC (`https://localhost:18443/`) | `analyst` · `riskowner` · `ciso` · `auditor` |
+
+Passwords are **not committed** (the rubric forbids committed secrets, and this repo is public). For the defense they are listed with each username in `local/DEFENSE_CREDENTIALS.md` — a git-ignored file generated from the lab servers; it is not part of the submission. The GRC passwords also live in `/opt/grc/config.env` on CT 4114, and the Blue ones are derived from `BLUE_SECRET` in `/opt/trident/config.env` on CT 4110.
+
 ## Change something
 
 | Task | Command |
