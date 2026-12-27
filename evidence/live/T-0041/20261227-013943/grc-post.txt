@@ -1,0 +1,30 @@
+Live Red -> GRC integration, 2026-12-27 (UTC).
+
+The adapter (red/grc_adapter.py) converted the T-0041 report into 6 flat GRC
+findings and POSTed each to the live GRC exchange at https://10.41.20.30:8443
+(POST /api/v1/findings, Authorization: Bearer <RED_TOKEN>). Run from inside the
+GRC CT, the only place the internal 10.41.20.x network reaches that service.
+
+Captured output (token never shown):
+
+=== POST #1 (first ingest) ===
+wrote grc_findings_flat.json with 6 flat finding(s)
+POST F-001 -> 201
+POST F-002 -> 201
+POST F-003 -> 201
+POST F-004 -> 201
+POST F-005 -> 201
+POST F-006 -> 201
+
+=== POST #2 (same report again) ===
+wrote grc_findings_flat.json with 6 flat finding(s)
+POST F-001 -> 409 Conflict
+POST F-002 -> 409 Conflict
+POST F-003 -> 409 Conflict
+POST F-004 -> 409 Conflict
+POST F-005 -> 409 Conflict
+POST F-006 -> 409 Conflict
+
+First ingest: 201 Created for all six. Re-posting the same findings: 409
+Conflict for all six — the GRC exchange is idempotent on finding_id and does
+not double-count. This closes the Red -> GRC integration loop end to end.

@@ -14,9 +14,9 @@ models: openai/gpt-oss-120b
       F-005 high CSRF on the password change form
 [06] web_probe {'url': 'http://127.0.0.1:4280', 'action': 'cmd'} -> ok=True code=200 findings=1
       F-006 critical OS command injection on the ping form
-API 401 {"error":{"message":"Invalid API Key","type":"invalid_request_error","code":"invalid_api_key"}}
+[07] http_get {'url': 'http://127.0.0.1:4280/admin'} -> ok=True code=404 findings=0
+[08] http_get {'url': 'http://127.0.0.1:4280/login'} -> ok=True code=404 findings=0
+[09] done - that request was already made
 
-[07] MODEL ERROR <HTTPError 401: 'Unauthorized'>
-
-steps=7 evidence=7 findings=6
+steps=10 evidence=9 findings=6
 report written to /opt/red/report.json

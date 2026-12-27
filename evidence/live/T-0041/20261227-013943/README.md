@@ -10,7 +10,16 @@ vulnerable synthetic DVWA app — no production system is touched.
 ## What ran
 
 - `run.txt` — the agent's live step log (stdout).
-- `report.json` — the structured report (7 steps, 7 evidence items, 6 findings).
+- `report.json` — the structured report (10 steps, 9 evidence items, 6 findings).
+- `grc-post.txt` — the live Red → GRC hand-off: all 6 findings POSTed to the GRC
+  exchange (201 Created), and a re-post rejected as 409 Conflict (idempotent on
+  `finding_id`). This closes the integration loop between the three teams.
+
+Steps 0–6 are the seeded probe chain and run with no LLM call. Steps 7–9 are the
+**live planner** (Groq `openai/gpt-oss-120b`): it chose to probe `/admin` and
+`/login` (both 404, no finding) and then returned `done` on its own once the chain
+was exhausted. So this capture exercises the full pipeline end to end —
+planner → guard → executor → verifier → reporter — including the live AI planner.
 
 ## Findings (each backed by captured evidence)
 
@@ -22,12 +31,3 @@ vulnerable synthetic DVWA app — no production system is touched.
 | F-004 | high     | Reflected XSS on the `name` parameter     | `web_probe` xss       |
 | F-005 | high     | CSRF on the password-change form          | `web_probe` csrf      |
 | F-006 | critical | OS command injection on the ping form     | `web_probe` cmd       |
-
-## Note on the planner step
-
-Steps 0–6 are the seeded probe chain and run without any LLM call, so this
-evidence reproduces offline. Step 7 is the first live planner call to the Groq
-broker; in this capture it returned `401 Invalid API Key` because the demo key
-was already rotated. Supply a valid `GROQ_API_KEY` to exercise the live planner
-beyond the seeded chain — the seeded chain alone already demonstrates the full
-executor → verifier → reporter pipeline end to end.

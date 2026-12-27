@@ -13,9 +13,12 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 pve=(ssh -i ~/.ssh/trident_lab root@172.16.1.10)
 CT=4120
-: "${GROQ_API_KEY:?set GROQ_API_KEY in your shell first}"
+# The seeded 7-step chain runs with no Groq call, so a missing key is only a warning:
+# the live planner (step 7 onward) needs a valid key, the seeded chain does not.
+GROQ_API_KEY="${GROQ_API_KEY:-}"
+[ -z "$GROQ_API_KEY" ] && echo "note: GROQ_API_KEY not set — the seeded chain still runs; the live planner will stop at the first model call."
 
-stamp=$(date -u +%Y%m%d)
+stamp=$(date -u +%Y%m%d-%H%M%S)
 out="evidence/live/T-0041/$stamp"
 mkdir -p "$out"
 
@@ -29,10 +32,19 @@ echo "== pulling the report back to $out =="
 echo "saved $out/report.json ($(wc -c < "$out/report.json") bytes)"
 
 if [[ "${1:-}" == --post ]]; then
-    : "${RED_TOKEN:?set RED_TOKEN to post to GRC}"
-    echo "== converting and posting to the live GRC exchange =="
-    "${pve[@]}" "pct exec $CT -- env RED_TOKEN='$RED_TOKEN' bash -lc '
-        cd /opt/red && python3 grc_adapter.py report.json --post https://10.41.20.30:8443 --token \"\$RED_TOKEN\"
+    # The GRC exchange listens on the internal 10.41.20.x network, which CT 4120 cannot
+    # reach. So we convert and post from inside the GRC CT itself (4114), which is the only
+    # place that both reaches the service and holds RED_TOKEN (in /opt/grc/config.env).
+    # Nothing secret passes through this workstation.
+    GRC_CT=4114
+    GRC_URL=https://10.41.20.30:8443
+    echo "== converting and posting to the live GRC exchange from CT $GRC_CT =="
+    # ship the report we just captured and the adapter into the GRC CT
+    cat "$out/report.json" | "${pve[@]}" "cat > /tmp/red_report.json && pct push $GRC_CT /tmp/red_report.json /tmp/red_report.json"
+    cat red/grc_adapter.py   | "${pve[@]}" "cat > /tmp/grc_adapter.py && pct push $GRC_CT /tmp/grc_adapter.py /tmp/grc_adapter.py"
+    "${pve[@]}" "pct exec $GRC_CT -- bash -lc '
+        set -a; . /opt/grc/config.env; set +a   # loads RED_TOKEN for the Bearer header
+        python3 /tmp/grc_adapter.py /tmp/red_report.json --post $GRC_URL --token \"\$RED_TOKEN\"
     '" | tee "$out/grc-post.txt"
 fi
 echo "== done =="

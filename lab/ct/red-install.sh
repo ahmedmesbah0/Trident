@@ -7,7 +7,7 @@
 #
 # Safety: the lab is the user's own isolated capstone lab. DVWA is deliberately vulnerable, so it is
 # published ONLY on 127.0.0.1:4280 inside the container and is never reachable from outside the CT.
-# No production system is touched. Synthetic/教育 use only.
+# No production system is touched. Synthetic / educational use only.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 pve=(ssh -i ~/.ssh/trident_lab root@172.16.1.10)
@@ -44,8 +44,10 @@ if ! command -v nuclei >/dev/null 2>&1; then
     command -v unzip >/dev/null 2>&1 || apt-get install -y -qq unzip >/dev/null
     arch=$(dpkg --print-architecture)   # amd64 / arm64
     case "$arch" in amd64) na=linux_amd64;; arm64) na=linux_arm64;; *) na=linux_amd64;; esac
-    ver=$(curl -fsSL https://api.github.com/repos/projectdiscovery/nuclei/releases/latest 2>/dev/null \
-          | grep -oE '"tag_name": *"v[0-9.]+"' | grep -oE '[0-9.]+' | head -1)
+    # `|| true`: under `set -euo pipefail` a failed API call (grep finding nothing) must
+    # not abort the script — we fall back to a pinned version instead.
+    ver=$( (curl -fsSL https://api.github.com/repos/projectdiscovery/nuclei/releases/latest 2>/dev/null \
+          | grep -oE '"tag_name": *"v[0-9.]+"' | grep -oE '[0-9.]+' | head -1) || true )
     ver=${ver:-3.11.1}
     tmp=$(mktemp -d)
     for v in "$ver" 3.11.1; do

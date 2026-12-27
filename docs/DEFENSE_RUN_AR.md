@@ -77,8 +77,14 @@ bash lab/ct/red-install.sh
 ```bash
 GROQ_API_KEY=... bash lab/ct/red-run.sh
 # ولو عايزه يبعت النتايج للـ GRC كمان:
-GROQ_API_KEY=... RED_TOKEN=... bash lab/ct/red-run.sh --post
+GROQ_API_KEY=... bash lab/ct/red-run.sh --post
 ```
+
+> **عن الـ `--post`:** الـ GRC بيسمع على الشبكة الداخلية 10.41.20.x اللي CT 4120 مبيوصلهاش،
+> فالسكربت بيحوّل التقرير ويبعته **من جوه CT 4114 (الـ GRC نفسه)** وبيقرا الـ `RED_TOKEN`
+> من كونفيج الـ GRC — فمش محتاج تحط التوكن في الشِل. أول إرسال بيرجّع **201 Created**،
+> وإعادة إرسال نفس التقرير بترجّع **409 Conflict** (الـ GRC idempotent على `finding_id`
+> ومبيعدّش التكرار). شوف [evidence/live/T-0041/](../evidence/live/T-0041/) → `grc-post.txt`.
 
 > **مهم:** أول 7 خطوات مزروعة (login → sqli → xss → csrf → cmd + فحص الهيدرز + nuclei)
 > وبتشتغل **من غير أي نداء لـ Groq**، فالديمو بيلاقي SQLi و command injection و XSS و CSRF
