@@ -14,8 +14,8 @@ models: openai/gpt-oss-120b
       F-005 high CSRF on the password change form
 [06] web_probe {'url': 'http://127.0.0.1:4280', 'action': 'cmd'} -> ok=True code=200 findings=1
       F-006 critical OS command injection on the ping form
-[07] http_get {'url': 'http://127.0.0.1:4280/admin'} -> ok=True code=404 findings=0
-[08] http_get {'url': 'http://127.0.0.1:4280/login'} -> ok=True code=404 findings=0
+[07] port_check {'host': '127.0.0.1', 'port': 22} -> ok=True code=0 findings=0
+[08] port_check {'host': '127.0.0.1', 'port': 80} -> ok=False code=111 findings=0
 [09] done - that request was already made
 
 steps=10 evidence=9 findings=6

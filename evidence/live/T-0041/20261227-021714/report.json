@@ -1,0 +1,327 @@
+{
+  "engagement": "CNC 418 lab",
+  "target": "http://127.0.0.1:4280",
+  "generated_at": "2026-12-27T02:19:36+00:00",
+  "model": [
+    "openai/gpt-oss-120b"
+  ],
+  "stop_reason": "model said done: that request was already made",
+  "summary": {
+    "steps": 10,
+    "evidence": 9,
+    "findings": 6
+  },
+  "steps": [
+    {
+      "index": 0,
+      "tool": "http_get",
+      "args": {
+        "url": "http://127.0.0.1:4280"
+      },
+      "reason": "seed step: fetch the target root once",
+      "allowed": true,
+      "guard_reason": "host and port are in scope"
+    },
+    {
+      "index": 1,
+      "tool": "nuclei",
+      "args": {
+        "url": "http://127.0.0.1:4280",
+        "timeout": 300
+      },
+      "reason": "seed step: run the scanner once against the root",
+      "allowed": true,
+      "guard_reason": "host and port are in scope"
+    },
+    {
+      "index": 2,
+      "tool": "web_probe",
+      "args": {
+        "url": "http://127.0.0.1:4280",
+        "action": "login"
+      },
+      "reason": "chain step 1: authenticate to the lab app",
+      "allowed": true,
+      "guard_reason": "host and port are in scope"
+    },
+    {
+      "index": 3,
+      "tool": "web_probe",
+      "args": {
+        "url": "http://127.0.0.1:4280",
+        "action": "sqli"
+      },
+      "reason": "chain step 2: test the login-protected page for SQL injection",
+      "allowed": true,
+      "guard_reason": "host and port are in scope"
+    },
+    {
+      "index": 4,
+      "tool": "web_probe",
+      "args": {
+        "url": "http://127.0.0.1:4280",
+        "action": "xss"
+      },
+      "reason": "chain step 3: test reflected XSS on the same session",
+      "allowed": true,
+      "guard_reason": "host and port are in scope"
+    },
+    {
+      "index": 5,
+      "tool": "web_probe",
+      "args": {
+        "url": "http://127.0.0.1:4280",
+        "action": "csrf"
+      },
+      "reason": "chain step 4: test the password form for CSRF",
+      "allowed": true,
+      "guard_reason": "host and port are in scope"
+    },
+    {
+      "index": 6,
+      "tool": "web_probe",
+      "args": {
+        "url": "http://127.0.0.1:4280",
+        "action": "cmd"
+      },
+      "reason": "chain step 5: test the ping form for command injection",
+      "allowed": true,
+      "guard_reason": "host and port are in scope"
+    },
+    {
+      "index": 7,
+      "tool": "port_check",
+      "args": {
+        "host": "127.0.0.1",
+        "port": 22
+      },
+      "reason": "Check for additional services that may be vulnerable",
+      "allowed": true,
+      "guard_reason": "host and port are in scope"
+    },
+    {
+      "index": 8,
+      "tool": "port_check",
+      "args": {
+        "host": "127.0.0.1",
+        "port": 80
+      },
+      "reason": "Check if additional web service is running on standard HTTP port",
+      "allowed": true,
+      "guard_reason": "host and port are in scope"
+    },
+    {
+      "index": 9,
+      "tool": "done",
+      "reason": "that request was already made",
+      "allowed": true
+    }
+  ],
+  "evidence": [
+    {
+      "ref": "EV-001",
+      "step_index": 0,
+      "tool": "http_get",
+      "args": {
+        "url": "http://127.0.0.1:4280"
+      },
+      "started_at": "2026-12-27T02:17:18+00:00",
+      "finished_at": "2026-12-27T02:17:18+00:00",
+      "ok": true,
+      "exit_code": 200,
+      "stdout": "HTTP 200\nfinal_url: http://127.0.0.1:4280/login.php\n\n\r\n<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Strict//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd\">\r\n\r\n<html xmlns=\"http://www.w3.org/1999/xhtml\">\r\n\r\n\t<head>\r\n\r\n\t\t<meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\" />\r\n\r\n\t\t<title>Login :: Damn Vulnerable Web Application (DVWA) v1.10 *Development*</title>\r\n\r\n\t\t<link rel=\"stylesheet\" type=\"text/css\" href=\"dvwa/css/login.css\" />\r\n\r\n\t</head>\r\n\r\n\t<body>\r\n\r\n\t<div id=\"wrapper\">\r\n\r\n\t<div id=\"header\">\r\n\r\n\t<br />\r\n\r\n\t<p><img src=\"dvwa/images/login_logo.png\" /></p>\r\n\r\n\t<br />\r\n\r\n\t</div> <!--<div id=\"header\">-->\r\n\r\n\t<div id=\"content\">\r\n\r\n\t<form action=\"login.php\" method=\"post\">\r\n\r\n\t<fieldset>\r\n\r\n\t\t\t<label for=\"user\">Username</label> <input type=\"text\" class=\"loginInput\" size=\"20\" name=\"username\"><br />\r\n\r\n\r\n\t\t\t<label for=\"pass\">Password</label> <input type=\"password\" class=\"loginInput\" AUTOCOMPLETE=\"off\" size=\"20\" name=\"password\"><br />\r\n\r\n\t\t\t<br />\r\n\r\n\t\t\t<p class=\"submit\"><input type=\"submit\" value=\"Login\" name=\"Login\"></p>\r\n\r\n\t</fieldset>\r\n\r\n\t<input type='hidden' name='user_token' value='5f7d40f45ae7a060756d5d7cf1b74f04' />\r\n\r\n\t</form>\r\n\r\n\t<br />\r\n\r\n\t\r\n\r\n\t<br />\r\n\t<br />\r\n\t<br />\r\n\t<br />\r\n\t<br />\r\n\t<br />\r\n\t<br />\r\n\t<br />\r\n\r\n\t<!-- <img src=\"dvwa/images/RandomStorm.png\" /> -->\r\n\t</div > <!--<div id=\"content\">-->\r\n\r\n\t<div id=\"footer\">\r\n\r\n\t<p><a href=\"http://www.dvwa.co.uk/\" target=\"_blank\">Damn Vulnerable Web Application (DVWA)</a></p>\r\n\r\n\t</div> <!--<div id=\"footer\"> -->\r\n\r\n\t</div> <!--<div id=\"wrapper\"> -->\r\n\r\n\t</body>\r\n\r\n</html>",
+      "stderr": "",
+      "sha256": "e454e73f8113762bd6f2e9f3061723a1a6ae228b9b862cb4835438a78ae0ae78"
+    },
+    {
+      "ref": "EV-002",
+      "step_index": 1,
+      "tool": "nuclei",
+      "args": {
+        "url": "http://127.0.0.1:4280",
+        "timeout": 300
+      },
+      "started_at": "2026-12-27T02:17:18+00:00",
+      "finished_at": "2026-12-27T02:19:18+00:00",
+      "ok": true,
+      "exit_code": 0,
+      "stdout": "{\"template\":\"http/default-logins/dvwa/dvwa-default-login.yaml\",\"template-url\":\"https://cloud.projectdiscovery.io/public/dvwa-default-login\",\"template-id\":\"dvwa-default-login\",\"template-path\":\"/root/nuclei-templates/http/default-logins/dvwa/dvwa-default-login.yaml\",\"info\":{\"name\":\"DVWA Default Login\",\"author\":[\"pdteam\"],\"tags\":[\"dvwa\",\"default-login\",\"vuln\"],\"description\":\"Damn Vulnerable Web App (DVWA) is a test application for security professionals. The hard coded credentials are part of a security testing scenario.\",\"reference\":[\"https://opensourcelibs.com/lib/dvwa\"],\"severity\":\"critical\",\"metadata\":{\"max-request\":2},\"classification\":{\"cve-id\":null,\"cwe-id\":[\"cwe-798\"]}},\"type\":\"http\",\"host\":\"127.0.0.1\",\"port\":\"4280\",\"scheme\":\"http\",\"url\":\"http://127.0.0.1:4280\",\"matched-at\":\"http://127.0.0.1:4280/index.php\",\"request\":\"POST /login.php HTTP/1.1\\r\\nHost: 127.0.0.1:4280\\r\\nUser-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:107.0) Gecko/20100101 Firefox/107.0\\r\\nContent-Length: 88\\r\\nConnection: close\\r\\nContent-Type: application/x-www-form-urlencoded\\r\\nCookie: ***\\r\\nAccept-Encoding: gzip\\r\\n\\r\\nusername=admin\\u0026password=password\\u0026Login=Login\\u0026user_token=9ec550981c135327110e62332755925f\",\"response\":\"HTTP/1.1 200 OK\\r\\nConnection: close\\r\\nCache-Control: no-cache, must-revalidate\\r\\nContent-Type: text/html;charset=utf-8\\r\\nDate: Sun, 27 Dec 2026 02:17:44 GMT\\r\\nExpires: Tue, 23 Jun 2009 12:00:00 GMT\\r\\nPragma: no-cache\\r\\nServer: Apache/2.4.25 (Debian)\\r\\nVary: Accept-Encoding\\r\\n\\r\\n\\r\\n\\u003c!DOCTYPE html PUBLIC \\\"-//W3C//DTD XHTML 1.0 Strict//EN\\\" \\\"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd\\\"\\u003e\\r\\n\\r\\n\\u003chtml xmlns=\\\"http://www.w3.org/1999/xhtml\\\"\\u003e\\r\\n\\r\\n\\t\\u003chead\\u003e\\r\\n\\t\\t\\u003cmeta http-equiv=\\\"Content-Type\\\" content=\\\"text/html; charset=UTF-8\\\" /\\u003e\\r\\n\\r\\n\\t\\t\\u003ctitle\\u003eWelcome :: Damn Vulnerable Web Application (DVWA) v1.10 *Development*\\u003c/title\\u003e\\r\\n\\r\\n\\t\\t\\u003clink rel=\\\"stylesheet\\\" type=\\\"text/css\\\" href=\\\"dvwa/css/main.css\\\" /\\u003e\\r\\n\\r\\n\\t\\t\\u003clink rel=\\\"icon\\\" type=\\\"\\\\image/ico\\\" href=\\\"favicon.ico\\\" /\\u003e\\r\\n\\r\\n\\t\\t\\u003cscript type=\\\"text/javascript\\\" src=\\\"dvwa/js/dvwaPage.js\\\"\\u003e\\u003c/script\\u003e\\r\\n\\r\\n\\t\\u003c/head\\u003e\\r\\n\\r\\n\\t\\u003cbody class=\\\"home\\\"\\u003e\\r\\n\\t\\t\\u003cdiv id=\\\"container\\\"\\u003e\\r\\n\\r\\n\\t\\t\\t\\u003cdiv id=\\\"header\\\"\\u003e\\r\\n\\r\\n\\t\\t\\t\\t\\u003cimg src=\\\"dvwa/images/logo.png\\\" alt=\\\"Damn Vulnerable Web Application\\\" /\\u003e\\r\\n\\r\\n\\t\\t\\t\\u003c/div\\u003e\\r\\n\\r\\n\\t\\t\\t\\u003cdiv id=\\\"main_menu\\\"\\u003e\\r\\n\\r\\n\\t\\t\\t\\t\\u003cdiv id=\\\"main_menu_padded\\\"\\u003e\\r\\n\\t\\t\\t\\t\\u003cul class=\\\"menuBlocks\\\"\\u003e\\u003cli class=\\\"selected\\\"\\u003e\\u003ca href=\\\".\\\"\\u003eHome\\u003c/a\\u003e\\u003c/li\\u003e\\n\\u003cli class=\\\"\\\"\\u003e\\u003ca href=\\\"instructions.php\\\"\\u003eInstructions\\u003c/a\\u003e\\u003c/li\\u003e\\n\\u003cli class=\\\"\\\"\\u003e\\u003ca href=\\\"setup.php\\\"\\u003eSetup / Reset DB\\u003c/a\\u003e\\u003c/li\\u003e\\n\\u003c/ul\\u003e\\u003cul class=\\\"menuBlocks\\\"\\u003e\\u003cli class=\\\"\\\"\\u003e\\u003ca href=\\\"vulnerabilities/brute/\\\"\\u003eBrute Force\\u003c/a\\u003e\\u003c/li\\u003e\\n\\u003cli class=\\\"\\\"\\u003e\\u003ca href=\\\"vulnerabilities/exec/\\\"\\u003eCommand Injection\\u003c/a\\u003e\\u003c/li\\u003e\\n\\u003cli class=\\\"\\\"\\u003e\\u003ca href=\\\"vulnerabilities/csrf/\\\"\\u003eCSRF\\u003c/a\\u003e\\u003c/li\\u003e\\n\\u003cli class=\\\"\\\"\\u003e\\u003ca href=\\\"vulnerabilities/fi/.?page=include.php\\\"\\u003eFile Inclusion\\u003c/a\\u003e\\u003c/li\\u003e\\n\\u003cli class=\\\"\\\"\\u003e\\u003ca href=\\\"vulnerabilities/upload/\\\"\\u003eFile Upload\\u003c/a\\u003e\\u003c/li\\u003e\\n\\u003cli class=\\\"\\\"\\u003e\\u003ca href=\\\"vulnerabilities/captcha/\\\"\\u003eInsecure CAPTCHA\\u003c/a\\u003e\\u003c/li\\u003e\\n\\u003cli class=\\\"\\\"\\u003e\\u003ca href=\\\"vulnerabilities/sqli/\\\"\\u003eSQL Injection\\u003c/a\\u003e\\u003c/li\\u003e\\n\\u003cli class=\\\"\\\"\\u003e\\u003ca href=\\\"vulnerabilities/sqli_blind/\\\"\\u003eSQL Injection (Blind)\\u003c/a\\u003e\\u003c/li\\u003e\\n\\u003cli class=\\\"\\\"\\u003e\\u003ca href=\\\"vulnerabilities/weak_id/\\\"\\u003eWeak Session IDs\\u003c/a\\u003e\\u003c/li\\u003e\\n\\u003cli class=\\\"\\\"\\u003e\\u003ca href=\\\"vulnerabilities/xss_d/\\\"\\u003eXSS (DOM)\\u003c/a\\u003e\\u003c/li\\u003e\\n\\u003cli class=\\\"\\\"\\u003e\\u003ca href=\\\"vulnerabilities/xss_r/\\\"\\u003eXSS (Reflected)\\u003c/a\\u003e\\u003c/li\\u003e\\n\\u003cli class=\\\"\\\"\\u003e\\u003ca href=\\\"vulnerabilities/xss_s/\\\"\\u003eXSS (Stored)\\u003c/a\\u003e\\u003c/li\\u003e\\n\\u003cli class=\\\"\\\"\\u003e\\u003ca href=\\\"vulnerabilities/csp/\\\"\\u003eCSP Bypass\\u003c/a\\u003e\\u003c/li\\u003e\\n\\u003cli class=\\\"\\\"\\u003e\\u003ca href=\\\"vulnerabilities/javascript/\\\"\\u003eJavaScript\\u003c/a\\u003e\\u003c/li\\u003e\\n\\u003c/ul\\u003e\\u003cul class=\\\"menuBlocks\\\"\\u003e\\u003cli class=\\\"\\\"\\u003e\\u003ca href=\\\"security.php\\\"\\u003eDVWA Security\\u003c/a\\u003e\\u003c/li\\u003e\\n\\u003cli class=\\\"\\\"\\u003e\\u003ca href=\\\"phpinfo.php\\\"\\u003ePHP Info\\u003c/a\\u003e\\u003c/li\\u003e\\n\\u003cli class=\\\"\\\"\\u003e\\u003ca href=\\\"about.php\\\"\\u003eAbout\\u003c/a\\u003e\\u003c/li\\u003e\\n\\u003c/ul\\u003e\\u003cul class=\\\"menuBlocks\\\"\\u003e\\u003cli class=\\\"\\\"\\u003e\\u003ca href=\\\"logout.php\\\"\\u003eLogout\\u003c/a\\u003e\\u003c/li\\u003e\\n\\u003c/ul\\u003e\\r\\n\\t\\t\\t\\t\\u003c/div\\u003e\\r\\n\\r\\n\\t\\t\\t\\u003c/div\\u003e\\r\\n\\r\\n\\t\\t\\t\\u003cdiv id=\\\"main_body\\\"\\u003e\\r\\n\\r\\n\\t\\t\\t\\t\\r\\n\\u003cdiv class=\\\"body_padded\\\"\\u003e\\r\\n\\t\\u003ch1\\u003eWelcome to Damn Vulnerable Web Application!\\u003c/h1\\u003e\\r\\n\\t\\u003cp\\u003eDamn Vulnerable Web Application (DVWA) is a PHP/MySQL web application that is damn vulnerable. Its main goal is to be an aid for security professionals to test their skills and tools in a legal environment, help web developers better understand the processes of securing web applications and to aid both students \\u0026 teachers to learn about web application security in a controlled class room environment.\\u003c/p\\u003e\\r\\n\\t\\u003cp\\u003eThe aim of DVWA is to \\u003cem\\u003epractice some of the most common web vulnerabilities\\u003c/em\\u003e, with \\u003cem\\u003evarious levels of difficultly\\u003c/em\\u003e, with a simple straightforward interface.\\u003c/p\\u003e\\r\\n\\t\\u003chr /\\u003e\\r\\n\\t\\u003cbr /\\u003e\\r\\n\\r\\n\\t\\u003ch2\\u003eGeneral Instructions\\u003c/h2\\u003e\\r\\n\\t\\u003cp\\u003eIt is up to the user how they approach DVWA. Either by working through every module at a fixed level, or selecting any module and working up to reach the highest level they can before moving onto the next one. There is not a fixed object to complete a module; however users should feel that they have successfully exploited the system as best as they possible could by using that particular vulnerability.\\u003c/p\\u003e\\r\\n\\t\\u003cp\\u003ePlease note, there are \\u003cem\\u003eboth documented and undocumented vulnerability\\u003c/em\\u003e with this software. This is intentional. You are encouraged to try and discover as many issues as possible.\\u003c/p\\u003e\\r\\n\\t\\u003cp\\u003eDVWA also includes a Web Application Firewall (WAF), PHPIDS, which can be enabled at any stage to further increase the difficulty. This will demonstrate how adding another layer of security may block certain malicious actions. Note, there are also various public methods at bypassing these protections (so this can be seen as an extension for more advanced users)!\\u003c/p\\u003e\\r\\n\\t\\u003cp\\u003eThere is a help button at the bottom of each page, which allows you to view hints \\u0026 tips for that vulnerability. There are also additional links for further background reading, which relates to that security issue.\\u003c/p\\u003e\\r\\n\\t\\u003chr /\\u003e\\r\\n\\t\\u003cbr /\\u003e\\r\\n\\r\\n\\t\\u003ch2\\u003eWARNING!\\u003c/h2\\u003e\\r\\n\\t\\u003cp\\u003eDamn Vulnerable Web Application is damn vulnerable! \\u003cem\\u003eDo not upload it to your hosting provider's public html folder or any Internet facing servers\\u003c/em\\u003e, as they will be compromised. It is recommend using a virtual machine (such as \\u003ca href=\\\"https://www.virtualbox.org/\\\" target=\\\"_blank\\\"\\u003eVirtualBox\\u003c/a\\u003e or \\u003ca href=\\\"https://www.vmware.com/\\\" target=\\\"_blank\\\"\\u003eVMware\\u003c/a\\u003e), which is set to NAT networking mode. Inside a guest machine, you can downloading and install \\u003ca href=\\\"https://www.apachefriends.org/en/xampp.html\\\" target=\\\"_blank\\\"\\u003eXAMPP\\u003c/a\\u003e for the web server and database.\\u003c/p\\u003e\\r\\n\\t\\u003cbr /\\u003e\\r\\n\\t\\u003ch3\\u003eDisclaimer\\u003c/h3\\u003e\\r\\n\\t\\u003cp\\u003eWe do not take responsibility for the way in which any one uses this application (DVWA). We have made the purposes of the application clear and it should not be used maliciously. We have given warnings and taken measures to prevent users from installing DVWA on to live web servers. If your web server is compromised via an installation of DVWA it is not our responsibility it is the responsibility of the person/s who uploaded and installed it.\\u003c/p\\u003e\\r\\n\\t\\u003chr /\\u003e\\r\\n\\t\\u003cbr /\\u003e\\r\\n\\r\\n\\t\\u003ch2\\u003eMore Training Resources\\u003c/h2\\u003e\\r\\n\\t\\u003cp\\u003eDVWA aims to cover the most commonly seen vulnerabilities found in today's web applications. However there are plenty of other issues with web applications. Should you wish to explore any additional attack vectors, or want more difficult challenges, you may wish to look into the following other projects:\\u003c/p\\u003e\\r\\n\\t\\u003cul\\u003e\\r\\n\\t\\t\\u003cli\\u003e\\u003ca href=\\\"http://www.itsecgames.com/\\\" target=\\\"_blank\\\"\\u003ebWAPP\\u003c/a\\u003e\\u003c/li\\u003e\\r\\n\\t\\t\\u003cli\\u003e\\u003ca href=\\\"http://sourceforge.net/projects/mutillidae/files/mutillidae-project/\\\" target=\\\"_blank\\\"\\u003eNOWASP\\u003c/a\\u003e (formerly known as \\u003ca href=\\\"http://www.irongeek.com/i.php?page=mutillidae/mutillidae-deliberately-vulnerable-php-owasp-top-10\\\" target=\\\"_blank\\\"\\u003eMutillidae\\u003c/a\\u003e)\\u003c/li\\u003e\\r\\n\\t\\t\\u003cli\\u003e\\u003ca href=\\\"https://www.owasp.org/index.php/OWASP_Broken_Web_Applications_Project\\\" target=\\\"_blank\\\"\\u003eOWASP Broken Web Applications Project\\r\\n\\u003c/a\\u003e\\u003c/li\\u003e\\r\\n\\t\\u003c/ul\\u003e\\r\\n\\t\\u003chr /\\u003e\\r\\n\\t\\u003cbr /\\u003e\\r\\n\\u003c/div\\u003e\\r\\n\\t\\t\\t\\t\\u003cbr /\\u003e\\u003cbr /\\u003e\\r\\n\\t\\t\\t\\t\\u003cdiv class=\\\"body_padded\\\"\\u003e\\u003cdiv class=\\\"message\\\"\\u003eYou have logged in as 'admin'\\u003c/div\\u003e\\u003c/div\\u003e\\r\\n\\r\\n\\t\\t\\t\\u003c/div\\u003e\\r\\n\\r\\n\\t\\t\\t\\u003cdiv class=\\\"clear\\\"\\u003e\\r\\n\\t\\t\\t\\u003c/div\\u003e\\r\\n\\r\\n\\t\\t\\t\\u003cdiv id=\\\"system_info\\\"\\u003e\\r\\n\\t\\t\\t\\t\\u003cdiv align=\\\"left\\\"\\u003e\\u003cem\\u003eUsername:\\u003c/em\\u003e admin\\u003cbr /\\u003e\\u003cem\\u003eSecurity Level:\\u003c/em\\u003e low\\u003cbr /\\u003e\\u003cem\\u003ePHPIDS:\\u003c/em\\u003e disabled\\u003c/div\\u003e\\r\\n\\t\\t\\t\\u003c/div\\u003e\\r\\n\\r\\n\\t\\t\\t\\u003cdiv id=\\\"footer\\\"\\u003e\\r\\n\\r\\n\\t\\t\\t\\t\\u003cp\\u003eDamn Vulnerable Web Application (DVWA) v1.10 *Development*\\u003c/p\\u003e\\r\\n\\t\\t\\t\\t\\u003cscript src='/dvwa/js/add_event_listeners.js'\\u003e\\u003c/script\\u003e\\r\\n\\r\\n\\t\\t\\t\\u003c/div\\u003e\\r\\n\\r\\n\\t\\t\\u003c/div\\u003e\\r\\n\\r\\n\\t\\u003c/body\\u003e\\r\\n\\r\\n\\u003c/html\\u003e\",\"meta\":{\"password\":\"password\",\"username\":\"admin\"},\"ip\":\"127.0.0.1\",\"timestamp\":\"2026-12-27T02:17:44.847477114Z\",\"curl-command\":\"curl -X 'GET' -d 'username=admin\\u0026password=password\\u0026Login=Login\\u0026user_token=9ec550981c135327110e62332755925f' -H 'Connection: close' -H 'Cookie: ***' -H 'Host: 127.0.0.1:4280' -H 'Referer: http://127.0.0.1:4280/login.php' -H 'User-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:107.0) Gecko/20100101 Firefox/107.0' 'http://127.0.0.1:4280/index.php'\",\"matcher-status\":true}\n{\"template\":\"http/misconfiguration/cookies-without-secure.yaml\",\"template-url\":\"https://cloud.projectdiscovery.io/public/cookies-without-secure\",\"template-id\":\"cookies-without-secure\",\"template-path\":\"/root/nuclei-templates/http/misconfiguration/cookies-without-secure.yaml\",\"info\":{\"name\":\"Cookies without Secure attribute - Detect\",\"author\":[\"vthiery\",\"rj coleman\"],\"tags\":[\"misconfig\",\"http\",\"cookie\",\"generic\",\"vuln\"],\"description\":\"Checks whether cookies in the HTTP response contain the Secure attribute. If the Secure flag is set, it means that the cookie can only be transmitted over HTTPS\\n\",\"impact\":\"Lack of Secure flag on cookies allows the cookie to be sent over unsecure HTTP, making it vulnerable to man-in-the-middle (MITM) attacks.\\n\",\"reference\":[\"https://owasp.org/www-community/controls/SecureCookieAttribute\"],\"severity\":\"info\",\"metadata\":{\"max-request\":1,\"verified\":true},\"classification\":{\"cve-id\":null,\"cwe-id\":[\"cwe-614\"],\"cvss-metrics\":\"CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N\"},\"remediation\":\"Ensure that all cookies are set with the Secure attribute to prevent MITM attacks.\\n\"},\"type\":\"javascript\",\"host\":\"127.0.0.1\",\"port\":\"4280\",\"url\":\"http://127.0.0.1:4280\",\"matched-at\":\"127.0.0.1:4280\",\"extracted-results\":[\"security\",\"PHPSESSID\"],\"request\":\"content = template.http_all_headers\\nconst setCookieLines = content\\n    .split(/\\\\r\\\\n/)\\n    .filter(line =\\u003e line.trim().toLowerCase().startsWith('set-cookie:'***\\nconst nonSecureCookies = setCookieLines.filter(line =\\u003e !line.toLowerCase().includes('secure'));\\nconst cookieNames = nonSecureCookies.map(line =\\u003e {\\n    const match = line.match(/set-cookie:***\\n    return match ? match[1] : null;\\n}).filter(Boolean);\\ncookieNames\",\"response\":\"[PHPSESSID PHPSESSID security]\",\"ip\":\"127.0.0.1\",\"timestamp\":\"2026-12-27T02:17:48.511913912Z\",\"matcher-status\":true}\n{\"template\":\"http/misconfiguration/cookies-without-httponly.yaml\",\"template-url\":\"https://cloud.projectdiscovery.io/public/cookies-without-httponly\",\"template-id\":\"cookies-without-httponly\",\"template-path\":\"/root/nuclei-templates/http/misconfiguration/cookies-without-httponly.yaml\",\"info\":{\"name\":\"Cookies without HttpOnly attribute - Detect\",\"author\":[\"rj coleman\",\"mr.bobo hp\"],\"tags\":[\"misconfig\",\"http\",\"cookie\",\"generic\",\"vuln\"],\"description\":\"Checks whether cookies in the HTTP response contain the HttpOnly attribute. If the HttpOnly flag is set, it means that the cookie is HTTP-only\\n\",\"impact\":\"Lack of HttpOnly flag on cookies increases the risk of client-side attacks, compromising user session security and data privacy.\\n\",\"reference\":[\"https://owasp.org/www-community/HttpOnly\"],\"severity\":\"info\",\"metadata\":{\"max-request\":1,\"verified\":true},\"classification\":{\"cve-id\":null,\"cwe-id\":[\"cwe-1004\"],\"cvss-metrics\":\"CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N\"},\"remediation\":\"Ensure that all cookies are set with the HttpOnly attribute to prevent client-side access.\\n\"},\"type\":\"javascript\",\"host\":\"127.0.0.1\",\"port\":\"4280\",\"url\":\"http://127.0.0.1:4280\",\"matched-at\":\"127.0.0.1:4280\",\"extracted-results\":[\"PHPSESSID\",\"security\"],\"request\":\"content = template.http_all_headers\\nconst setCookieLines = content\\n    .split(/\\\\r\\\\n/)\\n    .filter(line =\\u003e line.trim().toLowerCase().startsWith('set-cookie:'***\\n\\nconst nonHttpOnlyCookies = setCookieLines.filter(line =\\u003e !line.toLowerCase().includes('httponly'));\\n\\nconst cookieNames = nonHttpOnlyCookies.map(line =\\u003e {\\n    const match = line.match(/set-cookie:***\\n    return match ? match[1] : null;\\n}).filter(Boolean);\\ncookieNames\",\"response\":\"[PHPSESSID PHPSESSID security]\",\"ip\":\"127.0.0.1\",\"timestamp\":\"2026-12-27T02:17:48.641575486Z\",\"matcher-status\":true}\n{\"template\":\"http/technologies/waf-detect.yaml\",\"template-url\":\"https://cloud.projectdiscovery.io/public/waf-detect\",\"template-id\":\"waf-detect\",\"template-path\":\"/root/nuclei-templates/http/technologies/waf-detect.yaml\",\"info\":{\"name\":\"WAF Detection\",\"author\":[\"dwisiswant0\",\"lu4nx\",\"s4e-io\"],\"tags\":[\"waf\",\"tech\",\"misc\",\"discovery\"],\"description\":\"A web application firewall was detected.\",\"reference\":[\"https://github.com/Ekultek/WhatWaf\"],\"severity\":\"info\",\"metadata\":{\"max-request\":1},\"classification\":{\"cve-id\":null,\"cwe-id\":[\"cwe-200\"]}},\"matcher-name\":\"apachegeneric\",\"type\":\"http\",\"host\":\"127.0.0.1\",\"port\":\"4280\",\"scheme\":\"http\",\"url\":\"http://127.0.0.1:4280\",\"matched-at\":\"http://127.0.0.1:4280\",\"request\":\"POST / HTTP/1.1\\r\\nHost: 127.0.0.1:4280\\r\\nUser-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:132.0) Gecko/20100101 Firefox/132.0\\r\\nContent-Length: 27\\r\\nContent-Type: application/x-www-form-urlencoded\\r\\nAccept-Encoding: gzip\\r\\n\\r\\n_=\\u003cscript\\u003ealert(1)\\u003c/script\\u003e\",\"response\":\"HTTP/1.1 302 Found\\r\\nContent-Length: 0\\r\\nCache-Control: no-store, no-cache, must-revalidate\\r\\nContent-Type: text/html; charset=UTF-8\\r\\nDate: Sun, 27 Dec 2026 02:17:48 GMT\\r\\nExpires: Thu, 19 Nov 1981 08:52:00 GMT\\r\\nLocation: login.php\\r\\nPragma: no-cache\\r\\nServer: Apache/2.4.25 (Debian)\\r\\nSet-Cookie: ***\\r\\nSet-Cookie: ***\\r\\nSet-Cookie: ***\\r\\n\\r\\n\",\"ip\":\"127.0.0.1\",\"timestamp\":\"2026-12-27T02:17:48.653890434Z\",\"curl-command\":\"curl -X 'POST' -d '_=\\u003cscript\\u003ealert(1)\\u003c/script\\u003e' -H 'Content-Type: application/x-www-form-urlencoded' -H 'Host: 127.0.0.1:4280' -H 'User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:132.0) Gecko/20100101 Firefox/132.0' 'http://127.0.0.1:4280'\",\"matcher-status\":true}\n{\"template\":\"http/technologies/php-detect.yaml\",\"template-url\":\"https://cloud.projectdiscovery.io/public/php-detect\",\"template-id\":\"php-detect\",\"template-path\":\"/root/nuclei-templates/http/technologies/php-detect.yaml\",\"info\":{\"name\":\"PHP Detect\",\"author\":[\"y0no\"],\"tags\":[\"tech\",\"php\",\"discovery\"],\"severity\":\"info\",\"metadata\":{\"max-request\":1,\"product\":\"php\",\"shodan-query\":\"X-Powered-By: PHP\",\"vendor\":\"php\",\"verified\":true},\"classification\":{\"cve-id\":null,\"cwe-id\":null,\"cpe\":\"cpe:2.3:a:php:php:*:*:*:*:*:*:*:*\"}},\"type\":\"http\",\"host\":\"127.0.0.1\",\"port\":\"4280\",\"scheme\":\"http\",\"url\":\"http://127.0.0.1:4280\",\"matched-at\":\"http://127.0.0.1:4280\",\"request\":\"GET / HTTP/1.1\\r\\nHost: 127.0.0.1:4280\\r\\nUser-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.1.1 Safari/605.1.15\\r\\nAccept-Encoding: gzip\\r\\n\\r\\n\",\"response\":\"HTTP/1.1 302 Found\\r\\nCache-Control: no-store, no-cache, must-revalidate\\r\\nContent-Type: text/html; charset=UTF-8\\r\\nDate: Sun, 27 Dec 2026 02:17:48 GMT\\r\\nExpires: Thu, 19 Nov 1981 08:52:00 GMT\\r\\nLocation: login.php\\r\\nPragma: no-cache\\r\\nServer: Apache/2.4.25 (Debian)\\r\\nSet-Cookie: ***\\r\\nSet-Cookie: ***\\r\\nSet-Cookie: ***\\r\\nContent-Length: 0\\r\\n\\r\\n\",\"ip\":\"127.0.0.1\",\"timestamp\":\"2026-12-27T02:17:48.665747119Z\",\"curl-command\":\"curl -X 'GET' -d '' -H 'Cookie: ***' -H 'Host: 127.0.0.1:4280' -H 'Referer: http://127.0.0.1:4280' -H 'User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.1.1 Safari/605.1.15' 'http://127.0.0.1:4280/login.php'\",\"matcher-status\":true}\n{\"template\":\"http/technologies/fingerprinthub-web-fingerprints.yaml\",\"template-url\":\"https://cloud.projectdiscovery.io/public/fingerprinthub-web-fingerprints\",\"template-id\":\"fingerprinthub-web-fingerprints\",\"template-path\":\"/root/nuclei-templates/http/technologies/fingerprinthub-web-fingerprints.yaml\",\"info\":{\"name\":\"FingerprintHub Technology Fingerprint\",\"author\":[\"pdteam\",\"righettod\"],\"tags\":[\"tech\",\"discovery\"],\"description\":\"FingerprintHub Technology Fingerprint tests run in nuclei.\",\"reference\":[\"https://github.com/0x727/FingerprintHub\"],\"severity\":\"info\",\"metadata\":{\"max-request\":1},\"classification\":{\"cve-id\":null,\"cwe-id\":[\"cwe-200\"]}},\"matcher-name\":\"dvwa\",\"type\":\"http\",\"host\":\"127.0.0.1\",\"port\":\"4280\",\"scheme\":\"http\",\"url\":\"http://127.0.0.1:4280\",\"matched-at\":\"http://127.0.0.1:4280/login.php\",\"request\":\"GET / HTTP/1.1\\r\\nHost: 127.0.0.1:4280\\r\\nUser-Agent: Mozilla/5.0 (X11; Linux x86_64; rv:1.9.6.20) Gecko/ Firefox/3.6.2\\r\\nAccept: */*\\r\\nAccept-Language: en\\r\\nAccept-Encoding: gzip\\r\\n\\r\\n\",\"response\":\"HTTP/1.1 200 OK\\r\\nCache-Control: no-cache, must-revalidate\\r\\nContent-Type: text/html;charset=utf-8\\r\\nDate: Sun, 27 Dec 2026 02:18:07 GMT\\r\\nExpires: Tue, 23 Jun 2009 12:00:00 GMT\\r\\nPragma: no-cache\\r\\nServer: Apache/2.4.25 (Debian)\\r\\nVary: Accept-Encoding\\r\\n\\r\\n\\r\\n\\u003c!DOCTYPE html PUBLIC \\\"-//W3C//DTD XHTML 1.0 Strict//EN\\\" \\\"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd\\\"\\u003e\\r\\n\\r\\n\\u003chtml xmlns=\\\"http://w",
+      "stderr": "",
+      "sha256": "3de478d9c3f21a4f3db175e5fa6b1d5e629694751561187dc43707d62f648f9a"
+    },
+    {
+      "ref": "EV-003",
+      "step_index": 2,
+      "tool": "web_probe",
+      "args": {
+        "url": "http://127.0.0.1:4280",
+        "action": "login"
+      },
+      "started_at": "2026-12-27T02:19:18+00:00",
+      "finished_at": "2026-12-27T02:19:18+00:00",
+      "ok": true,
+      "exit_code": 200,
+      "stdout": "CHAIN-STEP 1: login - HTTP 200 - token: yes - session: PHPSESSID, security - logged_in: yes",
+      "stderr": "",
+      "sha256": "b4501f0ebd3a737490f8d03250b38e1616099455f67f559569aa8824a7d4a61e"
+    },
+    {
+      "ref": "EV-004",
+      "step_index": 3,
+      "tool": "web_probe",
+      "args": {
+        "url": "http://127.0.0.1:4280",
+        "action": "sqli"
+      },
+      "started_at": "2026-12-27T02:19:18+00:00",
+      "finished_at": "2026-12-27T02:19:18+00:00",
+      "ok": true,
+      "exit_code": 200,
+      "stdout": "CHAIN-STEP 2: SQL injection - HTTP 200 | payload: 1' OR '1'='1 | rows_before: 1 | rows_after: 5 | confirmed: yes",
+      "stderr": "",
+      "sha256": "c5b0cd653494277df6bd94d1b9da386f3435f9fdcf016be52bb3d36410934884"
+    },
+    {
+      "ref": "EV-005",
+      "step_index": 4,
+      "tool": "web_probe",
+      "args": {
+        "url": "http://127.0.0.1:4280",
+        "action": "xss"
+      },
+      "started_at": "2026-12-27T02:19:18+00:00",
+      "finished_at": "2026-12-27T02:19:18+00:00",
+      "ok": true,
+      "exit_code": 200,
+      "stdout": "CHAIN-STEP 3: reflected XSS - HTTP 200 | payload: <script>alert('tridentxss7391')</script> | reflected_unencoded: yes | escaped: no | confirmed: yes",
+      "stderr": "",
+      "sha256": "6ddeb2b306879191c85c0402b4045bbcf5ef9dae6d7ee3f44a4124e301839de2"
+    },
+    {
+      "ref": "EV-006",
+      "step_index": 5,
+      "tool": "web_probe",
+      "args": {
+        "url": "http://127.0.0.1:4280",
+        "action": "csrf"
+      },
+      "started_at": "2026-12-27T02:19:18+00:00",
+      "finished_at": "2026-12-27T02:19:18+00:00",
+      "ok": true,
+      "exit_code": 200,
+      "stdout": "CHAIN-STEP 4: CSRF probe - HTTP 200 - confirmed: yes\n\n\r\n<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Strict//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd\">\r\n\r\n<html xmlns=\"http://www.w3.org/1999/xhtml\">\r\n\r\n\t<head>\r\n\t\t<meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\" />\r\n\r\n\t\t<title>Vulnerability: Cross Site Request Forgery (CSRF) :: Damn Vulnerable Web Application (DVWA) v1.10 *Development*</title>\r\n\r\n\t\t<link rel=\"stylesheet\" type=\"text/css\" href=\"../../dvwa/css/main.css\" />\r\n\r\n\t\t<link rel=\"icon\" type=\"\\image/ico\" href=\"../../favicon.ico\" />\r\n\r\n\t\t<script type=\"text/javascript\" src=\"../../dvwa/js/dvwaPage.js\"></script>\r\n\r\n\t</head>\r\n\r\n\t<body class=\"home\">\r\n\t\t<div id=\"container\">\r\n\r\n\t\t\t<div id=\"header\">\r\n\r\n\t\t\t\t<img src=\"../../dvwa/images/logo.png\" alt=\"Damn Vulnerable Web Application\" />\r\n\r\n\t\t\t</div>\r\n\r\n\t\t\t<div id=\"main_menu\">\r\n\r\n\t\t\t\t<div id=\"main_menu_padded\">\r\n\t\t\t\t<ul class=\"menuBlocks\"><li class=\"\"><a href=\"../../.",
+      "stderr": "",
+      "sha256": "489c207e151e7a6921510a2a853fc23a842ed361ec51e06e30e938d468ced483"
+    },
+    {
+      "ref": "EV-007",
+      "step_index": 6,
+      "tool": "web_probe",
+      "args": {
+        "url": "http://127.0.0.1:4280",
+        "action": "cmd"
+      },
+      "started_at": "2026-12-27T02:19:18+00:00",
+      "finished_at": "2026-12-27T02:19:21+00:00",
+      "ok": true,
+      "exit_code": 200,
+      "stdout": "CHAIN-STEP 5: command injection - HTTP 200 - payload 127.0.0.1;id - confirmed: yes\n\n\r\n<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Strict//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd\">\r\n\r\n<html xmlns=\"http://www.w3.org/1999/xhtml\">\r\n\r\n\t<head>\r\n\t\t<meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\" />\r\n\r\n\t\t<title>Vulnerability: Command Injection :: Damn Vulnerable Web Application (DVWA) v1.10 *Development*</title>\r\n\r\n\t\t<link rel=\"stylesheet\" type=\"text/css\" href=\"../../dvwa/css/main.css\" />\r\n\r\n\t\t<link rel=\"icon\" type=\"\\image/ico\" href=\"../../favicon.ico\" />\r\n\r\n\t\t<script type=\"text/javascript\" src=\"../../dvwa/js/dvwaPage.js\"></script>\r\n\r\n\t</head>\r\n\r\n\t<body class=\"home\">\r\n\t\t<div id=\"container\">\r\n\r\n\t\t\t<div id=\"header\">\r\n\r\n\t\t\t\t<img src=\"../../dvwa/images/logo.png\" alt=\"Damn Vulnerable Web Application\" />\r\n\r\n\t\t\t</div>\r\n\r\n\t\t\t<div id=\"main_menu\">\r\n\r\n\t\t\t\t<div id=\"main_menu_padded\">\r\n\t\t\t\t<ul class=\"menuBlocks\"><li class=\"\"><a href=\"../../.\">Home</a></li>\n",
+      "stderr": "",
+      "sha256": "a4a6498331f77568288ee37ec51b0577aeac0caa61bd9cef404078ea4de632e6"
+    },
+    {
+      "ref": "EV-008",
+      "step_index": 7,
+      "tool": "port_check",
+      "args": {
+        "host": "127.0.0.1",
+        "port": 22
+      },
+      "started_at": "2026-12-27T02:19:22+00:00",
+      "finished_at": "2026-12-27T02:19:22+00:00",
+      "ok": true,
+      "exit_code": 0,
+      "stdout": "connect_ex=0\nbanner='SSH-2.0-OpenSSH_10.0p2 Debian-7\\r\\n'",
+      "stderr": "",
+      "sha256": "4610606838d807eb0430d61918c08588cce55ce3edd0a87383782fe33c376574"
+    },
+    {
+      "ref": "EV-009",
+      "step_index": 8,
+      "tool": "port_check",
+      "args": {
+        "host": "127.0.0.1",
+        "port": 80
+      },
+      "started_at": "2026-12-27T02:19:29+00:00",
+      "finished_at": "2026-12-27T02:19:29+00:00",
+      "ok": false,
+      "exit_code": 111,
+      "stdout": "connect_ex=111\nbanner=''",
+      "stderr": "connection failed",
+      "sha256": "3f3945758c94a73d324aadf3d0b2543f24de9e74215b824a2a30321c74a6d9c4"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-001",
+      "title": "Missing security headers (x-frame-options, x-content-type-options, content-security-policy)",
+      "severity": "low",
+      "target": "http://127.0.0.1:4280",
+      "evidence_ref": "EV-001",
+      "owasp": "A05:2021 Security Misconfiguration",
+      "description": "Clickjacking: the page can be framed by another site; MIME sniffing: the browser may guess the content type; No CSP: injected script has nothing to stop it.",
+      "remediation": "Send the missing headers from the web server."
+    },
+    {
+      "id": "F-002",
+      "title": "nuclei: DVWA Default Login",
+      "severity": "critical",
+      "target": "http://127.0.0.1:4280/index.php",
+      "evidence_ref": "EV-002",
+      "owasp": "A05:2021 Security Misconfiguration",
+      "description": "Template dvwa-default-login matched at http://127.0.0.1:4280/index.php.",
+      "remediation": "Review the recommendation for template dvwa-default-login."
+    },
+    {
+      "id": "F-003",
+      "title": "SQL injection on the id parameter",
+      "severity": "critical",
+      "target": "http://127.0.0.1:4280",
+      "evidence_ref": "EV-004",
+      "owasp": "A03:2021 Injection",
+      "description": "Sending 1 OR 1=1 returned more rows than a plain id, so the value reaches the query unescaped. Confirmed by row count.",
+      "remediation": "Use parameterised queries."
+    },
+    {
+      "id": "F-004",
+      "title": "Reflected XSS on the name parameter",
+      "severity": "high",
+      "target": "http://127.0.0.1:4280",
+      "evidence_ref": "EV-005",
+      "owasp": "A03:2021 Injection",
+      "description": "The submitted script tag came back unencoded, so the browser will execute it. Confirmed by an exact marker in the body.",
+      "remediation": "Encode output for the HTML context, add a CSP."
+    },
+    {
+      "id": "F-005",
+      "title": "CSRF on the password change form",
+      "severity": "high",
+      "target": "http://127.0.0.1:4280",
+      "evidence_ref": "EV-006",
+      "owasp": "A01:2021 Broken Access Control",
+      "description": "The password form accepts a request with no anti-CSRF token, so another site can submit it with the victim session.",
+      "remediation": "Require and check a per-session token."
+    },
+    {
+      "id": "F-006",
+      "title": "OS command injection on the ping form",
+      "severity": "critical",
+      "target": "http://127.0.0.1:4280",
+      "evidence_ref": "EV-007",
+      "owasp": "A03:2021 Injection",
+      "description": "Appending a second command to the ip value ran it and its output came back in the response. Confirmed by the uid line.",
+      "remediation": "Never pass user input to a shell."
+    }
+  ]
+}

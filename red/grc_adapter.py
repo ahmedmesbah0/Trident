@@ -19,6 +19,7 @@ Usage:
 """
 
 import argparse
+import hashlib
 import json
 import ssl
 import sys
@@ -69,7 +70,11 @@ def _evidence_line(ev):
 def build(report, asset):
     """Return the list of flat GRC findings for one report."""
     # build(): report -> flat GRC findings — بيحوّل كل فايندنج للشكل المسطّح اللي الـ GRC عايزه
-    run_id = report.get("exercise_run_id") or ("RUN-" + uuid.uuid4().hex[:12].upper())
+    # run_id(): one id per exercise run. If the report carries none, derive a STABLE id from
+    # the report's own content (time + findings), so re-posting the SAME report is a true
+    # idempotent duplicate, while a different run gets a different id. — ثابت لنفس التقرير
+    seed = str(report.get("generated_at", "")) + json.dumps(report.get("findings", []), sort_keys=True)
+    run_id = report.get("exercise_run_id") or ("RUN-" + hashlib.sha1(seed.encode()).hexdigest()[:12].upper())
     evidence = report.get("evidence", [])
     by_ref = {e.get("ref"): e for e in evidence}
     # evidence in the order it was executed, for the chain of steps
@@ -98,7 +103,9 @@ def build(report, asset):
             "exercise_run_id": run_id,
             "target_asset": asset,
             "mitre_technique_id": mitre,
-            "finding_id": f.get("id") or ("F-" + uuid.uuid4().hex[:8]),
+            # finding_id carries the run id, so findings from different runs never collide in
+            # the GRC store; the same report always yields the same id (idempotent). — فريد لكل رن
+            "finding_id": run_id + "-" + (f.get("id") or ("F-" + uuid.uuid4().hex[:8])),
             "cwe_id": cwe,
             "stride_category": stride,
             "cvss_vector": cvss,
