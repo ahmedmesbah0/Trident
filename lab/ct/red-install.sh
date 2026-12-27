@@ -39,20 +39,26 @@ if ! docker ps --format '{{.Names}}' | grep -qx dvwa; then
 fi
 
 # --- nuclei scanner (official release binary, fetched inside the CT) ----------
+# Retried: the GitHub API is sometimes rate-limited, so we fall back to a known-good version.
 if ! command -v nuclei >/dev/null 2>&1; then
+    command -v unzip >/dev/null 2>&1 || apt-get install -y -qq unzip >/dev/null
     arch=$(dpkg --print-architecture)   # amd64 / arm64
     case "$arch" in amd64) na=linux_amd64;; arm64) na=linux_arm64;; *) na=linux_amd64;; esac
-    ver=$(curl -fsSL https://api.github.com/repos/projectdiscovery/nuclei/releases/latest \
+    ver=$(curl -fsSL https://api.github.com/repos/projectdiscovery/nuclei/releases/latest 2>/dev/null \
           | grep -oE '"tag_name": *"v[0-9.]+"' | grep -oE '[0-9.]+' | head -1)
-    ver=${ver:-3.3.7}
-    url="https://github.com/projectdiscovery/nuclei/releases/download/v${ver}/nuclei_${ver}_${na}.zip"
+    ver=${ver:-3.11.1}
     tmp=$(mktemp -d)
-    curl -fsSL "$url" -o "$tmp/n.zip"
-    (cd "$tmp" && (command -v unzip >/dev/null 2>&1 || (apt-get install -y -qq unzip >/dev/null)) && unzip -oq n.zip)
-    install -m 0755 "$tmp/nuclei" /usr/local/bin/nuclei
+    for v in "$ver" 3.11.1; do
+        url="https://github.com/projectdiscovery/nuclei/releases/download/v${v}/nuclei_${v}_${na}.zip"
+        if curl -fsSL "$url" -o "$tmp/n.zip" && (cd "$tmp" && unzip -oq n.zip) && [ -f "$tmp/nuclei" ]; then
+            install -m 0755 "$tmp/nuclei" /usr/local/bin/nuclei
+            break
+        fi
+    done
     rm -rf "$tmp"
-    nuclei -update-templates -silent >/dev/null 2>&1 || true
+    command -v nuclei >/dev/null 2>&1 && nuclei -update-templates -silent >/dev/null 2>&1 || true
 fi
+command -v nuclei >/dev/null 2>&1 || echo "WARNING: nuclei not installed (install it manually); the web_probe chain still works without it."
 
 # --- a python venv for the agent (httpx is optional; the code uses the stdlib) ---
 command -v python3 >/dev/null 2>&1 || apt-get install -y -qq python3 >/dev/null
