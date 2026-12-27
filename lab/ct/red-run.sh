@@ -5,10 +5,11 @@
 #
 # Usage:
 #   GROQ_API_KEY=... bash lab/ct/red-run.sh
-#   GROQ_API_KEY=... RED_TOKEN=... bash lab/ct/red-run.sh --post   # also POST to GRC
+#   GROQ_API_KEY=... bash lab/ct/red-run.sh --post   # also POST the findings to GRC
 #
-# The Groq key is read from the environment and passed to the container for this run only.
-# It is never written to the repo.
+# The Groq key is read from the environment and passed to the container for this run only;
+# it is never written to the repo. --post needs no RED_TOKEN here: the findings are posted
+# from inside the GRC CT, which reads RED_TOKEN from the GRC config itself (see below).
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 pve=(ssh -i ~/.ssh/trident_lab root@172.16.1.10)

@@ -26,6 +26,27 @@ ssh -i ~/.ssh/trident_lab root@172.16.1.10 'pct list | grep -E "4110|4113|4114|4
 # 4110 blue-soc ، 4113 lin01 ، 4114 trident-grc ، 4120 trident-red
 ```
 
+### عناوين ثابتة (IP) ومنفذ الـ AI
+
+- كل الأجهزة بعناوين **ستاتيك**: blue-soc `10.41.20.20`، lin01 `10.41.20.41`، GRC `10.41.20.30`،
+  **الريد `172.16.1.40`** (كان DHCP وكان بيتعارض مع OPNsense، فاتثبّت). OPNsense WAN `172.16.1.4`
+  مثبّت بحجز MAC على الـ FortiGate.
+- **مهم للـ FortiGate (إنتاج):** اعمل reserve/exclude للعنوانين `172.16.1.4` (OPNsense) و`172.16.1.40`
+  (الريد) في بول الـ DHCP بتاع FortiGate، عشان مفيش جهاز تاني ياخدهم ويرجع التعارض. ده بإيدك إنت.
+- الـ AI (Blue broker + GRC) بيطلع للنت عبر OPNsense فقط لـ `openrouter.ai:443` (deny-by-default لأي حاجة تانية).
+
+### فحص صحة سريع قبل المناقشة (مهم: شغّله الأول)
+
+```bash
+# 1) الريد عنده نت (Groq) والـ OPNsense عنده نت (openrouter)
+ssh -i ~/.ssh/trident_lab root@172.16.1.10 'pct exec 4120 -- getent hosts api.groq.com >/dev/null && echo red-net-OK; \
+  pct exec 4110 -- /opt/trident/runtime/bin/python3 -c "import socket;print(\"soc openrouter:\",socket.gethostbyname(\"openrouter.ai\"))"'
+# 2) alias الـ AI على الفايروول مش فاضي (لو فاضي: اعمل reconfigure للـ alias في OPNsense)
+#    لو الـ Blue/GRC AI رجّع 503 "No validated provider response" — غالباً الـ alias فاضي.
+```
+
+لو أي واحدة فشلت، الـ AI الحي مش هيشتغل — راجع قسم المشاكل في آخر الملف.
+
 ---
 
 ## 1) Blue Team (CNC 411) — الكشف والاستجابة
