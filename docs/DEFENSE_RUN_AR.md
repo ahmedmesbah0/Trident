@@ -80,6 +80,11 @@ GROQ_API_KEY=... bash lab/ct/red-run.sh
 GROQ_API_KEY=... RED_TOKEN=... bash lab/ct/red-run.sh --post
 ```
 
+> **مهم:** أول 7 خطوات مزروعة (login → sqli → xss → csrf → cmd + فحص الهيدرز + nuclei)
+> وبتشتغل **من غير أي نداء لـ Groq**، فالديمو بيلاقي SQLi و command injection و XSS و CSRF
+> حتى لو المفتاح مش متاح. المفتاح بس بيخلّي الـ planner يكمّل خطوات أبعد من الـ chain المزروع.
+> آخر رن حي محفوظ في [evidence/live/T-0041/](../evidence/live/T-0041/) (6 findings).
+
 ورّي للجنة:
 1. الوكيل **بيخطّط خطوة خطوة** (planner على Groq)، والـ **guard** بيسمح/يمنع كل خطوة بالـ allowlist.
 2. الـ **executor** هو الوحيد اللي بيلمس الهدف، وكل خطوة بتتسجّل كدليل ببصمة.
