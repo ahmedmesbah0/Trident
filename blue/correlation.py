@@ -138,6 +138,11 @@ def matches(rows, limits, admins, new=None):
             and limits.get("W", 0) > 0
             and WEB_ATTACK.search(end["raw_log"] or "")
         ):
-            group = [e for e in prior("Web access", 120) if WEB_ATTACK.search(e.get("raw_log") or "")]
+            # Access logs have whole seconds, and a scripted attack fits in one, so requests of the same second count.
+            group = [
+                e
+                for e in ordered[bisect_left(times, t - timedelta(seconds=120)) : i]
+                if e["vendor"] == "Web access" and e.get("src_ip") == end["src_ip"] and WEB_ATTACK.search(e.get("raw_log") or "")
+            ]
             if len(group) + 1 >= limits["W"]:
                 yield "R-WEB-1", "T1190", group + [end]

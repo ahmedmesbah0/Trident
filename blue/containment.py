@@ -307,6 +307,43 @@ def publish(db, row, status):
     db.put(KIND, row["id"], row, True)
 
 
+# The attacked asset of a detection that has no containable host of its own: the lab web application in GRC.
+VICTIMS = {"R-WEB-1": "a9cacfe9-b46b-58d7-8c56-1ff199cb80f8"}
+
+
+def report(db, case):
+    """Queue what an analyst decided about a web attack for GRC. It claims a detection only, never a containment."""
+    # report(): queue a detection-only incident after the analyst decision — بيبعت قرار المحلّل للحوكمة من غير ادعاء احتواء
+    target = VICTIMS.get(case.get("rule"))
+    if not target:
+        return
+    key = str(uuid5(NAMESPACE_URL, "trident/case/" + case["id"]))
+    sent = sum(i["incident_id"] == key for i in db.all("incidents"))
+    if case["state"] == "benign" and not sent:
+        return  # a false alarm that GRC never heard of is not an incident
+    run = (db.get("tags", case["evidence"][0]["event_id"]) or {}).get("X-Exercise-Run-ID")
+    item = dict(
+        schema_version="1.0",
+        incident_id=key,
+        revision=1 + sent,
+        target_asset=target,
+        exercise_run_id=run or "untagged-" + case["id"],
+        mitre_technique_id=case["technique"],
+        finding_id=None,
+        started_at=min((e["timestamp_utc"] for e in case["evidence"]), key=instant),
+        detected_at=case["opened"],
+        contained_at=None,
+        recovered_at=None,
+        containment_action="none",
+        approval_id=None,
+        residual_status=case["state"],
+        xai=dict(evidence=[e["event_id"] for e in case["evidence"]], reason=case["explanation"], alert_id=case["id"]),
+    )
+    item.update(timing(item))
+    if accept(db, item) != 201:
+        raise ValueError("incident not queued")
+
+
 def save(db, row, **changes):
     # save(): persist worker changes, keep any pending release — بيخزّن تغييرات الـ worker ويحافظ على طلب الرفع
     row.update(changes)

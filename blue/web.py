@@ -412,6 +412,8 @@ def review(
         case.update(state=decision, revision=revision + 1)
         db.put("live_cases", key, case, True)
         db.log(actor=actor, live_case=key, decision=decision, revision=case["revision"])
+        if LAB:
+            containment.report(db, case)
     return RedirectResponse("/incident/" + key, 303)
 
 

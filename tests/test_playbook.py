@@ -238,11 +238,30 @@ class Rules(unittest.TestCase):
         ]
         self.assertEqual(self.found(attack), [("R-WEB-1", "T1190", 3)])
         self.assertEqual(self.found(attack[:2]), [])  # below the threshold of three
+        burst = [dict(e, timestamp_utc=attack[0]["timestamp_utc"]) for e in attack]  # Apache logs whole seconds
+        self.assertEqual(self.found(burst), [("R-WEB-1", "T1190", 3)])
+        self.assertEqual(self.found(burst[:2]), [])
         self.assertEqual(self.found([web(i, "GET /index.php") for i in range(5)]), [])  # benign browsing
         self.assertEqual(self.found(attack, W=0), [])  # disabled without a limit
         # a second attacker's single request is not folded into the first attacker's count
         other = attack + [web(4, "GET /vulnerabilities/sqli/?id=' OR '1'='1", ip="198.51.100.9")]
         self.assertEqual(self.found(other), [("R-WEB-1", "T1190", 3)])
+
+    def test_web_decision_reaches_grc(self):
+        # test_web_decision_reaches_grc(): the decision is queued as detection only — بيتأكد إن القرار بيتبعت من غير ادعاء احتواء
+        with tempfile.TemporaryDirectory() as d:
+            db = Store(str(Path(d) / "t.db"))
+            c = dict(webcase(), state="investigating")
+            with db.transaction():
+                db.put("tags", "e1", {"X-Exercise-Run-ID": "RUN-1", "X-Attack-Stage": "web"})
+                containment.report(db, dict(c, id="other", state="benign"))  # a false alarm stays in Blue
+                containment.report(db, c)
+                containment.report(db, dict(c, state="resolved"))
+                containment.report(db, sudoers())  # only the web rule reports this way
+                sent = sorted((o["payload"] for o in db.all("outbox")), key=lambda p: p["revision"])
+            self.assertEqual([(p["revision"], p["residual_status"]) for p in sent], [(1, "investigating"), (2, "resolved")])
+            self.assertEqual({p["exercise_run_id"] for p in sent}, {"RUN-1"})
+            self.assertTrue(all(p["contained_at"] is None and p["containment_action"] == "none" for p in sent))
 
     def test_web_source_canonical(self):
         # test_web_source_canonical(): the web feed validates as its own source — بيتأكد إن فيد الويب بيتأكّد كمصدر مستقل
