@@ -1,0 +1,81 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1">{% if live and not case %}<meta http-equiv="refresh" content="60">{% endif %}<title>Trident | Operations</title>
+<style>body{background:#f1f5f7;color:#173047;font:16px system-ui;margin:0}nav{background:#112941;color:white;padding:21px 6%}nav a{color:white;margin-left:32px}main{max-width:1080px;margin:40px auto;padding:0 24px}article,table{background:white;width:100%;border-collapse:collapse;border:1px solid #d1dfe7}td,th{text-align:left;padding:16px;border-bottom:1px solid #e4eaef}th{background:#dfebef}a{color:#006963}strong{color:#ffca74;float:right}article{padding:20px;box-sizing:border-box}p{overflow-wrap:anywhere}small{color:#52677d}button{background:#006963;color:white;padding:10px;border:none}form{display:inline}article{margin:16px 0}button{cursor:pointer;border-radius:4px;margin:4px 4px 4px 0}button:hover{background:#10433e}table{display:block;overflow:auto}td{width:1%}td,th{padding:12px;font-size:14px}small{line-height:1.6}h2{margin-top:32px}.metric{font-weight:bold;color:#006963}.open{color:#a12f14}code{overflow-wrap:anywhere}@media(max-width:700px){nav a{display:inline-block;margin:8px}strong{float:none}main{padding:0 12px}} </style>
+<nav><b>TRIDENT &nbsp; / &nbsp; BLUE</b> {% if not lab_mode %}<a href="/">Inbox</a>{% endif %}<a href="/telemetry">Live telemetry</a>{% if not lab_mode %}<a href="/lab">Response lab</a><a href="/queue">Approvals</a>{% endif %}<strong>{{"LIVE" if live else "SOC"}} &nbsp; · &nbsp; {{actor}}</strong><a href="/logout" class="logout">Log out</a></nav>
+<main>
+{% if lab %}
+{% if trials and trials[0].state=='queued' %}<script>setTimeout(()=>location.reload(),2500)</script>{% endif %}
+<h1>Response lab</h1>
+<article><h3>Disposable endpoint · {{'Ready' if ready else 'Busy or unavailable'}}</h3>
+<p>Apply real packet filters inside the exercise container. The workstation, WSL, and production devices are outside this target. The endpoint removes the rules after a short verification test.</p>
+<p><b>Block</b> stops inbound service requests from the test sender only. The control client should remain connected.</p>
+<p><b>Isolate</b> stops inbound and outbound traffic on the endpoint's exercise network.</p>
+{% if actor!='approver' %}<small>Use an approver account to authorize a trial.</small>
+{% elif ready %}{% for action in ['block','isolate'] %}<form method="post" action="/lab/{{action}}"><input type="hidden" name="ticket" value="{{tickets[action]}}"><button>Approve {{action}} test</button></form> {% endfor %}<small>Approval links expire after two minutes. Refresh to renew.</small>{% endif %}</article>
+<h2>Verification history</h2>
+{% for t in trials %}<article><b>{{t.action|capitalize}} · {{t.state}} · {{'verified' if t.verified else 'not verified'}}</b><p>{{t.created}} · {{t.actor}} · {{t.target}}</p>
+<table><tr><th>Probe</th><th>Before</th><th>During</th><th>After</th></tr>
+{% for direction in ['sender_in','control_in','sender_out','control_out'] %}<tr><td>{{direction|replace('_',' ')}}</td>
+{% for phase in ['before','during','after'] %}<td>{{'Unknown' if phase not in t or direction not in t[phase] else 'Connected' if t[phase][direction] else 'Blocked'}}</td>{% endfor %}</tr>{% endfor %}</table></article>{% else %}<p>No trials recorded.</p>{% endfor %}
+{% elif case %}
+<a href="/telemetry">← All live feeds</a>
+<h1>{{case.title}}</h1>
+<article><small>LIVE INCIDENT · {{case.id}} · revision {{case.revision}}</small>
+<h3>{{case.source}} · {{case.state}} · score {{case.score}} / 1</h3>
+<p>Window beginning {{case.start}} · {{case.count}} events · opened {{case.opened}}</p>
+<b>Local model explanation</b><p>{{case.explanation}}</p>
+<p>{{case.advice}} {% if not case.rule %}The score combines signal rules with local novelty.{% endif %} It does not establish compromise.</p>
+{% for label,value in case.metrics.items() %}<span class="metric">{{label}}</span> {{value|round(3)}} &nbsp; {% endfor %}
+{% if lab_mode %}<p>Uncertainty · {{case.uncertain}} · Review only · {{case.model}} · {{case.prompt}}</p>
+<details><summary>Feature reference and local context</summary><p>{{case.reference}}</p><p>Primary signal · {{case.contributing}}</p></details>{% endif %}
+{% if note %}<h3>MITRE ATT&amp;CK notes</h3>
+{% if note.notes %}<p>{% if note.notes[0].possible %}Possible technique from the counts, not confirmed · {% endif %}<b>{{note.notes[0].technique}} {{note.notes[0].name}}</b></p>
+<ul>{% for n in note.notes %}<li>[N{{loop.index}}] {{n.text}} <a href="{{n.url}}" rel="noreferrer" target="_blank">attack.mitre.org</a></li>{% endfor %}</ul>{% else %}<p>The counts of this alert point to no technique in the library.</p>{% endif %}
+<p>{% if note.tier and note.notes %}[N{{note.notes|length+1}}] {% elif note.tier %}[N1] {% endif %}{{note.handling}}</p>{% endif %}
+<h3>AI analyst note</h3>
+<p>[E1] {{case.metrics.events}} events · {{case.metrics.failures}} authentication failures · {{case.metrics.denials}} traffic denials · {{case.metrics.sessions}} sessions</p>
+{% if case.ai and case.ai.suggestion %}<p style="white-space:pre-line">{{case.ai.suggestion}}</p><small>{{case.ai.provider}} {{case.ai.model}} · {{case.ai.ms}} ms · {{case.ai.tokens}} tokens · verify against local evidence</small>
+{% else %}
+{% if case.ai %}<p>{{case.ai.error}}</p>{% endif %}
+{% if stays_local(case) %}<small>External AI is off for this source. Production firewall data stays in the lab.</small>{% else %}
+<form method="post" action="/incident/{{case.id}}/summary"><input type="hidden" name="csrf" value="{{csrf}}"><input type="hidden" name="revision" value="{{case.revision}}"><label><input type="checkbox" name="consent" value="counts-technique-tier" required> Share the four counts in [E1], the technique and the tier with OpenRouter and its model provider or Google Gemini, including automatic failover for this request. No log line, name or address is sent.</label><br><button>Request AI brief</button></form>
+{% endif %}{% endif %}
+<h3>Evidence</h3>{% if case.brief_local %}<p>{{case.brief_local}}</p>{% endif %}
+{% for r in case.evidence %}<p>[R{{loop.index}}] {{r.timestamp_utc}} · code {{r.code}} · {{r.kind}} · <code>{{r.event_id or r.fingerprint[:12]}}</code></p>{% if lab_mode %}<details><summary>{{r.device}} · {{r.src_ip}} → {{r.dst_ip}} · {{r.host_id or "unmapped"}}</summary><p>{{r.raw_log}}</p></details>{% endif %}{% endfor %}
+{% if case.state not in ['resolved','benign'] %}{% for vote in ['investigating','benign','resolved'] %}<form method="post" action="/incident/{{case.id}}/review"><input type=hidden name=csrf value="{{csrf}}"><input type=hidden name=revision value="{{case.revision}}"><button name=decision value="{{vote}}">{{vote|capitalize}}</button></form>{% endfor %}{% endif %}
+{% if contain %}<h3>Containment</h3>
+{% for r in contain.requests %}<p>{{r.requested_at[:19]}} · {{r.intent|default('block_ip')|replace('_',' ')}} {{r.account or r.device}} · <b>{{r.state}}</b> · {{r.policy}}</p>{% endfor %}
+{% if case.state=='investigating' and actor=='analyst' %}<form method="post" action="/incident/{{case.id}}/contain"><input type=hidden name=csrf value="{{csrf}}"><input type=hidden name=revision value="{{case.revision}}">
+<p>{{contain.device}} ({{contain.ip}}, tier {{contain.criticality_tier}}{% if contain.account %}, account {{contain.account}}{% endif %}). The approver sees the explanation above. Every action ends by itself.</p>
+<label>Action <select name="intent">{% for k,v in contain.intents.items() %}<option value="{{k}}">{{v}}</option>{% endfor %}</select></label>
+<label>Technique you confirmed <select name="technique">{% for k,v in contain.techniques.items() %}<option value="{{k}}">{{k}} {{v}}</option>{% endfor %}</select></label>
+<label>Seconds <input type="number" name="ttl" value="60" min="30" max="300"></label> <button>Request containment</button></form>
+{% elif case.state=='open' %}<small>Take the case into investigation to request containment of {{contain.device}}.</small>{% endif %}
+<p><a href="/telemetry?view=response">Containment requests →</a></p>{% endif %}
+</article>
+{% else %}
+{% if live or cases %}<h2>Live incidents</h2>
+{% if cases %}<table><tr><th>Event</th><th>Feed</th><th>UTC minute</th><th>Score</th><th>State</th></tr>{% for c in cases %}<tr><td><a href="/incident/{{c.id}}">{{c.title}}</a></td><td>{{c.source}}</td><td>{{c.start}}</td><td>{{c.score}}</td><td class="{{c.state}}">{{c.state}}</td></tr>{% endfor %}</table>{% else %}<p>No stored window crossed the 0.80 incident threshold.</p>{% endif %}{% endif %}
+{% if live %}
+<h1>Live telemetry</h1>
+<p>{% if lab_mode %}Lab mode · review only · synthetic records{% else %}Redacted events · latest 500 per feed{% endif %} · refreshes every minute · local scoring · optional counts-only AI</p>
+<table><tr><th>Feed</th><th>Stored</th><th>Latest UTC</th><th>Last window</th><th>Failures</th><th>Score</th><th>Status</th></tr>
+{% for s in feeds %}<tr><td>{{s.source}}<br><small>{{s.contact}}</small></td><td>{{s.total}}</td><td>{{s.latest}}</td><td>{{s.count}}</td><td>{{s.failures}}</td><td>{{s.score}}</td><td>{{s.state}}</td></tr>{% else %}<tr><td colspan="7">No records yet. Run collect.py on the host.</td></tr>{% endfor %}</table>
+<p><small>Scores cover the latest observed UTC minute. Dates may be historical. Recent upload means the collector submitted records within 150 seconds. Review starts at 0.80. The local model needs 12 prior non-alerting minutes. Scores are not probabilities.</small></p>
+{% for s in feeds %}<article><b>{{s.source}} · {{s.title}}</b><p>{{s.explanation}}</p></article>{% endfor %}
+<h2>Recent events</h2><table><tr><th>Time UTC</th><th>Source</th><th>Code / priority</th><th>Category</th></tr>
+{% for r in recent %}<tr><td>{{r.timestamp_utc}}</td><td>{{r.source}} {{r.device}}</td><td>{{r.code}}</td><td>{{r.kind}}</td></tr>{% endfor %}</table>
+{% else %}<h1>Fixture detection inbox</h1><table><tr>{% for h in ['Evidence','Asset','Tier','Severity','Anomaly score','Decision'] %}<th>{{h}}</th>{% endfor %}</tr>
+{% for a in alerts %}<tr><td><a href="/alert/{{a.id}}">{{a.rule or "ML review"}}</a></td><td>{{a.hostname}}</td><td>{{a.tier}}</td><td>{{a.severity}}</td><td>{{a.current_score}} <small>hybrid-v2</small></td><td>{{a.state}}</td></tr>{% endfor %}</table>
+{% if detail %}<h2>{{detail.rule or "ML review"}} &nbsp; / &nbsp; {{detail.technique}}</h2><article>
+<small>Recorded at detection · {{detail.detector}} · {{detail.score}}</small><p></p><b>{{detail.brief.text}}</b><p>{{detail.brief.reason}}<br>Profile {{detail.context.version}} · {{detail.context.source}} · {{detail.context.ms}} ms<br>{{detail.brief.suggestion}}</p>
+{% for e in detail.events %}<p>[E{{loop.index}}] {{e.timestamp_utc}} &nbsp; {{e.vendor}} &nbsp; {{e.raw_log}}<br><small>{{e.event_id}}</small></p>{% endfor %}
+{% if lab_mode %}<p>Uncertainty · {{case.uncertain}} · Review only · {{case.model}} · {{case.prompt}}</p>
+<details><summary>Feature reference and local context</summary><p>{{case.reference}}</p><p>Primary signal · {{case.contributing}}</p></details>{% endif %}
+<h3>AI analyst note</h3>
+{% if detail.ai and detail.ai.suggestion %}<p>{{detail.ai.suggestion}}</p><small>AI suggestion · {{detail.ai.model}} · {{detail.ai.tokens}} tokens · {{detail.ai.ms}} ms</small>
+{% else %}{% if detail.ai %}<p>{{detail.ai.error}}</p>{% endif %}
+<form method="post" action="/summary/{{detail.id}}"><input type=hidden name=csrf value="{{csrf}}"><button>Summarize fixture</button></form> <small>Shares synthetic metrics and evidence numbers only</small>{% endif %}
+<p>{{detail.action}} · {{detail.state}} · {{detail.reason}} · {{receipt.state}} {{receipt.health}}</p>
+{% if actor=='approver' and detail.state=='approval' %}{% for vote in ['approve','deny'] %}<form method=post action="/decision/{{detail.id}}/{{vote}}"><input type=hidden name=csrf value="{{csrf}}"><button>{{vote}}</button></form> {% endfor %}{% endif %}</article>{% endif %}
+<h2>Incident delivery</h2>{% for o in outbox %}<p>{{o.payload.incident_id}} · revision {{o.payload.revision}} · {{o.state}} · {{o.payload.residual_status}} · detection {{o.payload.mttd_sec if o.payload.mttd_sec is not none else "pending"}} s · containment {{o.payload.mttc_sec if o.payload.mttc_sec is not none else "pending"}} s · recovery {{o.payload.mttr_sec if o.payload.mttr_sec is not none else "pending"}} s</p>{% else %}<small>No pending records</small>{% endfor %}{% endif %}{% endif %}</main></html>
+

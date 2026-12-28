@@ -1,0 +1,91 @@
+{
+  "engagement": "archived",
+  "target": "synthetic-web",
+  "generated_at": "2026-12-26T22:10:08+00:00",
+  "model": [
+    "openai/gpt-oss-120b"
+  ],
+  "stop_reason": "model error at step 5: <HTTPError 429: 'Too Many Requests'>",
+  "summary": "Redacted demonstration copy. Original digests are identifiers only.",
+  "steps": [],
+  "evidence": [
+    {
+      "ref": "EV-001",
+      "step_index": 0,
+      "tool": "http_get",
+      "args": {},
+      "started_at": "2026-12-26T22:06:19+00:00",
+      "finished_at": "2026-12-26T22:06:19+00:00",
+      "ok": true,
+      "exit_code": 200,
+      "stdout": "",
+      "stderr": "",
+      "sha256": "482f1a18848e08646300451e33231639e2f8c4125c41ecc5ea0edf94b7900ad7"
+    },
+    {
+      "ref": "EV-002",
+      "step_index": 1,
+      "tool": "nuclei",
+      "args": {},
+      "started_at": "2026-12-26T22:06:19+00:00",
+      "finished_at": "2026-12-26T22:09:17+00:00",
+      "ok": true,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "sha256": "ff5f039fa18c38b06c896e542e26fa90e9f8230dda31a0268d7918163aafbaba"
+    },
+    {
+      "ref": "EV-003",
+      "step_index": 2,
+      "tool": "web_probe",
+      "args": {},
+      "started_at": "2026-12-26T22:09:17+00:00",
+      "finished_at": "2026-12-26T22:09:17+00:00",
+      "ok": true,
+      "exit_code": 200,
+      "stdout": "",
+      "stderr": "",
+      "sha256": "b4501f0ebd3a737490f8d03250b38e1616099455f67f559569aa8824a7d4a61e"
+    },
+    {
+      "ref": "EV-004",
+      "step_index": 3,
+      "tool": "web_probe",
+      "args": {},
+      "started_at": "2026-12-26T22:09:17+00:00",
+      "finished_at": "2026-12-26T22:09:17+00:00",
+      "ok": false,
+      "exit_code": 200,
+      "stdout": "",
+      "stderr": "",
+      "sha256": "59755be90c2b66da49d085d5a8cf5ecf6a1362d5f4a7b280cc02aaf838c3e074"
+    },
+    {
+      "ref": "EV-005",
+      "step_index": 4,
+      "tool": "web_probe",
+      "args": {},
+      "started_at": "2026-12-26T22:09:17+00:00",
+      "finished_at": "2026-12-26T22:09:17+00:00",
+      "ok": false,
+      "exit_code": 200,
+      "stdout": "",
+      "stderr": "",
+      "sha256": "b00c961db2db4fd39bc65cd4abaa5e42068759080c27a22e87b4089ea20cabc1"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-001",
+      "title": "Missing security headers (x-frame-options, x-content-type-options, content-security-policy)",
+      "severity": "low",
+      "target": "synthetic-web",
+      "evidence_ref": "EV-001",
+      "owasp": "A05:2021 Security Misconfiguration",
+      "description": "Clickjacking: the page can be framed by another site; MIME sniffing: the browser may guess the content type; No CSP: injected script has nothing to stop it.",
+      "remediation": "Send the missing headers from the web server."
+    }
+  ],
+  "exercise_run_id": "recorded-web-demo"
+}

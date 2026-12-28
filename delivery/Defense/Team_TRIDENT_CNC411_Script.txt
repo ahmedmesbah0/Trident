@@ -1,0 +1,17 @@
+Our Blue team project answers a practical question. Which alert deserves human attention, and when can the system safely take action? We will follow one case from ingestion to governance. Then we will use held out data to see exactly what the detector missed, and why the rules for automatic containment are deliberately stricter.
+
+We start the isolated exchange with a fresh database on the governance container. Blue requests an asset profile and checks that the reply matches the intended identifier. In normal operation the collectors supply events. In this rehearsal we supply a labelled case so that the expected evidence and incident are known in advance.
+
+The collector standardizes timestamps and preserves stable event identifiers. Exercise labels go into a separate table. A model must not be allowed to read the correct answer from a run identifier. The regression test changes those labels and checks that the numeric inputs and the scores stay the same. We still use the labels later for correlation.
+
+Look at the held out matrix. There are forty two positive windows and forty two negatives. Rules plus the frozen model catch twenty nine positives and miss thirteen. One negative raises a false alarm. Precision is high because only one of thirty alerts is wrong. Recall is lower because thirteen positive windows never raise an alert.
+
+The live scorer makes a different trade. It catches two additional positive windows, but it raises five additional false alarms. A separate drift experiment changes the input distribution. Both results remind us that a good score on a balanced exercise cannot predict the workload of an analyst on a production network.
+
+Here is an example of the analyst explanation. Seven events include six authentication failures and one session. A rule highlights the sequence. Those observations justify investigation, not a conclusion about intent. The analyst can check the original evidence. If the language model is unavailable, the rule explanation and the local references remain accessible.
+
+Before acting, the policy checks asset criticality, the protected list and the historical precision of the rule. Isolation and account changes require approval. Automatic blocking is limited to qualifying lower priority cases. A short expiry and a read back check make rollback observable. An uncertain result remains open for reconciliation.
+
+Now follow the actual server output. The event identifiers refer to the same host and exercise as the paired finding. The outbox submits the incident and receives a created response. The repeated submission receives an acknowledgement. The database still contains one Blue receipt. The independent web finding has no linked Blue incident in this exercise.
+
+The broker also measures unsuccessful calls. Nine attempts consumed four thousand six hundred and fifty five tokens. Eight produced usable answers. We distinguish cost per attempt from cost per usable brief. For a code walkthrough, start at event ingestion, follow the features into detection, and finish at the incident delivery function and the receipt.

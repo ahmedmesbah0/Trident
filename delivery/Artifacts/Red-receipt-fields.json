@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "finding_id": "F-001",
+  "exercise_run_id": "recorded-web-demo",
+  "target_asset": "a9cacfe9-b46b-58d7-8c56-1ff199cb80f8",
+  "mitre_technique_id": "T1592",
+  "title": "Missing security headers (x-frame-options, x-content-type-options, content-security-policy)",
+  "severity": "low"
+}

@@ -1,0 +1,13 @@
+SYNTHETIC HOSTING SLA. Written for the TRIDENT course lab. Not a real supplier.
+
+1. Availability. The Provider aims to keep the service available 99.5% of the time each calendar month. Scheduled maintenance is excluded from this figure.
+
+2. Support. The Provider will use commercially reasonable efforts to respond to incidents and will restore the service as soon as possible.
+
+3. Recovery. The recovery time objective is 8 hours. Backups are taken periodically.
+
+4. Security. The Provider applies adequate security measures and will inform the Customer promptly of any security breach.
+
+5. Remedies. A service credit of 2% of the monthly fee is the sole remedy for missed availability. In no event is the Provider liable for indirect loss.
+
+6. Changes. The Provider may change this agreement at its sole discretion.

@@ -1,0 +1,13 @@
+DRAFT - NOT SENT. Personal data breach notice for: Supervisory authority
+Affected system: lab-linux (criticality tier 2)
+We became aware at: 2026-12-01T10:00:10Z
+Detected at: 2026-12-01T10:00:10Z
+Contained at: 2026-12-01T10:00:40Z
+Measure taken: simulated host isolation
+Personal data involved: Synthetic exercise only. No real personal data.
+Number of people affected: TO BE COMPLETED BY THE DATA PROTECTION OFFICER
+Likely consequences: TO BE COMPLETED BY THE DATA PROTECTION OFFICER
+Contact point: TO BE COMPLETED
+
+Source: Blue incident 442cfb45-7176-47d0-9e0a-09731995f784 revision 1
+Legal basis: GDPR (EU 2016/679), Art. 33(1) (public text)

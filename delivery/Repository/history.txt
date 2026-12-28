@@ -1,0 +1,30 @@
+da81028 2026-12-27 Rehearse recorded Red and Blue exchange on Proxmox, document SRS evidence and prepare optional Compose files
+5845a06 2026-12-27 Document lab and release Python functions in English and Egyptian Arabic
+2fdf8aa 2026-12-27 Document Python functions and tests with English and Egyptian Arabic comments
+77d0865 2026-12-27 lab/ct: fix grc-deploy tar dir to lowercase grc after the rename
+92b276f 2026-12-27 Comments: short Egyptian-Arabic headers on the core modules
+795d1b7 2026-12-27 Docs: per-folder READMEs, STRUCTURE.md map, drop orphaned lab/Dockerfile
+838ef6c 2026-12-27 Red: GRC findings adapter emitting the flat contract shape
+0bc7226 2026-12-27 Clean up and reorganize the repo: live three-team layout, no Docker path
+b378710 2026-12-27 GRC: LLM and RAG with local embeddings, checked citations and human review
+15efd79 2026-12-27 Blue: automatic blocking, AD/nftables drivers, ATT&CK+cost brief, lateral graph, admin page
+6519c2a 2026-12-26 Map the commit names in captured output to the rewritten history
+c56be03 2026-12-26 No FortiGate command files or settings in the repo, the design section is marked as an example
+d7be85c 2026-12-26 Evidence: DNS tunnel scenario with GRC receipts, last password run, Docker check and new screenshots
+223a7f3 2026-12-26 Screenshots hide every total that includes the FortiGate, and the response page states why blocking stays manual
+f53a45d 2026-12-26 Evidence and docs: labelled runs, confusion matrix and DNS tunnel on the live lab
+6fc91d8 2026-12-26 Live lab confusion matrix on the detection page, and the DNS tunnel through containment
+718ab60 2026-12-26 Model and threshold chosen on the validation runs, before any held-out score
+304e71c 2026-12-26 Detection reads only the feeds a rule can join, so its cost no longer grows with the archive
+971c1f8 2026-12-26 Docs for the labelled runs, the DNS sensor and the Docker check
+add1a66 2026-12-26 Rule matching reads each time once and searches by time, so a burst cannot stall the ingest
+34fc1f5 2026-12-26 Docker: health checks for Blue and ingest, and an isolated store for the dataset runs
+729140a 2026-12-26 Docker check: keep the mode of the image in unit tests
+7812bf4 2026-12-26 DNS sensor on the lab firewall, labelled dataset plan and a corrected lab evaluation
+22f6928 2026-12-26 Evidence captured straight from the machines, one clean cron case, WMI and systemd
+79d869b 2026-12-26 Fill the ATT&CK hint, add systemd and WMI self-tests, hide the network chart in screenshots
+41b3966 2026-12-26 Keep Linux config files with LF line endings
+53a64f9 2026-12-26 Evidence and docs: live Windows, auditd, three correlation rules and the refused block of DC01
+587e95a 2026-12-26 Add DC01, WS01 and LIN02: domain, Sysmon, auditd, collectors and self-tests
+7d5392d 2026-12-26 One case per attack for sequence rules, trim every feed, read IPv6 firewall lines, protect DC01
+c38ffaf 2026-12-26 Block external AI for any alert with FortiGate evidence, lower three statuses that lack live proof

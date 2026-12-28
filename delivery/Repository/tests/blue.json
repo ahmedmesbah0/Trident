@@ -1,0 +1,95 @@
+{
+  "profile": {
+    "asset_id": "e856a781-183e-4b28-b473-3a83201a19eb",
+    "hostname": "lab-linux",
+    "ip_or_url": "192.0.2.10",
+    "criticality_tier": 2,
+    "mtd_minutes": 120,
+    "rpo_minutes": 30,
+    "applicable_standards": [
+      "ISO 27001"
+    ]
+  },
+  "events": [
+    {
+      "event_id": "b8436dd9-eaab-4f71-beca-486ad929d979",
+      "timestamp_utc": "2026-12-01T10:00:01Z",
+      "host_id": "e856a781-183e-4b28-b473-3a83201a19eb",
+      "vendor": "Linux",
+      "src_ip": null,
+      "dst_ip": null,
+      "user": "test-user",
+      "process": "scheduler",
+      "mitre_hint": null,
+      "raw_log": "Synthetic scheduler change",
+      "tags": {
+        "X-Exercise-Run-ID": "3afc0ab0-260c-42c2-b858-00f8b5c62085",
+        "X-Attack-Stage": "1"
+      }
+    },
+    {
+      "event_id": "11a56928-6ff6-49c9-be0e-7705c2130a2e",
+      "timestamp_utc": "2026-12-01T10:00:02Z",
+      "host_id": "e856a781-183e-4b28-b473-3a83201a19eb",
+      "vendor": "Linux",
+      "src_ip": null,
+      "dst_ip": null,
+      "user": "test-user",
+      "process": "test-job",
+      "mitre_hint": null,
+      "raw_log": "Synthetic unusual process",
+      "tags": {
+        "X-Exercise-Run-ID": "3afc0ab0-260c-42c2-b858-00f8b5c62085",
+        "X-Attack-Stage": "2"
+      }
+    }
+  ],
+  "finding": {
+    "schema_version": "1.0",
+    "exercise_run_id": "3afc0ab0-260c-42c2-b858-00f8b5c62085",
+    "target_asset": "e856a781-183e-4b28-b473-3a83201a19eb",
+    "mitre_technique_id": "T1053",
+    "finding_id": "791ea00e-aa18-4ec0-a4cb-fca6294c7f47",
+    "cwe_id": "CWE-284",
+    "stride_category": "Tampering",
+    "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:N",
+    "exploit_status": "verified",
+    "verified_poc": "fixture://assessment/1",
+    "chain_steps": [
+      {
+        "order": 1,
+        "evidence": "b8436dd9-eaab-4f71-beca-486ad929d979"
+      },
+      {
+        "order": 2,
+        "evidence": "11a56928-6ff6-49c9-be0e-7705c2130a2e"
+      }
+    ]
+  },
+  "incident": {
+    "schema_version": "1.0",
+    "exercise_run_id": "3afc0ab0-260c-42c2-b858-00f8b5c62085",
+    "target_asset": "e856a781-183e-4b28-b473-3a83201a19eb",
+    "mitre_technique_id": "T1053",
+    "incident_id": "442cfb45-7176-47d0-9e0a-09731995f784",
+    "revision": 1,
+    "finding_id": "791ea00e-aa18-4ec0-a4cb-fca6294c7f47",
+    "started_at": "2026-12-01T10:00:00Z",
+    "detected_at": "2026-12-01T10:00:10Z",
+    "contained_at": "2026-12-01T10:00:40Z",
+    "recovered_at": "2026-12-01T10:01:40Z",
+    "mttd_sec": 10,
+    "mttc_sec": 30,
+    "mttr_sec": 90,
+    "containment_action": "simulated host isolation",
+    "approval_id": "fixture-approval",
+    "residual_status": "recovered",
+    "xai": {
+      "evidence": [
+        "b8436dd9-eaab-4f71-beca-486ad929d979",
+        "11a56928-6ff6-49c9-be0e-7705c2130a2e"
+      ],
+      "reason": "Scheduler change followed by an unusual job within one window"
+    }
+  }
+}

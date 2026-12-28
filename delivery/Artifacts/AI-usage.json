@@ -1,0 +1,55 @@
+{
+  "source": "CT 4110 ai_usage, aggregated 27 Dec 2026. All recorded attempts per module. Reference USD per million input/output 0.15/0.47. Missing timing excluded.",
+  "rows": [
+    {
+      "module": "Incident brief",
+      "requests": 9,
+      "input": 3179,
+      "output": 1476,
+      "mean_tokens": 517.2222222222222,
+      "timed": 9,
+      "mean_ms": 2354.9,
+      "mean_reference_usd": 0.00013006333333333333
+    },
+    {
+      "module": "GRC ask",
+      "requests": 24,
+      "input": 10607,
+      "output": 2394,
+      "mean_tokens": 541.7083333333334,
+      "timed": 21,
+      "mean_ms": 2072.2,
+      "mean_reference_usd": 0.00011317624999999998
+    },
+    {
+      "module": "GRC map",
+      "requests": 6,
+      "input": 6897,
+      "output": 4247,
+      "mean_tokens": 1857.3333333333333,
+      "timed": 6,
+      "mean_ms": 7359.8,
+      "mean_reference_usd": 0.0005051066666666666
+    },
+    {
+      "module": "GRC policy",
+      "requests": 6,
+      "input": 2220,
+      "output": 2402,
+      "mean_tokens": 770.3333333333334,
+      "timed": 5,
+      "mean_ms": 6104.8,
+      "mean_reference_usd": 0.00024365666666666664
+    },
+    {
+      "module": "GRC threats",
+      "requests": 6,
+      "input": 5600,
+      "output": 3256,
+      "mean_tokens": 1476.0,
+      "timed": 5,
+      "mean_ms": 8655.2,
+      "mean_reference_usd": 0.00039505333333333324
+    }
+  ]
+}

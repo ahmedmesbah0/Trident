@@ -1,0 +1,40 @@
+{
+  "status": "DRAFT for human review",
+  "incident_id": "442cfb45-7176-47d0-9e0a-09731995f784",
+  "revision": 1,
+  "asset": "e856a781-183e-4b28-b473-3a83201a19eb",
+  "technique": "T1053",
+  "exercise_run_id": "3afc0ab0-260c-42c2-b858-00f8b5c62085",
+  "timeline": [
+    {
+      "step": "Started",
+      "at": "2026-12-01T10:00:00Z"
+    },
+    {
+      "step": "Detected",
+      "at": "2026-12-01T10:00:10Z"
+    },
+    {
+      "step": "Contained",
+      "at": "2026-12-01T10:00:40Z"
+    },
+    {
+      "step": "Recovered",
+      "at": "2026-12-01T10:01:40Z"
+    }
+  ],
+  "metrics": {
+    "mttd_sec": 10,
+    "mttc_sec": 30,
+    "mttr_sec": 90
+  },
+  "containment_action": "simulated host isolation",
+  "residual_status": "recovered",
+  "linked_finding": "791ea00e-aa18-4ec0-a4cb-fca6294c7f47",
+  "finding_verified": true,
+  "open_items": [
+    "Root cause and lessons learned",
+    "Policy or procedure updates",
+    "Owner sign-off"
+  ]
+}

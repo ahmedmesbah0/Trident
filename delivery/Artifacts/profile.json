@@ -1,0 +1,16 @@
+{
+  "asset_id": "e856a781-183e-4b28-b473-3a83201a19eb",
+  "hostname": "lab-linux",
+  "ip_or_url": "192.0.2.10",
+  "criticality_tier": 2,
+  "mtd_minutes": 120,
+  "rpo_minutes": 30,
+  "applicable_standards": [
+    "ISO 27001",
+    "NIST SP 800-53"
+  ],
+  "owner": "team-0",
+  "role": "linux",
+  "depends_on": [],
+  "version": "lab-2"
+}

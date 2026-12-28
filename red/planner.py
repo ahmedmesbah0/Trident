@@ -59,8 +59,8 @@ class Planner:
         self.api_key = (os.environ.get("TRIDENT_API_KEY")
                         or os.environ.get("GROQ_API_KEY")
                         or os.environ.get("OPENROUTER_API_KEY", ""))
-        if not self.api_key:
-            raise RuntimeError("set GROQ_API_KEY in your shell first")
+        # No key is needed for the seeded chain (it calls no model). The model steps check for the
+        # key when they are reached, so a keyless run produces the verified seeded findings and stops.
 
         base = (config.get("api_base") or "https://api.groq.com/openai/v1").rstrip("/")
         self.api_url = base + "/chat/completions"
@@ -69,6 +69,8 @@ class Planner:
     def _post(self, body):
         """One POST to the model endpoint, spaced to respect the free-tier limit."""
         # _post(): one call, rate-limited — نداء واحد بفاصل زمني، ولو 429 بيستنى ويعيد المحاولة
+        if not self.api_key:
+            raise RuntimeError("set GROQ_API_KEY to call the model")
         gap = 7.0
         for attempt in range(5):
             wait = gap - (time.time() - self._last_call)
@@ -150,6 +152,10 @@ class Planner:
                                                "args": {"url": target, "action": "cmd"},
                                                "reason": "chain step 5: test the ping form for command injection"}))
 
+        if not self.api_key:
+            # The seeded chain is done and there is no key for live exploration: stop cleanly.
+            return Step.from_model(json.dumps({"tool": "done", "args": {},
+                                               "reason": "seeded chain complete; set GROQ_API_KEY to let the model explore further"}))
         body = {
             "model": self.model,
             "messages": [

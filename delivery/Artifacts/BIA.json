@@ -1,0 +1,20 @@
+[
+  {
+    "timeline_ok": true,
+    "timeline": "180 + 60 = 240 vs MTD 240",
+    "rpo_ok": true,
+    "rpo": "RPO 30 vs tolerance 30"
+  },
+  {
+    "timeline_ok": false,
+    "timeline": "180 + 66 = 246 vs MTD 240",
+    "rpo_ok": true,
+    "rpo": "RPO 30 vs tolerance 30"
+  },
+  {
+    "timeline_ok": true,
+    "timeline": "180 + 60 = 240 vs MTD 240",
+    "rpo_ok": false,
+    "rpo": "RPO 31 vs tolerance 30"
+  }
+]

@@ -1,0 +1,11 @@
+02:41:19 API-01 profile 29.971 ms
+02:41:21 Red adapter findings: 1
+02:41:22 API-03 791ea00e-aa18-4ec0-a4cb-fca6294c7f47 201
+02:41:22 API-03 F-001 201
+02:41:24 API-01 profile 33.795 ms
+02:41:24 API-02 matched host, run and evidence
+02:41:24 API-04 delivered 201
+02:41:24 API-04 duplicate 200
+02:41:27 BLUE|1
+02:41:27 RED|2
+02:41:27 Matched Blue incident and Red finding: 1

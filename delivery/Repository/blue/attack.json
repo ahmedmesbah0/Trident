@@ -1,0 +1,251 @@
+{
+ "source": "MITRE ATT&CK Enterprise, written in our own words. Names and mitigation IDs checked on attack.mitre.org on 2026-12-26. ATT&CK is a registered trademark of The MITRE Corporation.",
+ "notes": [
+  {
+   "id": "T1110.003/behaviour",
+   "technique": "T1110.003",
+   "name": "Password Spraying",
+   "kind": "behaviour",
+   "text": "The attacker tries one or a few common passwords against many accounts. Each account sees few failures, so lockout limits are not reached.",
+   "url": "https://attack.mitre.org/techniques/T1110/003/"
+  },
+  {
+   "id": "T1110.003/check",
+   "technique": "T1110.003",
+   "name": "Password Spraying",
+   "kind": "check",
+   "text": "Compare the failed log-ons by source address and time. Look for a successful log-on from the same source after the failures, and ask the owner of that account whether it was them.",
+   "url": "https://attack.mitre.org/techniques/T1110/003/"
+  },
+  {
+   "id": "T1110.003/mitigation",
+   "technique": "T1110.003",
+   "name": "Password Spraying",
+   "kind": "mitigation",
+   "text": "Multi-factor authentication (M1032), lockout and conditional access rules (M1036) and a ban on common passwords (M1027) reduce the risk.",
+   "url": "https://attack.mitre.org/techniques/T1110/003/#mitigations"
+  },
+  {
+   "id": "T1558.003/behaviour",
+   "technique": "T1558.003",
+   "name": "Kerberoasting",
+   "kind": "behaviour",
+   "text": "A normal domain account requests service tickets of accounts that run services. Part of each ticket is encrypted with the password hash of the service account, so the password can be guessed offline.",
+   "url": "https://attack.mitre.org/techniques/T1558/003/"
+  },
+  {
+   "id": "T1558.003/check",
+   "technique": "T1558.003",
+   "name": "Kerberoasting",
+   "kind": "check",
+   "text": "Review event 4769 for one account that asks for many different services with encryption type 0x17 (RC4) in a short time. Check whether that account ever used those services before.",
+   "url": "https://attack.mitre.org/techniques/T1558/003/"
+  },
+  {
+   "id": "T1558.003/mitigation",
+   "technique": "T1558.003",
+   "name": "Kerberoasting",
+   "kind": "mitigation",
+   "text": "Long random service passwords or managed accounts (M1027), AES instead of RC4 (M1041) and few rights for service accounts (M1026).",
+   "url": "https://attack.mitre.org/techniques/T1558/003/#mitigations"
+  },
+  {
+   "id": "T1557.002/behaviour",
+   "technique": "T1557.002",
+   "name": "ARP Cache Poisoning",
+   "kind": "behaviour",
+   "text": "The attacker sends false ARP messages so that traffic for another address reaches his machine. He can then read or change it.",
+   "url": "https://attack.mitre.org/techniques/T1557/002/"
+  },
+  {
+   "id": "T1557.002/check",
+   "technique": "T1557.002",
+   "name": "ARP Cache Poisoning",
+   "kind": "check",
+   "text": "Compare the hardware address of the affected IP address with the asset list and with the switch table. Two addresses that keep changing places mean that two machines claim the same address.",
+   "url": "https://attack.mitre.org/techniques/T1557/002/"
+  },
+  {
+   "id": "T1557.002/mitigation",
+   "technique": "T1557.002",
+   "name": "ARP Cache Poisoning",
+   "kind": "mitigation",
+   "text": "Dynamic ARP inspection and DHCP snooping on switches (M1037), encrypted protocols (M1041) and network intrusion prevention (M1031).",
+   "url": "https://attack.mitre.org/techniques/T1557/002/#mitigations"
+  },
+  {
+   "id": "T1053.003/behaviour",
+   "technique": "T1053.003",
+   "name": "Cron",
+   "kind": "behaviour",
+   "text": "The attacker adds or changes a cron entry so that his program runs again and again, also after a restart.",
+   "url": "https://attack.mitre.org/techniques/T1053/003/"
+  },
+  {
+   "id": "T1053.003/check",
+   "technique": "T1053.003",
+   "name": "Cron",
+   "kind": "check",
+   "text": "Read the changed file in /etc/cron.d, /etc/crontab or the user crontab. Compare the time with planned maintenance and look at the process that followed the change.",
+   "url": "https://attack.mitre.org/techniques/T1053/003/"
+  },
+  {
+   "id": "T1053.003/mitigation",
+   "technique": "T1053.003",
+   "name": "Cron",
+   "kind": "mitigation",
+   "text": "Audit cron permissions (M1047) and let only administrators create jobs (M1018).",
+   "url": "https://attack.mitre.org/techniques/T1053/003/#mitigations"
+  },
+  {
+   "id": "T1548.003/behaviour",
+   "technique": "T1548.003",
+   "name": "Sudo and Sudo Caching",
+   "kind": "behaviour",
+   "text": "The attacker changes the sudoers rules, or uses a cached sudo session, to run commands as root without the right password.",
+   "url": "https://attack.mitre.org/techniques/T1548/003/"
+  },
+  {
+   "id": "T1548.003/check",
+   "technique": "T1548.003",
+   "name": "Sudo and Sudo Caching",
+   "kind": "check",
+   "text": "Read the new or changed sudoers file and find NOPASSWD entries. Check who was logged in and which root commands followed.",
+   "url": "https://attack.mitre.org/techniques/T1548/003/"
+  },
+  {
+   "id": "T1548.003/mitigation",
+   "technique": "T1548.003",
+   "name": "Sudo and Sudo Caching",
+   "kind": "mitigation",
+   "text": "Require a password for sudo (M1026), protect the sudoers files (M1022) and set a short timestamp timeout (M1028).",
+   "url": "https://attack.mitre.org/techniques/T1548/003/#mitigations"
+  },
+  {
+   "id": "T1071.004/behaviour",
+   "technique": "T1071.004",
+   "name": "DNS",
+   "kind": "behaviour",
+   "text": "The attacker hides commands or stolen data inside DNS queries and answers. The names are often long, random and share one parent domain.",
+   "url": "https://attack.mitre.org/techniques/T1071/004/"
+  },
+  {
+   "id": "T1071.004/check",
+   "technique": "T1071.004",
+   "name": "DNS",
+   "kind": "check",
+   "text": "List the queried names by parent domain. Look at their length, entropy and number per minute, and find the process on the source host that asked for them.",
+   "url": "https://attack.mitre.org/techniques/T1071/004/"
+  },
+  {
+   "id": "T1071.004/mitigation",
+   "technique": "T1071.004",
+   "name": "DNS",
+   "kind": "mitigation",
+   "text": "Send DNS only through known resolvers and filter unknown domains (M1037), and use network signatures for tunnels (M1031).",
+   "url": "https://attack.mitre.org/techniques/T1071/004/#mitigations"
+  },
+  {
+   "id": "T1543.002/behaviour",
+   "technique": "T1543.002",
+   "name": "Systemd Service",
+   "kind": "behaviour",
+   "text": "The attacker creates or changes a systemd unit so that his program starts with the system, often as root.",
+   "url": "https://attack.mitre.org/techniques/T1543/002/"
+  },
+  {
+   "id": "T1543.002/check",
+   "technique": "T1543.002",
+   "name": "Systemd Service",
+   "kind": "check",
+   "text": "Read the changed unit file, above all ExecStart and User. Compare it with the package that owns it and with planned software changes.",
+   "url": "https://attack.mitre.org/techniques/T1543/002/"
+  },
+  {
+   "id": "T1543.002/mitigation",
+   "technique": "T1543.002",
+   "name": "Systemd Service",
+   "kind": "mitigation",
+   "text": "Limit write access to unit folders (M1022), limit software installation (M1033) and manage privileged accounts (M1026).",
+   "url": "https://attack.mitre.org/techniques/T1543/002/#mitigations"
+  },
+  {
+   "id": "T1546.003/behaviour",
+   "technique": "T1546.003",
+   "name": "WMI Event Subscription",
+   "kind": "behaviour",
+   "text": "The attacker binds a WMI event filter to a consumer, so that his code runs when the event happens.",
+   "url": "https://attack.mitre.org/techniques/T1546/003/"
+  },
+  {
+   "id": "T1546.003/check",
+   "technique": "T1546.003",
+   "name": "WMI Event Subscription",
+   "kind": "check",
+   "text": "Review Sysmon events 19, 20 and 21 for a new filter, consumer and binding. Compare them with known management software.",
+   "url": "https://attack.mitre.org/techniques/T1546/003/"
+  },
+  {
+   "id": "T1546.003/mitigation",
+   "technique": "T1546.003",
+   "name": "WMI Event Subscription",
+   "kind": "mitigation",
+   "text": "Block WMI persistence with an attack surface reduction rule (M1040) and limit who may use WMI remotely (M1018).",
+   "url": "https://attack.mitre.org/techniques/T1546/003/#mitigations"
+  },
+  {
+   "id": "T1021/behaviour",
+   "technique": "T1021",
+   "name": "Remote Services",
+   "kind": "behaviour",
+   "text": "With a valid account the attacker logs on to other machines over SSH, SMB, RDP or WinRM and moves towards more valuable systems.",
+   "url": "https://attack.mitre.org/techniques/T1021/"
+  },
+  {
+   "id": "T1021/check",
+   "technique": "T1021",
+   "name": "Remote Services",
+   "kind": "check",
+   "text": "Follow the log-ons of the account in time order. Look for hosts it never used before and for a machine that receives a log-on and then starts one.",
+   "url": "https://attack.mitre.org/techniques/T1021/"
+  },
+  {
+   "id": "T1021/mitigation",
+   "technique": "T1021",
+   "name": "Remote Services",
+   "kind": "mitigation",
+   "text": "Multi-factor authentication for remote access (M1032), fewer reachable services (M1035) and separate accounts per system (M1018).",
+   "url": "https://attack.mitre.org/techniques/T1021/#mitigations"
+  },
+  {
+   "id": "T1046/behaviour",
+   "technique": "T1046",
+   "name": "Network Service Discovery",
+   "kind": "behaviour",
+   "text": "The attacker tries many ports or hosts to learn which services answer. A firewall sees many blocked connections from one source.",
+   "url": "https://attack.mitre.org/techniques/T1046/"
+  },
+  {
+   "id": "T1046/check",
+   "technique": "T1046",
+   "name": "Network Service Discovery",
+   "kind": "check",
+   "text": "List the blocked connections by source, destination and port. Many different ports or hosts from one source in a short time point to a scan. One repeated port points to a broken service.",
+   "url": "https://attack.mitre.org/techniques/T1046/"
+  },
+  {
+   "id": "T1046/mitigation",
+   "technique": "T1046",
+   "name": "Network Service Discovery",
+   "kind": "mitigation",
+   "text": "Close unused services (M1042), separate networks (M1030) and use network intrusion prevention (M1031).",
+   "url": "https://attack.mitre.org/techniques/T1046/#mitigations"
+  }
+ ],
+ "tiers": {
+  "1": "Tier 1 in the GRC register, mission critical. An outage of this asset stops the business, so nothing on it changes without a signed approval. Handle first.",
+  "2": "Tier 2 in the GRC register, important. Every containment action needs a signed approval.",
+  "3": "Tier 3 in the GRC register, normal. A short reversible block may run by itself when the rule has a high measured precision.",
+  "4": "Tier 4 in the GRC register, low. A short reversible block may run by itself when the rule has a high measured precision."
+ }
+}

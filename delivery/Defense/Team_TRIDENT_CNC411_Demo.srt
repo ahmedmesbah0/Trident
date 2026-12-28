@@ -1,0 +1,179 @@
+1
+00:00:00,000 --> 00:00:05,005
+Our Blue team project answers a practical question. Which alert deserves human
+
+2
+00:00:05,005 --> 00:00:10,009
+attention, and when can the system safely take action? We will follow
+
+3
+00:00:10,009 --> 00:00:15,014
+one case from ingestion to governance. Then we will use held out
+
+4
+00:00:15,014 --> 00:00:20,018
+data to see exactly what the detector missed, and why the rules
+
+5
+00:00:20,018 --> 00:00:22,521
+for automatic containment are deliberately stricter.
+
+6
+00:00:22,521 --> 00:00:27,569
+We start the isolated exchange with a fresh database on the governance
+
+7
+00:00:27,569 --> 00:00:32,617
+container. Blue requests an asset profile and checks that the reply matches
+
+8
+00:00:32,617 --> 00:00:37,665
+the intended identifier. In normal operation the collectors supply events. In this
+
+9
+00:00:37,665 --> 00:00:42,713
+rehearsal we supply a labelled case so that the expected evidence and
+
+10
+00:00:42,713 --> 00:00:44,816
+incident are known in advance.
+
+11
+00:00:44,816 --> 00:00:50,054
+The collector standardizes timestamps and preserves stable event identifiers. Exercise labels go
+
+12
+00:00:50,054 --> 00:00:55,292
+into a separate table. A model must not be allowed to read
+
+13
+00:00:55,292 --> 00:01:00,530
+the correct answer from a run identifier. The regression test changes those
+
+14
+00:01:00,530 --> 00:01:05,768
+labels and checks that the numeric inputs and the scores stay the
+
+15
+00:01:05,768 --> 00:01:09,696
+same. We still use the labels later for correlation.
+
+16
+00:01:09,696 --> 00:01:15,092
+Look at the held out matrix. There are forty two positive windows
+
+17
+00:01:15,092 --> 00:01:20,488
+and forty two negatives. Rules plus the frozen model catch twenty nine
+
+18
+00:01:20,488 --> 00:01:25,884
+positives and miss thirteen. One negative raises a false alarm. Precision is
+
+19
+00:01:25,884 --> 00:01:31,280
+high because only one of thirty alerts is wrong. Recall is lower
+
+20
+00:01:31,280 --> 00:01:34,877
+because thirteen positive windows never raise an alert.
+
+21
+00:01:34,877 --> 00:01:40,128
+The live scorer makes a different trade. It catches two additional positive
+
+22
+00:01:40,128 --> 00:01:45,378
+windows, but it raises five additional false alarms. A separate drift experiment
+
+23
+00:01:45,378 --> 00:01:50,629
+changes the input distribution. Both results remind us that a good score
+
+24
+00:01:50,629 --> 00:01:55,880
+on a balanced exercise cannot predict the workload of an analyst on
+
+25
+00:01:55,880 --> 00:01:57,193
+a production network.
+
+26
+00:01:57,193 --> 00:02:03,506
+Here is an example of the analyst explanation. Seven events include six
+
+27
+00:02:03,506 --> 00:02:09,820
+authentication failures and one session. A rule highlights the sequence. Those observations
+
+28
+00:02:09,820 --> 00:02:16,133
+justify investigation, not a conclusion about intent. The analyst can check the
+
+29
+00:02:16,133 --> 00:02:22,447
+original evidence. If the language model is unavailable, the rule explanation and
+
+30
+00:02:22,447 --> 00:02:25,078
+the local references remain accessible.
+
+31
+00:02:25,078 --> 00:02:31,300
+Before acting, the policy checks asset criticality, the protected list and the
+
+32
+00:02:31,300 --> 00:02:37,522
+historical precision of the rule. Isolation and account changes require approval. Automatic
+
+33
+00:02:37,522 --> 00:02:43,744
+blocking is limited to qualifying lower priority cases. A short expiry and
+
+34
+00:02:43,744 --> 00:02:49,966
+a read back check make rollback observable. An uncertain result remains open
+
+35
+00:02:49,966 --> 00:02:51,003
+for reconciliation.
+
+36
+00:02:51,003 --> 00:02:56,675
+Now follow the actual server output. The event identifiers refer to the
+
+37
+00:02:56,675 --> 00:03:02,347
+same host and exercise as the paired finding. The outbox submits the
+
+38
+00:03:02,347 --> 00:03:08,018
+incident and receives a created response. The repeated submission receives an acknowledgement.
+
+39
+00:03:08,018 --> 00:03:13,690
+The database still contains one Blue receipt. The independent web finding has
+
+40
+00:03:13,690 --> 00:03:16,998
+no linked Blue incident in this exercise.
+
+41
+00:03:16,998 --> 00:03:22,924
+The broker also measures unsuccessful calls. Nine attempts consumed four thousand six
+
+42
+00:03:22,924 --> 00:03:28,850
+hundred and fifty five tokens. Eight produced usable answers. We distinguish cost
+
+43
+00:03:28,850 --> 00:03:34,775
+per attempt from cost per usable brief. For a code walkthrough, start
+
+44
+00:03:34,775 --> 00:03:40,701
+at event ingestion, follow the features into detection, and finish at the
+
+45
+00:03:40,701 --> 00:03:43,664
+incident delivery function and the receipt.

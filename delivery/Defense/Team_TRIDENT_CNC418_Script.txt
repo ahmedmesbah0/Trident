@@ -1,0 +1,17 @@
+What does a verified finding actually prove? Our software security project starts with a recorded web assessment and ends with a receipt that another team can inspect. We will follow the evidence through the system. Watch how the finding identifier stays separate from the exercise identifier, and why that matters when we reach the governance register.
+
+The rehearsal runs on three Proxmox containers. We initialize a temporary governance service and a fresh database, then Blue looks up its asset over a certificate checked connection. The Red adapter reads a recorded report on its own container. The report travels through the management channel to a local importer. No fresh attack is performed during this demonstration.
+
+Here is the five step record in time order. Read the status column alongside the evidence reference. Three operations reported success. Two did not. Only the first observation supports the exported finding. The model provider later returned a rate limit error. A completed request is not sufficient evidence for a security claim.
+
+We can independently check the integrity of the stored observations. The verifier compares the digest of each retained output with the digest recorded at collection time. Four records match. The second output stops at twenty thousand characters. Its digest covers a longer original, so we mark the comparison inconclusive. We keep that distinction in our evidence file.
+
+The adapter turns a nested report into a flat finding. The target becomes an asset identifier. The ordered evidence remains attached. The saved observation concerns missing browser security headers. That observation does not establish successful exploitation. The receiver checks the identity of the caller, the schema, the target and the presence of evidence before writing a receipt.
+
+Now look at the exchange captured during the server run. The first accepted finding is the shared synthetic case. The second is the web observation, F zero zero one. Blue sends an incident for the shared case. Only one pair matches in the database. Matching on asset, exercise, technique and finding identifier keeps unrelated evidence separate.
+
+A useful negative test changes one fact at a time. A reversed evidence chain is rejected. A repeated identifier with changed content creates a conflict. A caller holding only the Blue credential cannot submit Red findings. These responses test the service boundary without exposing a network target or relying on the model to judge itself.
+
+The model name and the time of interruption were recorded, but the original report lacks token counts. We cannot reconstruct a credible average cost. The deterministic replay makes no model call. The time spent collecting evidence is not a measurement of inference latency. Our report separates these numbers from the broker statistics for the other teams.
+
+To reproduce the evidence review, open the trace, the contract and the receipt log side by side. Start with the reference on the finding, then check its corresponding evidence record. The remaining gaps are a fresh approved execution trace, complete original output, and direct delivery from the Red environment. Each would require independent evidence before sign off.

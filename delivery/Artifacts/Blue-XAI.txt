@@ -1,0 +1,17 @@
+PASS R-WIN-1 case shows ATT&CK notes and an AI brief nvidia/nemotron-3.5-super-vl:free, [387, 210] tokens, 2691 ms
+      Seen: One alert with seven events, six authentication failures, zero denied connections, and one session matched a correlation rule [E1].
+      Meaning: This may indicate password spraying against many accounts using few attempts per account to avoid lockouts [N2], and the asset is mission critical so any impact would stop the business [N4]; this is not proven.
+      Check: Compare failed log-ons by source address and time, then look for a successful log-on from the same source after the failures [N1].
+PASS R-LIN-2 case shows ATT&CK notes and an AI brief nvidia/nemotron-3.5-super-vl:free, [375, 107] tokens, 2078 ms
+      Seen: one alert matched one event with no authentication failures, denied connections, or sessions, and a correlation rule flagged the technique [E1].
+      Meaning: this may indicate an attempt to abuse sudo or cached sudo privileges to gain root access, but it is not proven [N1]; the asset is Tier 3 and considered normal, so the impact is likely limited [N4].
+      Check: inspect the sudoers file for new NOPASSWD entries and review recent root commands and login sessions [N2].
+PASS R-LIN-1 case shows ATT&CK notes and an AI brief nvidia/nemotron-3.5-super-vl:free, [351, 188] tokens, 2077 ms
+      Seen: one alert with three events and no failures, denials, or sessions matched a correlation rule [E1].
+      Meaning: this may indicate scheduled task abuse for persistence, but it is not proven [N1]; the asset is Tier 3 and normal, so the impact is likely limited [N4].
+      Check: inspect cron files and compare change times with maintenance windows [N2], then review the process that followed the change [N2].
+PASS every call is metered 4655 of 20000 tokens today
+      {'module': 'Incident brief', 'calls': 9, 'answered': 8, 'tokens': [3179, 1476], 'ms': 2408, 'cost': 0.00117057, 'each': 0.00014632125}
+PASS only the administrator opens the administration 
+PASS the administrator sees no events and signs nothing 
+RESULT PASS 0 failed

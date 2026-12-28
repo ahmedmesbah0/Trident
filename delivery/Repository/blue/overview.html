@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ views[view] }} · TRIDENT Blue</title>
+{% include "theme.html" %}</head>
+<body>
+{% set icons={'overview':'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','events':'M2 12h5l3-9 4 18 3-9h5','incidents':'M12 3 2 21h20L12 3z M12 9v5 M12 17v.3','network':'M9 3h6v5H9z M3 16h6v5H3z M15 16h6v5h-6z M12 8v4 M6 16v-4h12v4','sources':'M3 4h18v6H3z M3 14h18v6H3z M7 7h1 M7 17h1','reports':'M4 20V4 M4 20h17 M9 15v-4 M14 15V5 M19 15V8','session':'M4 12h13 M12 7l5 5-5 5 M16 3h5v18h-5','detection':'M4 20V4 M4 20h17 M8 16l3-4 3 2 5-8','mitre':'M3 5h4v4H3z M10 5h4v4h-4z M17 5h4v4h-4z M3 12h4v4H3z M10 12h4v4h-4z M10 19h4v2h-4z','movement':'M5 5h.01 M19 7h.01 M12 19h.01 M5 5l14 2-7 12z','ai':'M12 3v3 M12 18v3 M3 12h3 M18 12h3 M7 7h10v10H7z M10 10h4v4h-4z','response':'M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3z M9 12l2 2 4-4','settings':'M4 7h10 M18 7h2 M4 17h2 M10 17h10 M16 5v4 M8 15v4','refresh':'M20 10a8 8 0 1 0-1 7 M20 4v6h-6'} %}
+{% macro icon(k) %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{icons[k]}}"/></svg>{% endmacro %}
+{% macro status(s) %}<span class="pill {{s}}">{{s|capitalize}}</span>{% endmacro %}
+<aside><div class="logo"><svg viewBox="0 0 28 32"><path d="M14 29V3m-3 4 3-5 3 5M3 5v7q0 7 11 9 11-2 11-9V5M1 9l2-5 4 4m14 0 4-4 2 5"/></svg><div>TRIDENT<small>Blue team SOC</small></div></div>
+<nav>{% for key,title in views.items() %}<a href="/telemetry?view={{key}}" {% if view==key %}aria-current="page"{% endif %}>{{icon(key)}}{{title}}</a>{% endfor %}</nav>
+<footer><b>{{actor|capitalize}}</b><p>Blue team</p><small>Local scoring</small><a href="/logout" class="logout">Log out</a></footer></aside>
+<main>
+<header><div><div class="label accent">Blue team / SOC</div><h1>{{views[view]}}</h1></div>
+<div class="actions"><small>Updated {{clock.strftime('%H:%M:%S')}} UTC</small><button id="pause">Pause refresh</button><a class="btn" aria-label="Refresh now" href="{{link()}}">{{icon('refresh')}}</a></div></header>
+{% if view in ('overview','network','reports') %}
+<div class="cards">
+{% for name,value,help,glyph,color in [('Stored events',stats.stored,'All retained records','events','var(--mint)'),('Sessions',stats.sessions,'Session starts','session','var(--blue)'),('Auth failures',stats.failures,'Failure events','incidents','var(--gold)'),('Active incidents',stats.active,'Open or investigating','reports','var(--red)')] %}
+<div class="card" style="--color:{{color}}"><div class="row"><span class="muted">{{name}}</span>{{icon(glyph)}}</div><b>{{value}}</b><small>{{help}}</small></div>{% endfor %}
+</div>{% endif %}
+{% if view in ('overview','network') %}
+<div class="split"><section><div class="row"><h2>Event activity</h2><div class="switch">{% for n,label in [(30,'30m'),(360,'6h'),(1440,'24h')] %}<a class="{{'on' if span==n}}" href="{{link(span=n)}}">{{label}}</a>{% endfor %}</div></div>
+{% if has_data %}<small>{{volume}} events · Window ends with the latest event</small>
+<div class="graph"><small style="top:-4px">{{maximum}}</small><small style="bottom:-6px">0</small>
+{% for bar in chart %}<div class="bar" tabindex="0" aria-label="{{bar.time}} UTC · {{bar.count}} events"><i style="height:{{bar.count*100/maximum}}%"></i></div>{% endfor %}</div>
+<div class="row"><time class="muted">{{start.strftime('%d %b %H:%M')}}</time><time class="muted">{{end.strftime('%d %b %H:%M')}} UTC</time></div>
+{% else %}<div class="empty"><b>No events in this view</b>Activity will appear after a matching event arrives.</div>{% endif %}</section>
+<section><div class="row"><h2>Data sources</h2><a href="/telemetry?view=sources">Details →</a></div>
+{% for f in feeds %}<div class="line"><div><b>{{f.name}}</b><small>{{f.total}} stored {% if f.last %}· {{instant(f.last).strftime('%d %b %H:%M')}} UTC{% endif %}</small></div>{{status(f.state)}}</div>{% endfor %}
+<small>Quiet means no contact for 150 seconds.</small></section></div>
+{% endif %}
+{% if view in ('overview','incidents') %}
+<section><div class="row"><h2>{{'Active alerts' if view=='overview' else 'All alerts'}}</h2>{% if view=='overview' %}<a href="/telemetry?view=incidents">View all →</a>{% endif %}</div>
+{% for c in (active[:4] if view=='overview' else cases) %}
+<div class="line"><div><a href="/incident/{{c.id}}">{{c.title}}</a><small>{{c.source}} · {{c.latest}} · Score {{c.score}}{% if c.technique %} · {{c.technique}}{% endif %}</small></div>{{status(c.state)}}</div>
+{% else %}<p style="margin-top:9px">No {{'active ' if view=='overview'}}incidents. Review starts at a score of 0.80 or a matching correlation rule.</p>{% endfor %}
+{% if view=='incidents' %}<div class="rule">Incident review<p>Open an incident for its evidence, local explanation and review actions. Scores are not probabilities. A rule with a high measured precision may block a tier 3 or 4 host for a short time. Everything else needs a separate approver.</p></div>{% endif %}</section>
+{% endif %}
+{% if view in ('events','overview','network') %}
+<section><div class="row"><h2>{{'Recent events' if view=='overview' else 'Matching events'}}</h2>{% if view=='overview' %}<a href="/telemetry?view=events">Explore all →</a>{% else %}<small>{{total}} matching</small>{% endif %}</div>
+{% if view!='overview' %}
+<form method="get" action="/telemetry"><input type="hidden" name="view" value="{{view}}"><input type="hidden" name="span" value="{{span}}">
+<input type="search" aria-label="Search events" name="q" value="{{q}}" maxlength="128" placeholder="Search host, IP, process or ID">
+<select name="source" aria-label="Source"><option value="">All sources</option>{% for f in feeds %}<option {% if source==f.name %}selected{% endif %}>{{f.name}}</option>{% endfor %}</select>
+<select name="kind" aria-label="Category"><option value="">All categories</option>{% for k in kinds %}<option {% if k==kind %}selected{% endif %}>{{k}}</option>{% endfor %}</select>
+<button class="primary">Filter</button><a href="/telemetry?view={{view}}">Clear</a></form>
+{% endif %}
+{% if recent %}<div class="table"><table><thead><tr><th>Time · UTC</th><th>Source</th><th>Device</th><th>Category</th><th>Code</th><th>Evidence</th></tr></thead><tbody>
+{% for r in recent %}<tr><td><time title="{{r.timestamp_utc}}">{{instant(r.timestamp_utc).strftime('%d %b %H:%M:%S')}}</time></td><td aria-label="{{r.source}} {{r.device}}">{{r.source}}</td><td>{{r.device}}</td><td>{{status(r.kind)}}</td><td class="mono">{{r.code}}</td><td><details><summary>Inspect</summary>
+<pre>Event ID    {{r.event_id}}
+Observed    {{r.timestamp_utc}}
+Received    {{r.received_utc}}
+Asset       {{r.host_id or 'Unmapped'}}
+Source IP   {{r.src_ip or '—'}}
+Target IP   {{r.dst_ip or '—'}}
+User        {{r.user or '—'}}
+Process     {{r.process or '—'}}
+ATT&amp;CK      {{r.mitre_hint or '—'}}
+
+{{r.raw_log}}</pre></details></td></tr>{% endfor %}
+</tbody></table></div>
+{% if view!='overview' %}<div class="row pages"><small>{{offset+1}}–{{offset+recent|length}} of {{total}}</small><div class="actions">{% if offset %}<a href="{{link(offset=offset-size)}}">← Previous</a>{% endif %}{% if offset+size<total %}<a href="{{link(offset=offset+size)}}">Next →</a>{% endif %}</div></div>{% endif %}
+{% else %}<div class="empty">{{'No in-scope firewall events received.' if view=='network' and not stats.stored else 'No matching records.'}}</div>{% endif %}
+</section>{% endif %}
+{% if view=='sources' %}
+<section><h2>Feed visibility</h2><p>Contact is measured from accepted uploads. Perimeter collectors also report counters every 30 seconds while syslog arrives, so a feed with only out-of-scope traffic still shows as recent. Quiet means nothing arrived for 150 seconds.</p>
+{% for f in feeds %}<div class="line"><div><b>{{f.name}}</b> · {{f.total}} stored<small>Last upload · {{f.last or 'Awaiting first event'}}</small></div>{{status(f.state)}}</div>
+{% if f.collector %}<small>Since collector start · {{f.collector.received}} received · {{f.collector.stored}} stored · {{f.collector.out_of_scope}} outside lab scope, discarded unread to storage · {{f.collector.rejected}} quarantined · {{f.collector.dropped}} dropped</small>{% endif %}
+{% if f.score %}<div class="rule"><h3>{{f.score.title}}</h3><p>{{f.score.explanation}}</p><small>Scored through {{f.score.latest}} · {{f.score.count}} events in that UTC minute · Score {{f.score.score}} · {{f.score.model}}</small></div>{% endif %}{% endfor %}</section>
+<section><h2>Collection scope</h2><p>LIN01 sends logins and su. LIN02 also sends auditd records for cron, systemd, sudoers and root commands. DC01 and WS01 send selected Windows Security and Sysmon events. FortiGate and OPNsense records are kept only when the source or destination is a lab address, because the FortiGate also serves a real network. Missing feeds leave gaps in detection. Quarantined records are excluded from scoring.</p><div class="line"><span>Quarantined records</span><b>{{stats.quarantine}}</b></div></section>
+{% endif %}
+{% if view=='reports' %}<section><div class="row"><h2>Activity summary</h2><button class="primary" id="download">Download JSON</button></div><p>All retained events as of {{report.as_of}}. The report excludes raw logs and user identifiers.</p>
+{% for title,items in [('Event categories',report.by_category),('Incident states',report.incident_states),('ATT&CK techniques',report.techniques)] %}<div class="rule"><h3>{{title}}</h3>{% for name,n in items.items() %}<div class="line"><span>{{name}}</span><b>{{n}}</b></div>{% else %}<p>No incident data available.</p>{% endfor %}</div>{% endfor %}</section>
+<script>
+document.querySelector('#download').onclick=()=>{
+ const data={{ report|tojson }};
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ a.download='trident-'+data.as_of.slice(0,10)+'.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+</script>{% endif %}
+{% macro f(x) %}{{ '%.3f'|format(x) if x is not none else '—' }}{% endmacro %}
+{% macro cmrow(label,m) %}<tr><td>{{label}}</td><td>{{m.tp}}</td><td>{{m.tn}}</td><td>{{m.fp}}</td><td>{{m.fn}}</td><td>{{f(m.precision)}}</td><td>{{f(m.recall)}}</td><td>{{f(m.f1)}}</td><td>{{f(m.accuracy)}}</td><td>{{f(m.fpr)}}</td></tr>{% endmacro %}
+{% if view=='detection' %}
+{% if labelled %}{% set L=labelled %}<section><h2>Live lab, held-out runs</h2><p>Real records of DC01, LIN02 and OPNsense from planned runs, each one harmless or harmful by design and labelled before it ran. These are Blue self-tests in one lab, so they show how the detector behaves here, not in every network. Threshold {{L.threshold}} was fixed on other runs first. {{L.held_out.rules.tp+L.held_out.rules.fn}} harmful and {{L.held_out.rules.tn+L.held_out.rules.fp}} harmless windows of one minute.</p>
+<div class="table"><table><thead><tr><th>Layer</th><th>TP</th><th>TN</th><th>FP</th><th>FN</th><th>Precision</th><th>Recall</th><th>F1</th><th>Accuracy</th><th>FPR</th></tr></thead><tbody>{{cmrow('Rules',L.held_out.rules)}}{{cmrow('Model',L.held_out.ml)}}{{cmrow('Rules or model',L.held_out.combined)}}{{cmrow('Running on the SOC now',L.held_out.live_soc)}}</tbody></table></div>
+<h3 style="margin-top:18px">Rules or model, by platform</h3><div class="table"><table><thead><tr><th>Layer</th><th>TP</th><th>TN</th><th>FP</th><th>FN</th><th>Precision</th><th>Recall</th><th>F1</th><th>Accuracy</th><th>FPR</th></tr></thead><tbody>{% for name,parts in L.by_platform.items() %}{{cmrow(name|capitalize,parts.combined)}}{% endfor %}</tbody></table></div>
+<h3 style="margin-top:18px">What was caught</h3><div class="table"><table><thead><tr><th>Activity</th><th>Kind</th><th>Windows</th><th>Rules</th><th>Model</th><th>Either</th></tr></thead><tbody>{% for name,v in L.by_variant.items() %}<tr><td>{{name|replace('/',', ')|replace('_',' ')}}</td><td>{{'Harmful' if v.harmful else 'Harmless'}}</td><td>{{v.windows}}</td><td>{{v.rules|int}}</td><td>{{v.ml|int}}</td><td>{{v.combined|int}}</td></tr>{% endfor %}</tbody></table></div>
+<div class="rule">Reading the table<p>A harmful row should reach its number of windows, a harmless row should stay at 0. The model is trained on harmless windows only and never sees a label, a run name or a user name. The model only opens a case for a person. Only a rule can start an automatic block, see Response.</p></div></section>{% endif %}
+{% if not evaluation %}<section><div class="empty"><b>No evaluation results deployed</b>Copy evaluation-v2.json next to the blue package to show detection quality.</div></section>{% else %}
+<section><h2>Synthetic test set</h2><p>Generated windows, scored offline with the frozen threshold {{evaluation.threshold}}. This is a fixture evaluation, not live telemetry. 120 attack and 120 benign windows per model.</p>
+{% for name,parts in evaluation.test.items() %}<h3 style="margin-top:18px">{{name}}</h3><div class="table"><table><thead><tr><th>Layer</th><th>TP</th><th>TN</th><th>FP</th><th>FN</th><th>Precision</th><th>Recall</th><th>F1</th><th>Accuracy</th><th>FPR</th></tr></thead><tbody>
+{{cmrow('Rules',parts.rule)}}{{cmrow('Model',parts.model)}}{{cmrow('Combined',parts.combined)}}</tbody></table></div>{% endfor %}
+<div class="rule">Reading the matrix<p>False positives are what could cause a self-inflicted outage if blocking were automatic. Combined FPR is {{f(evaluation.test['hybrid-v2'].combined.fpr)}} at this threshold. A confusion matrix scores detection only. Each containment decision is judged separately through its explanation and approval record.</p></div></section>
+<section><h2>Sensitivity versus false alarms</h2><p>Validation sweep used to choose the threshold. Lower thresholds catch more but alarm more.</p><div class="table"><table><thead><tr><th>Threshold</th><th>Model FP</th><th>Model FPR</th><th>Model precision</th><th>Model recall</th><th>Combined F1</th></tr></thead><tbody>
+{% for th,v in evaluation.validation.items() %}<tr{% if th|float==evaluation.threshold|float %} style="background:#163139"{% endif %}><td>{{th}}</td><td>{{v.model.fp}}</td><td>{{f(v.model.fpr)}}</td><td>{{f(v.model.precision)}}</td><td>{{f(v.model.recall)}}</td><td>{{f(v.combined.f1)}}</td></tr>{% endfor %}</tbody></table></div><small style="display:block;margin-top:18px">Highlighted row is the chosen threshold.</small></section>
+<section><h2>Concept drift: modified attack technique</h2><p>A variant the models were not trained on (altered timing, encoding or source pattern), scored without retuning.</p>
+{% for name,parts in evaluation.drift.items() %}<h3 style="margin-top:18px">{{name}}</h3><div class="table"><table><thead><tr><th>Layer</th><th>TP</th><th>TN</th><th>FP</th><th>FN</th><th>Precision</th><th>Recall</th><th>F1</th><th>Accuracy</th><th>FPR</th></tr></thead><tbody>
+{{cmrow('Rules',parts.rule)}}{{cmrow('Model',parts.model)}}{{cmrow('Combined',parts.combined)}}</tbody></table></div>{% endfor %}
+<div class="rule">Blind spot and safety behaviour<p>Recall collapses on the modified technique (rules 0.000, forest-v1 0.000, hybrid-v2 {{f(evaluation.drift['hybrid-v2'].combined.recall)}}). The misses are false negatives, not false positives: nothing benign is flagged, so no disruptive containment fires. The failure is a visibility gap, and it needs retraining on the new pattern before it can be called covered. See evidence/T-0020 for the study.</p></div></section>
+{% endif %}{% endif %}
+{% if view=='response' %}
+<section><h2>Response policy</h2><p>Code in blue/policy.py decides what may run without a human. Each decision is explained and recorded.</p>
+{% for title,body in [('Denied','Protected or out-of-lab assets, and assets outside the lab roles.'),('Held for review','Unknown intent, stale or mismatched asset profile, missing corroboration, uncertain brief, or no validated threshold.'),('Needs human approval','Tier 1 or 2 assets, and every action other than a reversible restriction (isolate host, disable account). A signed single-use approval is required.'),('Automatic','Only a reversible restriction on a tier 3 or 4 asset, with a fresh GRC profile, corroborated evidence and confidence at or above the validated threshold.')] %}
+<div class="line"><div><b>{{title}}</b><small>{{body}}</small></div>{{status('open' if title=='Denied' else 'investigating' if title!='Automatic' else 'resolved')}}</div>{% endfor %}
+<div class="rule">Drivers in this deployment<p>{% for what,hosts in reach.items() if hosts %}{{what}}: {{hosts|join(', ')}}. {% else %}No containment target is configured here. {% endfor %}Every action has a time limit and an automatic rollback. The console holds no driver credential. The FortiGate and Proxmox drivers exist in code and are not connected.</p></div></section>
+<section><div class="row"><h2>Automatic tier</h2>{{status('approval' if automatic.paused or not automatic.hosts else 'resolved')|replace('Approval','Off' if not automatic.hosts else 'Paused')|replace('Resolved','On')}}</div>
+<p>{% if automatic.hosts %}A rule may block {{automatic.hosts|join(' or ')}} on OPNsense by itself for {{automatic.ttl}} s, at most {{automatic.per_hour}} times an hour.{% else %}Not enabled on this server.{% endif %} The rule needs a measured precision of {{automatic.threshold}} or more. Other actions always wait for a person.</p>
+{% if automatic.rules %}<div class="table"><table><thead><tr><th>Rule</th><th>True alarms</th><th>False alarms</th><th>Precision used</th><th>Block</th></tr></thead><tbody>{% for name,v in automatic.rules.items() %}<tr><td>{{name}}</td><td>{{v.tp}}</td><td>{{v.fp}}</td><td>{{'%.3f'|format(v.confidence)}}</td><td>{{'Automatic' if v.confidence>=automatic.threshold else 'After approval'}}</td></tr>{% endfor %}</tbody></table></div>
+<small style="display:block;margin-top:18px">Counted on {{automatic.windows}} labelled windows of this lab. Precision used is (TP + 1) / (TP + FP + 2), so a rule with few examples stays low.</small>{% endif %}
+{% if actor=='approver' and automatic.hosts %}<form method="post" action="/containment/automatic/{{'resume' if automatic.paused else 'pause'}}"><input type="hidden" name="csrf" value="{{csrf}}"><button>{{'Resume automatic response' if automatic.paused else 'Pause automatic response'}}</button></form>{% endif %}</section>
+<section><h2>Containment requests</h2><p>An action counts as working only when its target loses the path or the log-on and a control keeps it.</p>
+{% macro seen(x) %}{{'Reachable' if x is true else 'Blocked' if x is false else 'Unknown'}}{% endmacro %}
+{% for r in containments[:20] %}<div class="rule"><div class="row"><b>{{r.intent|default('block_ip')|replace('_',' ')|capitalize}} · {{r.account or r.device}} · {{r.ip}} on {{r.driver}}{% if r.mode=='automatic' %} · automatic{% endif %}</b>{{status(r.state)}}</div>
+<p>{{r.technique}} · tier {{r.tier}} · {{r.ttl}} s limit · requested by {{r.requested_by}} {{r.requested_at[:19]}}{% if r.decided_by %} · decided by {{r.decided_by}} {{r.decided_at[:19]}}{% endif %}</p>
+<p><a href="/incident/{{r.case}}">{{r.title}}</a> · {{r.reason}}</p><p>{{r.policy}}{% if r.error %} · {{r.error}}{% endif %}</p>
+{% if r.before %}<div class="table"><table><thead><tr><th>Probe</th><th>Before</th><th>During</th><th>After</th></tr></thead><tbody>
+{% for label,i in [(r.account or r.device,0),('Control account' if r.account else 'Control host',1)] %}<tr><td>{{label}}</td>{% for phase in ('before','during','after') %}<td>{{seen(r[phase][i]) if r[phase] else '—'}}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% endif %}
+{% if r.incident %}<small>Sent to GRC · revision {{r.incident.revision}} · detect {{r.incident.mttd_sec}} s · contain {{r.incident.mttc_sec}} s · recover {{r.incident.mttr_sec if r.incident.mttr_sec is not none else 'pending'}} s</small>{% endif %}
+{% if r.state=='approval' and actor=='approver' %}{% for vote in ('approve','deny') %}<form method="post" action="/containment/{{r.id}}/{{vote}}"><input type="hidden" name="csrf" value="{{csrf}}"><button{% if vote=='approve' %} class="primary"{% endif %}>{{vote|capitalize}}</button></form>{% endfor %}{% endif %}
+{% if r.state=='active' %}<form method="post" action="/containment/{{r.id}}/release"><input type="hidden" name="csrf" value="{{csrf}}"><button>Release now</button></form>{% endif %}</div>
+{% else %}<div class="empty"><b>No requests</b>A rule proposes an action for its case, or an analyst takes an alert into investigation and requests one there.</div>{% endfor %}</section>
+{% endif %}
+{% if view=='movement' %}
+<section><h2>Who logs on from where to where</h2><p>Every arrow is a remote log-on of one account. The graph learns paths that are not part of a case. An account that takes several new paths within ten minutes opens a case with the technique T1021.</p>
+{% set colour={'known':'#6f8ba1','new':'#f3c075','case':'#ff9090'} %}
+{% if graph.lines %}<svg class="net" viewBox="0 0 640 400" role="img" aria-label="Log-on graph with {{graph.hosts|length}} hosts and {{graph.lines|length}} paths. The table below has the same data.">
+<defs>{% for name,c in colour.items() %}<marker id="tip-{{name}}" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z" fill="{{c}}" stroke="none"/></marker>{% endfor %}</defs>
+{% for x in graph.arrows %}<path d="{{x.d}}" stroke="{{colour[x.state]}}" stroke-width="2"{% if x.state=='new' %} stroke-dasharray="6 5"{% endif %} marker-end="url(#tip-{{x.state}})"><title>{{x.src}} to {{x.dst}} · {{x.users|join(', ')}} · {{x.state}}</title></path>{% endfor %}
+{% for h in graph.points %}<g><circle cx="{{h.x}}" cy="{{h.y}}" r="9" fill="#101c28" stroke="#55dfc3" stroke-width="2"/><text x="{{h.x}}" y="{{h.y+(28 if h.y>=200 else -18)}}" text-anchor="middle">{{h.name}}</text></g>{% endfor %}</svg>
+<div class="actions">{% for name,label in [('known','Known path'),('new','New path, last ten minutes'),('case','Part of a case')] %}<small><i style="display:inline-block;width:22px;border-top:2px {{'dashed' if name=='new' else 'solid'}} {{colour[name]}};vertical-align:middle"></i> {{label}}</small>{% endfor %}</div>
+<div class="table"><table><thead><tr><th>Account</th><th>From</th><th>To</th><th>Log-ons</th><th>First · UTC</th><th>Last · UTC</th><th>State</th></tr></thead><tbody>
+{% for x in graph.lines[:50] %}<tr><td>{{x.user}}</td><td>{{x.src}}</td><td>{{x.dst}}</td><td>{{x.count}}</td><td>{{x.since[:19]|replace('T',' ')}}</td><td>{{x.last[:19]|replace('T',' ')}}</td><td>{% if x.case %}<a href="/incident/{{x.case}}">{{'In a case' if x.state=='case' else 'Judged harmless'}}</a>{% else %}{{x.state|capitalize}}{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty"><b>No remote log-on yet</b>Paths appear when DC01, WS01, LIN01 or LIN02 reports one.</div>{% endif %}
+<div class="rule">How the score is built<p>Each new path of the account adds 1, each host pair that nobody used before adds 0.5 and each further step of a chain adds 1.5. The case shows this sum. Movement slower than ten minutes per host stays below the review level.</p></div></section>
+{% endif %}
+{% if view=='mitre' %}
+<section><h2>Technique coverage</h2><p>Techniques mapped from open and resolved alerts. Unmapped alerts are shown separately; nothing is inferred.</p>
+{% for t,items in mitre.items() %}<div class="line"><div><b>{{t}}</b><small>{% for c in items[:3] %}<a href="/incident/{{c.id}}">{{c.title}}</a>{{' · ' if not loop.last}}{% endfor %}</small></div><span class="pill">{{items|length}} alert{{'s' if items|length!=1}}</span></div>
+{% else %}<div class="empty"><b>No alerts mapped yet</b>Techniques appear when a detection rule or correlation maps an alert.</div>{% endfor %}</section>
+<section><h2>Event hints</h2><p>ATT&amp;CK hints carried by collected records.</p>
+{% for t,n in hints.most_common(12) %}<div class="line"><span>{{t}}</span><b>{{n}}</b></div>{% else %}<div class="empty">No collected record carries an ATT&amp;CK hint.</div>{% endfor %}</section>
+{% endif %}
+{% if view=='ai' %}
+<section><div class="row"><h2>Analysis pipeline</h2><span class="pill {{'Recent' if ai|selectattr('ready')|list else 'Quiet'}}">{{'Provider configured' if ai|selectattr('ready')|list else 'Local only'}}</span></div>
+<p>Records are normalised, scored locally by rules and the kNN model, and the MITRE ATT&amp;CK notes and the GRC tier are added here from a reviewed file. An external provider may get the technique ID, the tier and four counts, never a log line, a name or an address. FortiGate cases stay local.</p>
+<div class="line"><span>Tokens used today</span><b>{{usage.today}} of {{usage.limit}}</b></div>{% for m in usage.modules %}<div class="line"><span>{{m.module}}</span><b>{{m.answered}} of {{m.calls}} answered · {{m.ms or '—'}} ms</b></div>{% endfor %}</section>
+<section><h2>Local explanations</h2>
+{% for c in cases[:10] %}<div class="rule"><div class="row"><a href="/incident/{{c.id}}">{{c.title}}</a>{{status(c.state)}}</div><p>{{c.brief_local or c.explanation}}</p><small>{{c.source}} · Score {{c.score}}{% if c.technique %} · {{c.technique}}{% endif %}</small></div>
+{% else %}<div class="empty"><b>Nothing to explain</b>No alert has crossed the review threshold.</div>{% endfor %}</section>
+{% endif %}
+{% if view=='response' %}
+<section><h2>Review queue</h2><p>Every decision is recorded for audit, also those of the automatic tier.</p>
+{% for c in cases %}<div class="line"><div><a href="/incident/{{c.id}}">{{c.title}}</a><small>{{c.source}} · opened {{c.opened}}</small></div>{{status(c.state)}}</div>
+{% else %}<div class="empty"><b>No alerts awaiting review</b></div>{% endfor %}</section>
+{% endif %}
+{% if view=='settings' %}
+<section><h2>AI provider</h2><p>Selected provider: <b>{{provider}}</b> (<code>AI_PROVIDER</code>). Keys are read from environment variables on the server and are never displayed.</p>
+{% for a in ai %}<div class="line"><div><b>{{a.name|capitalize}}</b><small><code>{{a.key}}</code> · Model {{a.model}}</small></div><span class="pill {{'Recent' if a.ready else 'Quiet'}}">{{'Key set' if a.ready else 'Key missing'}}</span></div>{% endfor %}
+<div class="rule">Changing provider<p>Set <code>AI_PROVIDER</code> to <code>gemini</code> or <code>openrouter</code> and restart the service. In-browser editing is deliberately not offered in lab mode.</p></div></section>
+<section><h2>Operating mode</h2><div class="line"><span>Mode</span><b>Lab · {{'automatic block on tier 3 and 4, approval for the rest' if automatic.hosts and not automatic.paused else 'human approval required'}}</b></div><div class="line"><span>Refresh</span><b>60 seconds</b></div><div class="line"><span>Review threshold</span><b>0.80</b></div></section>
+{% endif %}
+<small>Lab mode · Refresh every 60 seconds · All times UTC</small>
+</main>
+<script>
+const toggle=document.querySelector('#pause');
+let paused=sessionStorage.getItem('pause')==='yes';
+function sync(){toggle.textContent=paused?'Resume refresh':'Pause refresh';}
+toggle.onclick=()=>{paused=!paused;sessionStorage.setItem('pause',paused?'yes':'no');sync();};sync();
+let editing=false;
+document.querySelector('form')?.addEventListener('input',()=>editing=true);
+setInterval(()=>{if(!paused&&!editing&&!document.hidden&&!document.querySelector('details[open],form:focus-within')) location.reload();},60000);
+</script>
+</body></html>

@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "exercise_run_id": "3afc0ab0-260c-42c2-b858-00f8b5c62085",
+  "target_asset": "e856a781-183e-4b28-b473-3a83201a19eb",
+  "mitre_technique_id": "T1053",
+  "finding_id": "791ea00e-aa18-4ec0-a4cb-fca6294c7f47",
+  "cwe_id": "CWE-284",
+  "stride_category": "Tampering",
+  "cvss_vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:L/A:N",
+  "exploit_status": "verified",
+  "verified_poc": "fixture://assessment/1",
+  "chain_steps": [
+    {
+      "order": 1,
+      "evidence": "b8436dd9-eaab-4f71-beca-486ad929d979"
+    },
+    {
+      "order": 2,
+      "evidence": "11a56928-6ff6-49c9-be0e-7705c2130a2e"
+    }
+  ]
+}

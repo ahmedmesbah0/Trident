@@ -1,0 +1,179 @@
+1
+00:00:00,000 --> 00:00:04,649
+Our governance system turns recorded events into decisions that a risk owner
+
+2
+00:00:04,649 --> 00:00:09,298
+can challenge. We will follow an asset from its profile through a
+
+3
+00:00:09,298 --> 00:00:13,947
+risk update, then look at an investment decision and a recovery constraint.
+
+4
+00:00:13,947 --> 00:00:18,596
+The key question throughout is which facts the software computes and which
+
+5
+00:00:18,596 --> 00:00:20,921
+decisions still belong to a person.
+
+6
+00:00:20,921 --> 00:00:26,614
+We initialize a separate governance process with its own database, authenticate the
+
+7
+00:00:26,614 --> 00:00:32,308
+service callers, and load synthetic asset profiles. Blue looks up a profile
+
+8
+00:00:32,308 --> 00:00:38,002
+over a certificate checked connection. Red supplies a recorded finding. The exchange
+
+9
+00:00:38,002 --> 00:00:43,695
+accepts a finding only when the target is known and the evidence
+
+10
+00:00:43,695 --> 00:00:47,966
+structure passes validation. The audit history identifies the source.
+
+11
+00:00:47,966 --> 00:00:53,807
+The knowledge base combines word search with local embeddings. Search ranks possible
+
+12
+00:00:53,807 --> 00:00:59,648
+matches. A reviewer then compares the obligations. In this example both clauses
+
+13
+00:00:59,648 --> 00:01:05,489
+require retaining audit records. One specifies a duration while the other leaves
+
+14
+00:01:05,489 --> 00:01:11,330
+the interval to the organization. A short retention period can satisfy one
+
+15
+00:01:11,330 --> 00:01:15,711
+and still fail the other. The mapping is partial.
+
+16
+00:01:15,711 --> 00:01:21,225
+When a deletion request conflicts with a retention requirement, the application presents
+
+17
+00:01:21,225 --> 00:01:26,740
+both references. It records the scope and requires a written decision from
+
+18
+00:01:26,740 --> 00:01:32,254
+the authorized reviewer. A model suggestion cannot silently grant coverage. In the
+
+19
+00:01:32,254 --> 00:01:37,768
+recorded checks, the analyst could not resolve a conflict and a decision
+
+20
+00:01:37,768 --> 00:01:40,066
+without a reason was refused.
+
+21
+00:01:40,066 --> 00:01:45,689
+Here are the numbers from a separate controlled risk test. Initial residual
+
+22
+00:01:45,689 --> 00:01:51,313
+risk is three. A verified fixture increases likelihood and raises the score
+
+23
+00:01:51,313 --> 00:01:56,936
+to seven point five. Containment increases effectiveness from one half to sixty
+
+24
+00:01:56,936 --> 00:02:02,559
+five percent. The resulting score is five point two five. Replaying the
+
+25
+00:02:02,559 --> 00:02:05,371
+incident must not earn repeated credit.
+
+26
+00:02:05,371 --> 00:02:11,262
+The optimizer considers feasible combinations and checks dependencies and exclusions. With a
+
+27
+00:02:11,262 --> 00:02:17,153
+budget of sixty thousand, it selected four safeguards costing fifty nine thousand.
+
+28
+00:02:17,153 --> 00:02:23,045
+The total residual score fell from fifty four point two five to
+
+29
+00:02:23,045 --> 00:02:28,936
+thirty point one. The result is a recommendation. Acceptance of residual risk
+
+30
+00:02:28,936 --> 00:02:31,881
+still requires the appropriate human decision.
+
+31
+00:02:31,881 --> 00:02:37,041
+A recovery plan must pass two independent checks. One hundred and eighty
+
+32
+00:02:37,041 --> 00:02:42,201
+minutes to restore service plus sixty minutes to resume work fits a
+
+33
+00:02:42,201 --> 00:02:47,361
+two hundred and forty minute limit exactly. Adding six minutes fails. Even
+
+34
+00:02:47,361 --> 00:02:52,521
+an on time recovery can lose too much data. The recovery point
+
+35
+00:02:52,521 --> 00:02:55,961
+must therefore be compared separately with the tolerance.
+
+36
+00:02:55,961 --> 00:03:01,808
+The rehearsal log shows the actual exchange. Two findings reached the temporary
+
+37
+00:03:01,808 --> 00:03:07,655
+database. One Blue incident matched the shared exercise. A retry returned an
+
+38
+00:03:07,655 --> 00:03:13,502
+acknowledgement without a second incident. The after action draft uses the recorded
+
+39
+00:03:13,502 --> 00:03:19,349
+times. It leaves root cause, policy changes and owner sign off open,
+
+40
+00:03:19,349 --> 00:03:23,246
+and it does not send an external notice.
+
+41
+00:03:23,246 --> 00:03:29,125
+For the final review, compare token counts and response times across the
+
+42
+00:03:29,125 --> 00:03:35,004
+four assistant tasks. Mapping uses more tokens per request than question answering.
+
+43
+00:03:35,004 --> 00:03:40,883
+Missing latency records are excluded from timing averages. These figures describe recorded
+
+44
+00:03:40,883 --> 00:03:46,762
+requests on a free route with a reference price. They are not
+
+45
+00:03:46,762 --> 00:03:51,172
+an invoice. The reviewer remains responsible for final decisions.

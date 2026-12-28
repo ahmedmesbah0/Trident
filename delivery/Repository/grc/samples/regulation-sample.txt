@@ -1,0 +1,15 @@
+SYNTHETIC CIRCULAR ON DIGITAL SERVICE RESILIENCE. Written for the TRIDENT course lab. Not a real regulation.
+Article 1 Scope
+This circular applies to every licensed synthetic entity.
+Article 2 Access control
+The entity shall enforce multi-factor authentication for all privileged access.
+Article 3 Audit logs
+The entity must retain audit logs for at least 3 years.
+Article 4 Breach notice
+The entity shall notify the Authority of a personal data breach within 24 hours of becoming aware.
+Article 5 Erasure
+Personal data must be erased when it is no longer needed and retained no longer than 6 months.
+Article 6 Patching
+Critical vulnerabilities must be patched within 14 days.
+Article 7 Local innovation office
+The entity shall publish an annual report on local innovation.

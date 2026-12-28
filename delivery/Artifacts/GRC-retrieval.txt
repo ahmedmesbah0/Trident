@@ -1,0 +1,17 @@
+embedded now: 0 of 62
+
+reviewed mappings, 26 queries
+search                  in first 4  first place     MRR
+BM25 (words)               19/26             13    0.61
+embeddings (meaning)       21/26             13    0.65
+both, fused                20/26             14    0.67
+as used                    20/26             14    0.67
+
+everyday questions, 10 queries
+search                  in first 4  first place     MRR
+BM25 (words)                3/10              1    0.20
+embeddings (meaning)        9/10              8    0.83
+both, fused                 6/10              4    0.54
+as used                     9/10              8    0.83
+
+RESULT PASS (the search in use finds at least as much as words alone)

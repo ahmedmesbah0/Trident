@@ -24,8 +24,8 @@ out="evidence/live/T-0041/$stamp"
 mkdir -p "$out"
 
 echo "== running the agent inside CT $CT (target http://127.0.0.1:4280) =="
-"${pve[@]}" "pct exec $CT -- env GROQ_API_KEY='$GROQ_API_KEY' bash -lc '
-    cd /opt/red && python3 main.py http://127.0.0.1:4280 /opt/red/report.json
+"${pve[@]}" "pct exec $CT -- env GROQ_API_KEY='$GROQ_API_KEY' PYTHONUNBUFFERED=1 bash -lc '
+    cd /opt/red && stdbuf -oL -eL python3 -u main.py http://127.0.0.1:4280 /opt/red/report.json
 '" | tee "$out/run.txt"
 
 echo "== pulling the report back to $out =="

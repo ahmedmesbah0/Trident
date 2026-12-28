@@ -1,0 +1,44 @@
+BEFORE  likelihood=2 effectiveness=0.5 residual=3.0 (Low) [Synthetic seed]
+AFTER RED   likelihood=5 residual=7.5 (Medium) causes=['Red finding 473ab5d1']
+AFTER BLUE  likelihood=5 effectiveness=0.65 residual=5.25 (Medium)
+OPTIMIZER budget=60000 chosen=['S01', 'S02', 'S05', 'S06'] cost=59000 residual 54.25 -> 30.1 status=optimal
+PASS audit chain intact
+PASS M01-02 profile latency p95 8.7 ms, max 10.5 ms (< 500): True
+PASS M01-02 profile returns required fields: ['applicable_standards', 'asset_id', 'criticality_tier']
+PASS E08 duplicate finding is idempotent: 200
+PASS E08 same id, changed content conflicts: 409
+PASS E08 reversed chain rejected: 422
+PASS E08 malformed JSON rejected (422): 422
+PASS E08 unknown asset rejected: 422
+PASS E08 wrong schema_version rejected: 422
+PASS E08 incident replay idempotent: 200
+PASS E08 stale revision rejected: 422
+PASS E08 new revision accepted: 201
+PASS E08 out-of-order timeline rejected: 422
+PASS E08 inconsistent MTTD rejected: 422
+PASS M01-02 service identity: Blue token cannot post findings: 401
+PASS M01-02 service identity: Red token cannot post incidents: 401
+PASS E03 retention conflict shows both citations [16 conflicts]
+PASS conflict analyst cannot adjudicate
+PASS conflict needs written reason
+PASS conflict CISO adjudicates
+PASS M12-01 RTO + WRT = MTD is accepted
+PASS M12-01 one step over MTD is rejected [Rejected. RTO + WRT must not exceed MTD: 180 + 66.0 = 246.0 vs MTD 240 (minutes)]
+PASS M12-01 RPO is judged on its own
+PASS M12-01 negative and text values rejected
+PASS M12-02 site choice follows MTD and budget [['hot']]
+PASS M12-02 bad budget refused
+PASS M12-02 SLA audit flags vague, weak and missing clauses [{'Vague': 7, 'Weak position': 4, 'Missing': 4, 'Conflict with BIA': 1}]
+PASS M12-03 future awareness refused
+PASS M12-03 clock starts
+PASS M12-03 one case per incident
+PASS M12-03 72 h from awareness [254399]
+PASS M12-03 draft and CSIRT escalation shown
+PASS M12-03 nothing can be recorded before approval
+PASS M12-03 analyst cannot approve
+PASS M12-03 CISO approves with a rationale
+PASS M12-03 subjects wait for the authority
+PASS M12-03 notice recorded once
+PASS M12-04 response times scored against targets [[('MTTD', 'Met'), ('MTTC', 'Missed'), ('MTTR', 'Met')]]
+PASS M12-04 policy updates suggested
+PASS M12-04 analyst cannot sign, CISO can, once

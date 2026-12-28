@@ -1,0 +1,179 @@
+1
+00:00:00,000 --> 00:00:05,069
+What does a verified finding actually prove? Our software security project starts
+
+2
+00:00:05,069 --> 00:00:10,138
+with a recorded web assessment and ends with a receipt that another
+
+3
+00:00:10,138 --> 00:00:15,207
+team can inspect. We will follow the evidence through the system. Watch
+
+4
+00:00:15,207 --> 00:00:20,276
+how the finding identifier stays separate from the exercise identifier, and why
+
+5
+00:00:20,276 --> 00:00:23,656
+that matters when we reach the governance register.
+
+6
+00:00:23,656 --> 00:00:28,976
+The rehearsal runs on three Proxmox containers. We initialize a temporary governance
+
+7
+00:00:28,976 --> 00:00:34,296
+service and a fresh database, then Blue looks up its asset over
+
+8
+00:00:34,296 --> 00:00:39,617
+a certificate checked connection. The Red adapter reads a recorded report on
+
+9
+00:00:39,617 --> 00:00:44,937
+its own container. The report travels through the management channel to a
+
+10
+00:00:44,937 --> 00:00:49,370
+local importer. No fresh attack is performed during this demonstration.
+
+11
+00:00:49,370 --> 00:00:55,324
+Here is the five step record in time order. Read the status
+
+12
+00:00:55,324 --> 00:01:01,278
+column alongside the evidence reference. Three operations reported success. Two did not.
+
+13
+00:01:01,278 --> 00:01:07,232
+Only the first observation supports the exported finding. The model provider later
+
+14
+00:01:07,232 --> 00:01:13,186
+returned a rate limit error. A completed request is not sufficient evidence
+
+15
+00:01:13,186 --> 00:01:15,171
+for a security claim.
+
+16
+00:01:15,171 --> 00:01:20,962
+We can independently check the integrity of the stored observations. The verifier
+
+17
+00:01:20,962 --> 00:01:26,754
+compares the digest of each retained output with the digest recorded at
+
+18
+00:01:26,754 --> 00:01:32,545
+collection time. Four records match. The second output stops at twenty thousand
+
+19
+00:01:32,545 --> 00:01:38,337
+characters. Its digest covers a longer original, so we mark the comparison
+
+20
+00:01:38,337 --> 00:01:42,681
+inconclusive. We keep that distinction in our evidence file.
+
+21
+00:01:42,681 --> 00:01:48,594
+The adapter turns a nested report into a flat finding. The target
+
+22
+00:01:48,594 --> 00:01:54,508
+becomes an asset identifier. The ordered evidence remains attached. The saved observation
+
+23
+00:01:54,508 --> 00:02:00,422
+concerns missing browser security headers. That observation does not establish successful exploitation.
+
+24
+00:02:00,422 --> 00:02:06,335
+The receiver checks the identity of the caller, the schema, the target
+
+25
+00:02:06,335 --> 00:02:10,771
+and the presence of evidence before writing a receipt.
+
+26
+00:02:10,771 --> 00:02:16,540
+Now look at the exchange captured during the server run. The first
+
+27
+00:02:16,540 --> 00:02:22,310
+accepted finding is the shared synthetic case. The second is the web
+
+28
+00:02:22,310 --> 00:02:28,080
+observation, F zero zero one. Blue sends an incident for the shared
+
+29
+00:02:28,080 --> 00:02:33,850
+case. Only one pair matches in the database. Matching on asset, exercise,
+
+30
+00:02:33,850 --> 00:02:37,696
+technique and finding identifier keeps unrelated evidence separate.
+
+31
+00:02:37,696 --> 00:02:43,096
+A useful negative test changes one fact at a time. A reversed
+
+32
+00:02:43,096 --> 00:02:48,496
+evidence chain is rejected. A repeated identifier with changed content creates a
+
+33
+00:02:48,496 --> 00:02:53,896
+conflict. A caller holding only the Blue credential cannot submit Red findings.
+
+34
+00:02:53,896 --> 00:02:59,296
+These responses test the service boundary without exposing a network target or
+
+35
+00:02:59,296 --> 00:03:02,446
+relying on the model to judge itself.
+
+36
+00:03:02,446 --> 00:03:07,800
+The model name and the time of interruption were recorded, but the
+
+37
+00:03:07,800 --> 00:03:13,154
+original report lacks token counts. We cannot reconstruct a credible average cost.
+
+38
+00:03:13,154 --> 00:03:18,508
+The deterministic replay makes no model call. The time spent collecting evidence
+
+39
+00:03:18,508 --> 00:03:23,861
+is not a measurement of inference latency. Our report separates these numbers
+
+40
+00:03:23,861 --> 00:03:27,431
+from the broker statistics for the other teams.
+
+41
+00:03:27,431 --> 00:03:32,992
+To reproduce the evidence review, open the trace, the contract and the
+
+42
+00:03:32,992 --> 00:03:38,553
+receipt log side by side. Start with the reference on the finding,
+
+43
+00:03:38,553 --> 00:03:44,114
+then check its corresponding evidence record. The remaining gaps are a fresh
+
+44
+00:03:44,114 --> 00:03:49,675
+approved execution trace, complete original output, and direct delivery from the Red
+
+45
+00:03:49,675 --> 00:03:53,846
+environment. Each would require independent evidence before sign off.
